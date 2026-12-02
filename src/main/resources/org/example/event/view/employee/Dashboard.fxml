@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<AnchorPane fx:controller="org.example.event.controller.employee.EmployeeDashboardController" fx:id="dashboardPane" prefWidth="1130" prefHeight="600" minHeight="600" minWidth="880" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21" styleClass="workspace-background">
+   <Label layoutX="25" layoutY="24" prefWidth="550" text="Welcome back" fx:id="welcomeLabel" styleClass="dashboard-greeting" prefHeight="45" />
+   <Label layoutX="600" layoutY="32" prefWidth="184" text="—" fx:id="dateLabel" AnchorPane.rightAnchor="25" styleClass="dashboard-date" alignment="CENTER_RIGHT" />
+   <ImageView fitHeight="30" fitWidth="30" preserveRatio="true" mouseTransparent="true" AnchorPane.rightAnchor="192" AnchorPane.topAnchor="29">
+      <image>
+         <Image url="@../images/dashboard-images/upcoming_events_matching_80x80.png" />
+      </image>
+   </ImageView>
+   <HBox spacing="20" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" AnchorPane.topAnchor="88">
+      <AnchorPane prefWidth="243" prefHeight="88" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
+         <Circle layoutX="41" layoutY="44" radius="21" styleClass="dashboard-stat-icon-background" />
+         <SVGPath content="M3 6h18v15H3z M3 10h18 M8 3v5m8-5v5" layoutX="29" layoutY="31" fill="TRANSPARENT" strokeWidth="1.75" styleClass="dashboard-stat-icon" />
+         <Label layoutX="80" layoutY="15" text="Today's Events" AnchorPane.rightAnchor="12" AnchorPane.leftAnchor="80" styleClass="dashboard-stat-label" />
+         <Label layoutX="80" layoutY="38" text="—" fx:id="todaysEventsLabel" AnchorPane.rightAnchor="12" AnchorPane.leftAnchor="80" styleClass="dashboard-stat-value" />
+      </AnchorPane>
+      <AnchorPane prefWidth="243" prefHeight="88" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
+         <Circle layoutX="41" layoutY="44" radius="21" styleClass="dashboard-stat-icon-background" />
+         <SVGPath content="M2 5h20v5a3 3 0 0 0 0 5v4H2v-4a3 3 0 0 0 0-5z M15 6v3m0 3v2m0 2v2" layoutX="29" layoutY="31" fill="TRANSPARENT" strokeWidth="1.75" styleClass="dashboard-stat-icon" />
+         <Label layoutX="80" layoutY="15" text="My Sales Today" AnchorPane.rightAnchor="12" AnchorPane.leftAnchor="80" styleClass="dashboard-stat-label" />
+         <Label layoutX="80" layoutY="38" text="—" fx:id="mySalesTodayLabel" AnchorPane.rightAnchor="12" AnchorPane.leftAnchor="80" styleClass="dashboard-stat-value" />
+      </AnchorPane>
+      <AnchorPane prefWidth="243" prefHeight="88" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
+         <Circle layoutX="41" layoutY="44" radius="21" styleClass="dashboard-stat-icon-background" />
+         <SVGPath content="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6m5-7v8m4-8v8m4-8v8" layoutX="29" layoutY="31" fill="TRANSPARENT" strokeWidth="1.75" styleClass="dashboard-stat-icon" />
+         <Label layoutX="80" layoutY="15" text="Checked-In Today" AnchorPane.rightAnchor="12" AnchorPane.leftAnchor="80" styleClass="dashboard-stat-label" />
+         <Label layoutX="80" layoutY="38" text="—" fx:id="checkedInTodayLabel" AnchorPane.rightAnchor="12" AnchorPane.leftAnchor="80" styleClass="dashboard-stat-value" />
+      </AnchorPane>
+   </HBox>
+   <AnchorPane layoutX="22" layoutY="196" prefWidth="479" prefHeight="182" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="285" styleClass="dashboard-card">
+      <Label layoutX="14" layoutY="10" prefWidth="345" text="Today's / Upcoming Events" styleClass="dashboard-section-title" prefHeight="26" />
+      <Button fx:id="viewAll" text="View all" layoutX="371" layoutY="9" prefHeight="29" mnemonicParsing="false" AnchorPane.rightAnchor="12" styleClass="events-view-all" contentDisplay="RIGHT">
+         <graphic>
+            <Label text="→" styleClass="events-view-all-arrow" />
+         </graphic>
+      </Button>
+      <TableView fx:id="upcomingTable" layoutX="12" layoutY="44" prefWidth="454" prefHeight="124" editable="false" styleClass="events-table" AnchorPane.leftAnchor="14" AnchorPane.rightAnchor="14">
+         <columns>
+            <TableColumn text="Event" prefWidth="156" sortable="false" reorderable="false" />
+            <TableColumn text="Date" prefWidth="90" sortable="false" reorderable="false" />
+            <TableColumn text="Venue" prefWidth="114" sortable="false" reorderable="false" />
+            <TableColumn text="Tickets Sold" prefWidth="84" sortable="false" reorderable="false" />
+            <TableColumn text="Status" prefWidth="86" />
+         </columns>
+         <placeholder>
+            <Label text="No upcoming events" />
+         </placeholder>
+      </TableView>
+   </AnchorPane>
+   <AnchorPane layoutX="22" layoutY="398" prefWidth="479" prefHeight="182" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="285" styleClass="dashboard-card">
+      <Label layoutX="14" layoutY="11" prefWidth="220" text="Attendance" styleClass="dashboard-section-title" prefHeight="26" />
+      <ComboBox fx:id="eventComboBox" layoutX="14" layoutY="51" prefWidth="223" prefHeight="31" promptText="Select today's event" styleClass="dashboard-picker" />
+      <Circle layoutX="22" layoutY="112" radius="6" styleClass="dashboard-legend-primary" />
+      <Label layoutX="36" layoutY="101" prefWidth="115" text="Attended" styleClass="dashboard-legend-label" />
+      <Label layoutX="154" layoutY="101" prefWidth="70" text="—" fx:id="attendedCountLabel" styleClass="dashboard-legend-label" />
+      <Circle layoutX="22" layoutY="143" radius="6" styleClass="dashboard-legend-secondary" />
+      <Label layoutX="36" layoutY="132" prefWidth="115" text="Not Yet" styleClass="dashboard-legend-label" />
+      <Label layoutX="154" layoutY="132" prefWidth="70" text="—" fx:id="notYetCountLabel" styleClass="dashboard-legend-label" />
+      <StackPane layoutY="8" prefWidth="166" prefHeight="166" AnchorPane.rightAnchor="44">
+         <Circle radius="68" styleClass="dashboard-chart-base" />
+         <PieChart fx:id="attendancePieChart" minWidth="0" minHeight="0" prefWidth="166" prefHeight="166" labelsVisible="false" legendVisible="false" animated="false" />
+         <Circle radius="41" mouseTransparent="true" styleClass="dashboard-chart-center" />
+         <Label text="Tickets" mouseTransparent="true" styleClass="dashboard-caption" />
+      </StackPane>
+   </AnchorPane>
+   <AnchorPane layoutX="511" layoutY="196" prefWidth="240" prefHeight="384" AnchorPane.rightAnchor="25" styleClass="dashboard-card">
+      <Label layoutX="13" layoutY="12" prefWidth="235" text="My Sales by Type" styleClass="dashboard-section-title" prefHeight="26" />
+      <Label layoutX="15" layoutY="48" prefWidth="210" text="Today" styleClass="dashboard-caption" />
+      <BarChart fx:id="salesByTypeChart" layoutX="5" layoutY="72" prefWidth="230" prefHeight="218" animated="false" legendVisible="false" categoryGap="18" horizontalGridLinesVisible="false" verticalGridLinesVisible="false">
+         <xAxis>
+            <CategoryAxis fx:id="typeAxis" side="BOTTOM" tickLabelRotation="0" autoRanging="false">
+               <categories>
+                  <FXCollections fx:factory="observableArrayList">
+                     <String fx:value="Regular" />
+                     <String fx:value="VIP" />
+                     <String fx:value="Student" />
+                  </FXCollections>
+               </categories>
+            </CategoryAxis>
+         </xAxis>
+         <yAxis>
+            <NumberAxis side="LEFT" forceZeroInRange="true" minorTickVisible="false" />
+         </yAxis>
+      </BarChart>
+      <Button fx:id="quickSell" text="Sell Ticket" layoutX="13" layoutY="298" prefWidth="234" prefHeight="34" mnemonicParsing="false" styleClass="dashboard-action" AnchorPane.leftAnchor="13" AnchorPane.rightAnchor="13" />
+      <Button fx:id="quickScan" text="Check-In" layoutX="13" layoutY="341" prefWidth="234" prefHeight="34" mnemonicParsing="false" styleClass="dashboard-action" AnchorPane.leftAnchor="13" AnchorPane.rightAnchor="13" />
+   </AnchorPane>
+</AnchorPane>

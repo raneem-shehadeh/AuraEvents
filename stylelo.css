@@ -1,0 +1,9 @@
+.login-field {
+    -fx-background-color: #FFFDFC;
+    -fx-background-radius: 10;
+    -fx-border-color: #E9D2D4;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 0 15 0 42;
+    -fx-font-size: 14px;
+}

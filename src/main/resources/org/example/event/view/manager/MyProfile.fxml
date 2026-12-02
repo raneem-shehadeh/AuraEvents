@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane styleClass="workspace-background" prefHeight="600.0" prefWidth="1130.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.manager.ManagerProfileController" stylesheets="@../css/aura-events.css" minHeight="600.0" minWidth="810.0">
+   <children>
+      <Label fx:id="welcomeLabel" layoutX="25.0" layoutY="20.0" prefHeight="42.0" prefWidth="500.0" text="My Profile" textFill="#7d3f49">
+         <font>
+            <Font name="Georgia Bold" size="34.0" />
+         </font>
+      </Label>
+      <Label layoutX="25.0" layoutY="62.0" prefHeight="22.0" prefWidth="400.0" text="View and edit your personal information" textFill="#9b7a7f">
+         <font>
+            <Font name="Artifakt Element Bold" size="14.0" />
+         </font>
+      </Label>
+      <AnchorPane layoutX="25.0" layoutY="95.0" prefHeight="472.0" prefWidth="759.0" style="-fx-background-color: rgba(255,255,255,0.88); -fx-background-radius: 14; -fx-border-color: #e8cdd2; -fx-border-radius: 14; -fx-border-width: 1.5;" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="95.0" fx:id="profilePanel">
+         <children>
+            <AnchorPane layoutX="16.0" layoutY="14.0" prefHeight="42.0" prefWidth="727.0" style="-fx-background-color: #FCECEF; -fx-background-radius: 8;" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="14.0">
+               <children>
+                  <Label fx:id="welcomeLabel12" layoutX="14.0" layoutY="10.0" text="Profile Information" textFill="#7d3f49">
+                     <font>
+                        <Font name="Georgia Bold" size="20.0" />
+                     </font>
+                  </Label>
+               </children>
+            </AnchorPane>
+            <Label layoutX="32.0" layoutY="74.0" text="First Name" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <TextField fx:id="firstNameField" layoutX="32.0" layoutY="98.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-padding: 0 12; -fx-font-size: 13px;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+            <Label layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="74.0" text="Last Name" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <TextField fx:id="lastNameField" layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="98.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-padding: 0 12; -fx-font-size: 13px;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+            <Label layoutX="32.0" layoutY="150.0" text="Email" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <TextField fx:id="emailField" layoutX="32.0" layoutY="174.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-padding: 0 12; -fx-font-size: 13px;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+            <Label layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="150.0" text="Username" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <TextField fx:id="usernameField" layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="174.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-padding: 0 12; -fx-font-size: 13px;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+            <Label layoutX="32.0" layoutY="226.0" text="Phone Number" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <TextField fx:id="phoneField" layoutX="32.0" layoutY="250.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-padding: 0 12; -fx-font-size: 13px;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+            <Label layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="226.0" text="Department" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <ComboBox fx:id="departmentComboBox" layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="250.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-font-size: 13px;" />
+            <Label layoutX="32.0" layoutY="302.0" text="Role" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <ComboBox fx:id="roleComboBox" layoutX="32.0" layoutY="326.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" promptText="Manager" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-font-size: 13px;" />
+            <Label layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="302.0" text="Address" textFill="#7d3f49">
+               <font>
+                  <Font name="System Bold" size="13.0" />
+               </font>
+            </Label>
+            <TextField fx:id="addressField" layoutX="0.0" translateX="${profilePanel.width / 2 + 12}" layoutY="326.0" prefHeight="38.0" prefWidth="${profilePanel.width / 2 - 44}" style="-fx-background-color: #FFFDFC; -fx-background-radius: 8; -fx-border-color: #E8CDD2; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-padding: 0 12; -fx-font-size: 13px;">
+               <font>
+                  <Font size="13.0" />
+               </font>
+            </TextField>
+            <Label fx:id="feedback" layoutX="32.0" layoutY="405.0" AnchorPane.rightAnchor="205.0" wrapText="true" />
+            <Button onAction="#save" graphicTextGap="10.0" layoutX="572.0" layoutY="396.0" mnemonicParsing="false" prefHeight="42.0" prefWidth="155.0" style="-fx-background-color: #7D3F49; -fx-background-radius: 8; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;" text="Save Changes" textFill="WHITE" AnchorPane.rightAnchor="32.0" AnchorPane.topAnchor="396.0">
+               <graphic>
+                  <SVGPath content="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z" fill="WHITE" scaleX="0.9" scaleY="0.9" />
+               </graphic>
+            </Button>
+         </children>
+      </AnchorPane>
+   </children>
+</AnchorPane>
