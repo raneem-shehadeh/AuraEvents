@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane fx:id="splash" styleClass="splash-screen" stylesheets="@../css/signin.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <ImageView fitWidth="${splash.width * 0.60}" fitHeight="${splash.height * 0.58}" preserveRatio="true">
+      <image>
+         <Image url="@../images/signin-images/aura-logo.png" />
+      </image>
+   </ImageView>
+</StackPane>

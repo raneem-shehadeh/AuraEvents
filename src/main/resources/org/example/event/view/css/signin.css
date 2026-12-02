@@ -1,0 +1,16 @@
+.splash-screen,
+.login-screen {
+    -fx-background-color: #ffe4e1;
+}
+
+.splash-screen {
+    -fx-background-image: url("../images/signin-images/splash-background.jpeg");
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover;
+}
+
+.login-card {
+    -fx-background-color: #fffdfc;
+    -fx-background-radius: 32;
+}
