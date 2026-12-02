@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.Group?>
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+<?import java.util.HashMap?>
+<?import javafx.scene.control.cell.MapValueFactory?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<AnchorPane fx:controller="org.example.event.controller.employee.CheckInController" styleClass="workspace-background" fx:id="checkPane" prefWidth="1130" prefHeight="600" minHeight="600" minWidth="1028" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21">
+   <Label text="Check-In" layoutX="21" layoutY="15" style="-fx-font-size:34px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+   <AnchorPane layoutX="20" layoutY="77" prefWidth="484" prefHeight="218" style="-fx-background-color:#FFF9FA;-fx-border-color:#E4C6CD;-fx-background-radius:14;-fx-border-radius:14;">
+      <HBox layoutX="15" layoutY="14" prefWidth="454" prefHeight="40" alignment="CENTER_LEFT" spacing="14" style="-fx-background-color:#F6E2E8;-fx-background-radius:7;-fx-padding:0 12;">
+         <SVGPath content="M2 3 V21 M5 3 V21 M9 3 V21 M14 3 V21 M17 3 V21 M22 3 V21" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         <Label text="Scan Ticket" style="-fx-font-size:21px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+      </HBox>
+      <Label text="Ticket Barcode" layoutX="23" layoutY="70" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+      <TextField fx:id="barcode" text="AUR-1006" promptText="Scan or type barcode" layoutX="22" layoutY="96" prefWidth="440" prefHeight="39" style="-fx-font-size:16px;-fx-background-color:white;-fx-border-color:#BA95A0;-fx-border-radius:7;-fx-background-radius:7;" />
+      <Button fx:id="searchButton" text="Search Ticket" layoutX="22" layoutY="154" prefWidth="440" prefHeight="45" style="-fx-background-color:#7D3F49;-fx-text-fill:white;-fx-background-radius:8;-fx-font-family:Georgia;-fx-font-weight:bold;-fx-font-size:18px;-fx-cursor:hand;" />
+   </AnchorPane>
+   <AnchorPane layoutX="20" layoutY="308" prefWidth="484" prefHeight="266" style="-fx-background-color:#FFF9FA;-fx-border-color:#E4C6CD;-fx-background-radius:14;-fx-border-radius:14;">
+      <HBox layoutX="15" layoutY="14" prefWidth="454" prefHeight="40" alignment="CENTER_LEFT" spacing="14" style="-fx-background-color:#F6E2E8;-fx-background-radius:7;-fx-padding:0 12;">
+         <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M6 12 L10 16 L18 8" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         <Label text="Ticket Verification" style="-fx-font-size:21px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+      </HBox>
+      <HBox layoutX="22" layoutY="79" prefWidth="440" prefHeight="83" alignment="CENTER" spacing="22" style="-fx-background-color:#E5F1D6;-fx-background-radius:12;">
+         <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M6 12 L10 16 L18 8" fill="TRANSPARENT" stroke="#39653B" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1.7" scaleY="1.7" />
+         <Label text="Valid Ticket" fx:id="scanResult" style="-fx-font-size:23px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#305A31;" />
+      </HBox>
+      <Button fx:id="confirmButton" text="Confirm Check-In" layoutX="22" layoutY="188" prefWidth="440" prefHeight="45" style="-fx-background-color:#7D3F49;-fx-text-fill:white;-fx-background-radius:8;-fx-font-family:Georgia;-fx-font-weight:bold;-fx-font-size:18px;-fx-cursor:hand;" />
+   </AnchorPane>
+   <AnchorPane layoutX="519" layoutY="77" prefWidth="484" prefHeight="497" style="-fx-background-color:#FFF9FA;-fx-border-color:#E4C6CD;-fx-background-radius:14;-fx-border-radius:14;" AnchorPane.rightAnchor="25">
+      <HBox layoutX="15" layoutY="14" prefWidth="454" prefHeight="40" alignment="CENTER_LEFT" spacing="14" style="-fx-background-color:#F6E2E8;-fx-background-radius:7;-fx-padding:0 12;">
+         <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 11 V17 M12 7 V8" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         <Label text="Ticket Information" style="-fx-font-size:21px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="74" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M2 3 V21 M5 3 V21 M9 3 V21 M14 3 V21 M17 3 V21 M22 3 V21" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Barcode" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="AUR-1006" fx:id="ticketBarcodeLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="113" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M3 5 H21 V21 H3 Z M3 10 H21 M7 2 V7 M17 2 V7" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Event" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="Tech Summit 2026" fx:id="eventTitleLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="152" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M16 7 A4 4 0 1 1 8 7 A4 4 0 1 1 16 7 Z M3 21 Q3 10 12 12 Q21 10 21 21" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Buyer Name" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="Lina Omar" fx:id="buyerNameLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="191" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M2 5 H22 V9 Q17 12 22 15 V19 H2 V15 Q7 12 2 9 Z" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Ticket Type" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="VIP" fx:id="ticketTypeLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="230" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M3 5 H21 V21 H3 Z M3 10 H21 M7 2 V7 M17 2 V7" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Event Date" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="24 Sep 2026" fx:id="eventDateLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="269" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 5 V12 L17 15" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Time" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="10:00 – 17:00" fx:id="eventTimeLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="308" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M12 22 Q4 13 4 9 A8 8 0 1 1 20 9 Q20 13 12 22 Z M15 9 A3 3 0 1 1 9 9 A3 3 0 1 1 15 9" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Venue" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="Grand Hall" fx:id="venueLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="347" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M6 12 L10 16 L18 8" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Check-In Status" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="Not Yet" fx:id="checkInStatusLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-background-color:#F6DEE5;-fx-background-radius:10;-fx-padding:3 12;-fx-font-weight:bold;" />
+      </HBox>
+      <HBox layoutX="28" layoutY="386" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+         <StackPane prefWidth="27" prefHeight="32">
+            <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 5 V12 L17 15" fill="TRANSPARENT" stroke="#75394A" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
+         </StackPane>
+         <Label text="Check-In Time" prefWidth="158" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-font-family:Georgia;-fx-font-weight:bold;" />
+         <Label text="—" fx:id="checkInTimeLabel" style="-fx-font-size:16px;-fx-text-fill:#75394A;-fx-text-fill:#413138;" />
+      </HBox>
+   </AnchorPane>
+</AnchorPane>
