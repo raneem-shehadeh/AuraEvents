@@ -3,11 +3,8 @@ package org.example.event.controller.employee;
 import org.example.event.util.ApplicationData;
 import org.example.event.util.Navigation;
 import org.example.event.model.User;
-import org.example.event.controller.shared.DashboardEventsModal;
-import org.example.event.model.Employee;
 import org.example.event.util.Money;
 import org.example.event.controller.shared.EventsController;
-import org.example.event.controller.shared.StatusBadgeCell;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -17,37 +14,25 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.PieChart;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -66,7 +51,7 @@ public final class EmployeeWorkspace {
 
     final Scene scene;
     final ApplicationData data;
-    final UUID employeeKey;
+    final Integer employeeKey;
     private final Navigation navigationContext;
     private final ScrollPane content = new ScrollPane();
     private final Map<String, View> views = new HashMap<>();
@@ -147,18 +132,14 @@ public final class EmployeeWorkspace {
         content.setVvalue(0);
     }
 
-    List<Event> assignments() {
-        return data.events.stream().filter(event -> employeeKey.equals(event.employeeKey()))
-                .sorted(Comparator.comparing(Event::date)).toList();
-    }
-
     List<Event> upcoming() {
-        LocalDate today = LocalDate.now();
-        return assignments().stream().filter(event -> !event.date().isBefore(today) && !event.status().equals("Cancelled")).toList();
+        LocalDateTime now = LocalDateTime.now();
+        return data.events.stream().filter(event -> ApplicationData.canSell(event, now))
+                .sorted(Comparator.comparing(Event::date).thenComparing(Event::startTime)).toList();
     }
 
     List<Ticket> ownSales() {
-        return data.tickets.stream().filter(ticket -> employeeKey.equals(ticket.seller())).toList();
+        return data.salesBy(employeeKey);
     }
 
     List<Ticket> eventTickets(Event event) {
@@ -167,7 +148,7 @@ public final class EmployeeWorkspace {
 
     String eventName(Ticket ticket) {
         return data.events.stream().filter(event -> event.key().equals(ticket.eventKey()))
-                .findFirst().map(Event::name).orElse(ticket.eventName());
+                .findFirst().map(Event::name).orElse("—");
     }
 
     Ticket findTicket(String barcode) {
@@ -175,14 +156,14 @@ public final class EmployeeWorkspace {
     }
 
     String eventTime(Event event) {
-        var plan = data.ticketPlan(event);
-        return plan == null ? "—" : plan.start() + " – " + plan.end();
+        return event == null ? "—" : event.startTime() + " – " + event.endTime();
     }
 
     private Runnable events(EventsController controller) {
-        ObservableList<Event> rows = FXCollections.observableArrayList(assignments());
-        controller.setReadOnlyEvents(rows, FXCollections.observableList(data.clients), data.employeeAccount());
-        return () -> rows.setAll(assignments());
+        ObservableList<Event> rows = FXCollections.observableArrayList(upcoming());
+        controller.setManagerPlanning(data.planning);
+        controller.setReadOnlyEvents(rows, data.clients, data.staff(employeeKey));
+        return () -> rows.setAll(upcoming());
     }
 
     static boolean validPhone(String number) {

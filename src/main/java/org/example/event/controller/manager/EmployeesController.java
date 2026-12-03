@@ -1,6 +1,9 @@
 package org.example.event.controller.manager;
 
-import org.example.event.model.Client;
+import org.example.event.model.Role;
+import org.example.event.util.ApplicationData;
+import org.example.event.util.PasswordHashes;
+import javafx.scene.control.PasswordField;
 import org.example.event.model.Employee;
 import org.example.event.controller.shared.ManagementDialogs;
 import org.example.event.controller.shared.StatusBadgeCell;
@@ -49,6 +52,7 @@ public class EmployeesController {
     @FXML private Label totalCount, organizerCount, accountantCount, newCount;
 
     private ObservableList<Employee> employees;
+    private ApplicationData data;
     private FilteredList<Employee> matches;
 
     @FXML
@@ -86,6 +90,7 @@ public class EmployeesController {
                 super.updateItem(employee, empty);
                 setGraphic(empty || employee == null ? null : menu);
                 if (!empty && employee != null) {
+                    delete.setText(Employee.ACTIVE.equals(employee.status()) ? "Deactivate" : "Reactivate");
                     menu.setAccessibleText("Actions for " + employee.fullName());
                 }
             }
@@ -109,7 +114,8 @@ public class EmployeesController {
         roleFilter.valueProperty().addListener((observable, before, after) -> filter());
     }
 
-    public void setEmployees(ObservableList<Employee> employees) {
+    public void setEmployees(ObservableList<Employee> employees, ApplicationData data) {
+        this.data = data;
         this.employees = employees;
         matches = new FilteredList<>(employees);
         SortedList<Employee> sorted = new SortedList<>(matches);
@@ -139,7 +145,7 @@ public class EmployeesController {
     private void filter() {
         String query = search.getText().strip().toLowerCase(Locale.ROOT);
         String selectedRole = roleFilter.getValue();
-        matches.setPredicate(employee -> (selectedRole == null || selectedRole.equals(ALL_ROLES)
+        matches.setPredicate(employee -> employee.accountRole() != Role.MANAGER && (selectedRole == null || selectedRole.equals(ALL_ROLES)
                 || selectedRole.equals(employee.role())) && List.of(employee.fullName(), employee.id(), employee.email(),
                 employee.phone(), employee.role(), employee.status()).stream()
                 .anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(query)));
@@ -148,10 +154,10 @@ public class EmployeesController {
 
     private void updateCounts() {
         int year = LocalDate.now().getYear();
-        totalCount.setText(Integer.toString(employees.size()));
+        totalCount.setText(Long.toString(employees.stream().filter(user -> user.accountRole() != Role.MANAGER).count()));
         organizerCount.setText(Long.toString(employees.stream().filter(e -> e.role().equals(Employee.ORGANIZER)).count()));
         accountantCount.setText(Long.toString(employees.stream().filter(e -> e.role().equals(Employee.ACCOUNTANT)).count()));
-        newCount.setText(Long.toString(employees.stream().filter(e -> e.hireDate().getYear() == year).count()));
+        newCount.setText(Long.toString(employees.stream().filter(e -> e.accountRole() != Role.MANAGER && e.hireDate().getYear() == year).count()));
     }
 
     @FXML private void clearFilters() {
@@ -167,7 +173,9 @@ public class EmployeesController {
         ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         Dialog<Employee> dialog = ManagementDialogs.open(table.getScene().getWindow(),
                 existing == null ? "Add Employee" : "Edit Employee", save, ButtonType.CANCEL);
-        TextField employeeId = new TextField(existing == null ? "" : existing.id());
+        TextField employeeId = new TextField(existing == null ? "Generated on save" : existing.id());
+        employeeId.setEditable(false);
+        PasswordField password = new PasswordField();
         TextField givenName = new TextField(existing == null ? "" : existing.firstName());
         TextField familyName = new TextField(existing == null ? "" : existing.lastName());
         TextField address = new TextField(existing == null ? "" : existing.email());
@@ -186,27 +194,33 @@ public class EmployeesController {
         GridPane form = ManagementDialogs.fields();
         form.getStyleClass().add("client-edit-form");
         addRows(form, List.of(employeeId, givenName, familyName, address, telephone, position, date, accountStatus));
-        form.add(error, 0, 8, 2, 1);
+        if (existing == null) form.addRow(8, new Label("Initial password"), password);
+        form.add(error, 0, 9, 2, 1);
         dialog.getDialogPane().setContent(form);
         dialog.getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, event -> {
-            String message = validate(existing, employeeId.getText().strip(), givenName.getText().strip(),
+            String message = validate(existing, givenName.getText().strip(),
                     familyName.getText().strip(), address.getText().strip(), telephone.getText().strip(),
                     position.getValue(), date.getValue(), accountStatus.getValue());
+            if (message.isEmpty() && existing == null && password.getLength() < 8) message = "Enter an initial password with at least 8 characters.";
             if (!message.isEmpty()) {
                 error.setText(message);
                 event.consume();
             }
         });
         dialog.setResultConverter(button -> button == save
-                ? new Employee(employeeId.getText().strip(), givenName.getText().strip(), familyName.getText().strip(),
-                        address.getText().strip(), telephone.getText().strip(), position.getValue(), date.getValue(),
-                        accountStatus.getValue(), existing == null ? java.util.UUID.randomUUID() : existing.key())
+                ? new Employee(existing == null ? org.example.event.util.DemoIds.next() : existing.key(),
+                        givenName.getText().strip(), familyName.getText().strip(),
+                        address.getText().strip(), telephone.getText().strip(),
+                        Role.valueOf(position.getValue().toUpperCase(Locale.ROOT)), date.getValue(),
+                        Employee.ACTIVE.equals(accountStatus.getValue()),
+                        existing == null ? PasswordHashes.hash(password.getText()) : existing.passwordHash())
                 : null);
         dialog.showAndWait().ifPresent(employee -> {
-            if (existing == null) {
-                employees.add(employee);
-            } else {
-                employees.set(employees.indexOf(existing), employee);
+            try {
+                data.saveStaff(existing, employee);
+            } catch (IllegalArgumentException failure) {
+                ManagementDialogs.blocked(table.getScene().getWindow(), "Save Employee", failure.getMessage());
+                return;
             }
             int index = table.getItems().indexOf(employee);
             if (index >= 0) {
@@ -216,22 +230,12 @@ public class EmployeesController {
         });
     }
 
-    private String validate(Employee existing, String employeeId, String givenName, String familyName,
+    private String validate(Employee existing, String givenName, String familyName,
                             String address, String telephone, String position, LocalDate date, String accountStatus) {
-        if (!employeeId.matches("[A-Za-z0-9][A-Za-z0-9-]{0,19}")) {
-            return "Enter an ID of up to 20 letters, digits, or hyphens.";
-        }
-        if (employees.stream().anyMatch(e -> e != existing && e.id().equalsIgnoreCase(employeeId))) {
-            return "That employee ID is already in use.";
-        }
-        if (givenName.isBlank() || familyName.isBlank()) {
-            return "Enter the employee’s first and last names.";
-        }
-        if (!address.matches("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+")) {
-            return "Enter a valid email address.";
-        }
-        if (!telephone.matches("\\+?[0-9(). -]+") || !telephone.replaceAll("[^0-9]", "").matches("[0-9]{7,15}")) {
-            return "Enter a phone number with 7 to 15 digits.";
+        String error = data.profileError(existing, givenName, familyName, address, telephone);
+        if (!error.isEmpty()) return error;
+        if (existing != null && !existing.role().equals(position) && data.planning.preventsRoleChange(existing)) {
+            return "This role is tied to existing events or ticket sales.";
         }
         if (position == null || date == null || date.isAfter(LocalDate.now()) || accountStatus == null) {
             return "Choose a role, a hire date no later than today, and a status.";
@@ -266,14 +270,22 @@ public class EmployeesController {
     }
 
     private void confirmDelete(Employee employee) {
-        ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
-        Dialog<ButtonType> dialog = ManagementDialogs.open(table.getScene().getWindow(), "Delete Employee", delete, ButtonType.CANCEL);
-        Label message = new Label("Are you sure you want to delete " + employee.fullName() + "?");
+        boolean activating = Employee.INACTIVE.equals(employee.status());
+        String action = activating ? "Reactivate" : "Deactivate";
+        ButtonType apply = new ButtonType(action, ButtonBar.ButtonData.OK_DONE);
+        Dialog<ButtonType> dialog = ManagementDialogs.open(table.getScene().getWindow(), action + " Employee", apply, ButtonType.CANCEL);
+        Label message = new Label("Are you sure you want to " + action.toLowerCase(Locale.ROOT) + " " + employee.fullName() + "?");
         message.setWrapText(true);
         message.getStyleClass().add("client-delete-message");
         dialog.getDialogPane().setContent(message);
-        ((Button) dialog.getDialogPane().lookupButton(delete)).setDefaultButton(false);
+        ((Button) dialog.getDialogPane().lookupButton(apply)).setDefaultButton(false);
         ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
-        dialog.showAndWait().filter(delete::equals).ifPresent(button -> employees.remove(employee));
+        dialog.showAndWait().filter(apply::equals).ifPresent(button -> {
+            try {
+                data.setStaffActive(employee, activating);
+            } catch (IllegalArgumentException failure) {
+                ManagementDialogs.blocked(table.getScene().getWindow(), action + " Employee", failure.getMessage());
+            }
+        });
     }
 }

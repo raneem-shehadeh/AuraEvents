@@ -9,7 +9,6 @@ import org.example.event.util.Navigation;
 import org.example.event.model.Event;
 
 import javafx.css.PseudoClass;
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXMLLoader;
@@ -59,15 +58,15 @@ public final class ManagerWorkspace {
         this.navigation = navigation;
         this.data = data;
         this.manager = manager;
-        clients = FXCollections.observableList(data.clients);
-        employees = FXCollections.observableList(data.employees);
-        events = FXCollections.observableList(data.events);
+        clients = data.clients;
+        employees = data.employees;
+        events = data.events;
         FXMLLoader dashboard = new FXMLLoader(Navigation.resource("manager/" + VIEWS.get("Dashboard")));
         pages.put("Dashboard", dashboard.load());
         ManagerDashboardController controller = dashboardController = dashboard.getController();
         controller.showManager(manager);
-        controller.showEmployeeCount(employees.size());
-        employees.addListener((ListChangeListener<Employee>) change -> controller.showEmployeeCount(employees.size()));
+        controller.showEmployeeCount((int) employees.stream().filter(user -> user.isActive() && user.accountRole() != org.example.event.model.Role.MANAGER).count());
+        employees.addListener((ListChangeListener<Employee>) change -> controller.showEmployeeCount((int) employees.stream().filter(user -> user.isActive() && user.accountRole() != org.example.event.model.Role.MANAGER).count()));
         controller.setEvents(events);
     }
 
@@ -136,16 +135,18 @@ public final class ManagerWorkspace {
         Parent page = loader.load();
         if (section.equals("Calendar")) {
             CalendarController controller = loader.getController();
+            controller.setPlanning(data.planning, data.venues);
             controller.setEvents(events, clients, employees);
         } else if (section.equals("Employees")) {
             EmployeesController controller = loader.getController();
-            controller.setEmployees(employees);
+            controller.setEmployees(employees, data);
         } else if (section.equals("Events")) {
             EventsController controller = loader.getController();
+            controller.setManagerPlanning(data.planning, data.venues);
             controller.setEvents(events, clients, employees);
         } else if (section.equals("Clients")) {
             ClientsController controller = loader.getController();
-            controller.setData(clients, events);
+            controller.setData(data);
         } else if (section.equals("Finance")) {
             financeController = loader.getController();
             financeController.configure(data);

@@ -19,8 +19,5 @@ public record EventFinancialSummary(Event event, EventCosts costs, BigDecimal ti
         return revenue().subtract(costs.expenses());
     }
 
-    public String paymentStatus() {
-        if (remaining().signum() <= 0) return "Paid";
-        return costs.clientPaid().signum() == 0 ? "Unpaid" : "Partial";
-    }
+    public String paymentStatus() { return event.paymentStatus(); }
 }

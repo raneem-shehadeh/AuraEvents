@@ -40,7 +40,7 @@ public class EventsController {
     @FXML private ComboBox<YearMonth> eventMonthFilter;
     @FXML private TableView<Event> eventTable;
     @FXML private TableColumn<Event, String> eventIdColumn, eventNameColumn, eventClientColumn,
-            eventTypeColumn, eventVenueColumn, eventStatusColumn;
+            eventTimeColumn, eventVenueColumn, eventStatusColumn;
     @FXML private TableColumn<Event, LocalDate> eventDateColumn;
     @FXML private TableColumn<Event, BigDecimal> eventBudgetColumn;
     @FXML private TableColumn<Event, Event> eventActionsColumn;
@@ -50,6 +50,25 @@ public class EventsController {
     private List<Client> clients;
     private List<Employee> employees;
     private boolean readOnly;
+    private java.util.function.Consumer<Event> planEvent;
+    private Runnable createEvent;
+    private org.example.event.util.EventPlanning planning;
+    private List<org.example.event.model.Venue> venues = List.of();
+
+    public void setOrganizerActions(Runnable createEvent, java.util.function.Consumer<Event> planEvent) {
+        readOnly = true;
+        this.createEvent = createEvent;
+        this.planEvent = planEvent;
+    }
+
+    public void setManagerPlanning(org.example.event.util.EventPlanning planning, List<org.example.event.model.Venue> venues) {
+        this.venues = venues;
+        setManagerPlanning(planning);
+    }
+
+    public void setManagerPlanning(org.example.event.util.EventPlanning planning) {
+        this.planning = planning;
+    }
 
     public void setReadOnlyEvents(ObservableList<Event> events, ObservableList<Client> clients,
                            Employee employee) {
@@ -64,13 +83,13 @@ public class EventsController {
         bind(eventIdColumn, Event::id);
         bind(eventNameColumn, Event::name);
         bind(eventClientColumn, event -> EventDialogs.clientName(clients, event.clientKey()));
-        bind(eventTypeColumn, Event::type);
-        bind(eventVenueColumn, Event::venue);
+        bind(eventTimeColumn, event -> event.startTime() + " – " + event.endTime());
+        bind(eventVenueColumn, event -> planning == null ? "" : planning.venueName(event));
         bind(eventStatusColumn, Event::status);
         bind(eventDateColumn, Event::date);
         bind(eventBudgetColumn, Event::budget);
         bind(eventActionsColumn, Function.identity());
-        for (var column : List.of(eventIdColumn, eventNameColumn, eventClientColumn, eventTypeColumn, eventVenueColumn)) {
+        for (var column : List.of(eventIdColumn, eventNameColumn, eventClientColumn, eventTimeColumn, eventVenueColumn)) {
             column.setCellFactory(ignored -> textCell(Function.identity()));
         }
         eventDateColumn.setCellFactory(ignored -> textCell(EventDialogs.DATE::format));
@@ -82,11 +101,24 @@ public class EventsController {
             private final MenuItem edit = new MenuItem("Edit");
             private final MenuItem delete = new MenuItem("Delete");
             private final MenuButton menu = new MenuButton("Actions", null,
-                    readOnly ? new MenuItem[]{details} : new MenuItem[]{details, edit, delete});
+                    details);
 
             {
+                if (!readOnly) {
+                    menu.getItems().addAll(edit, delete);
+                    if (planning != null) {
+                        MenuItem assign = new MenuItem("Assign Organizer");
+                        assign.setOnAction(action -> assignOrganizer(getItem()));
+                        menu.getItems().add(2, assign);
+                    }
+                }
+                if (planEvent != null) {
+                    MenuItem plan = new MenuItem("Event Planning");
+                    plan.setOnAction(action -> planEvent.accept(getItem()));
+                    menu.getItems().add(plan);
+                }
                 menu.getStyleClass().add("client-actions");
-                details.setOnAction(action -> EventDialogs.showDetails(eventTable.getScene().getWindow(), getItem(), clients, employees));
+                details.setOnAction(action -> EventDialogs.showDetails(eventTable.getScene().getWindow(), getItem(), clients, employees, planning, !readOnly || planEvent != null));
                 edit.setOnAction(action -> showEditor(getItem()));
                 delete.setOnAction(action -> confirmDelete(getItem()));
             }
@@ -178,8 +210,8 @@ public class EventsController {
         LocalDate today = LocalDate.now();
         totalEvents.setText(Integer.toString(events.size()));
         upcomingEvents.setText(Long.toString(events.stream().filter(e -> !e.date().isBefore(today) && !e.status().equals("Cancelled")).count()));
-        completedEvents.setText(Long.toString(events.stream().filter(e -> e.date().isBefore(today) && e.status().equals("Confirmed")).count()));
-        pendingEvents.setText(Long.toString(events.stream().filter(e -> e.status().equals("Pending")).count()));
+        completedEvents.setText(Long.toString(events.stream().filter(e -> e.status().equals("Completed")).count()));
+        pendingEvents.setText(Long.toString(events.stream().filter(e -> e.status().equals("Planning")).count()));
     }
 
     private void updateFilter() {
@@ -193,7 +225,7 @@ public class EventsController {
         YearMonth month = eventMonthFilter.getValue();
         var results = events.stream().filter(event -> (status == null || status.equals(ALL_STATUS) || status.equals(event.status()))
                 && (month == null || month.equals(YearMonth.from(event.date())))
-                && List.of(event.name(), event.id(), EventDialogs.clientName(clients, event.clientKey()), event.venue(), event.type())
+                && List.of(event.name(), event.id(), EventDialogs.clientName(clients, event.clientKey()), planning == null ? "" : planning.venueName(event))
                 .stream().anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(query)));
         var comparator = eventTable.getComparator();
         eventTable.getItems().setAll((comparator == null ? results : results.sorted(comparator)).toList());
@@ -206,7 +238,8 @@ public class EventsController {
     }
 
     @FXML private void addEvent() {
-        showEditor(null);
+        if (createEvent != null) createEvent.run();
+        else showEditor(null);
     }
 
     private void showEditor(Event existing) {
@@ -216,12 +249,7 @@ public class EventsController {
         LocalDate today = LocalDate.now();
         YearMonth month = eventMonthFilter.getValue();
         LocalDate initialDate = month == null || month.equals(YearMonth.from(today)) ? today : month.atDay(1);
-        EventDialogs.edit(eventTable.getScene().getWindow(), existing, initialDate, events, clients, employees).ifPresent(event -> {
-            if (existing == null) {
-                events.add(event);
-            } else {
-                events.set(events.indexOf(existing), event);
-            }
+        EventDialogs.edit(eventTable.getScene().getWindow(), existing, initialDate, events, clients, employees, venues, planning).ifPresent(event -> {
             int row = eventTable.getItems().indexOf(event);
             if (row >= 0) {
                 eventTable.getSelectionModel().select(row);
@@ -230,11 +258,39 @@ public class EventsController {
         });
     }
 
+    private void assignOrganizer(Event event) {
+        ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        Dialog<Boolean> dialog = ManagementDialogs.open(eventTable.getScene().getWindow(), "Assign Organizer", save, ButtonType.CANCEL);
+        ComboBox<String> choice = new ComboBox<>();
+        List<Employee> organizers = employees.stream().filter(employee -> Employee.ACTIVE.equals(employee.status())
+                && Employee.ORGANIZER.equals(employee.role())).toList();
+        organizers.forEach(employee -> choice.getItems().add(employee.fullName() + " · " + employee.id()));
+        choice.getSelectionModel().select(0);
+        for (int i = 0; i < organizers.size(); i++) {
+            if (organizers.get(i).key().equals(planning.organizerKey(event))) choice.getSelectionModel().select(i);
+        }
+        choice.getStyleClass().add("dashboard-picker");
+        var form = ManagementDialogs.fields();
+        form.addRow(0, new Label("Organizer"), choice);
+        dialog.getDialogPane().setContent(form);
+        dialog.setResultConverter(button -> button == save);
+        if (dialog.showAndWait().orElse(false)) {
+            int selected = choice.getSelectionModel().getSelectedIndex();
+            if (selected >= 0) planning.assign(event, organizers.get(selected));
+            eventTable.refresh();
+        }
+    }
+
     private void confirmDelete(Event event) {
         if (readOnly) {
             return;
         }
         ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
+        if (planning != null && planning.hasDependencies(event)) {
+            ManagementDialogs.blocked(eventTable.getScene().getWindow(), "Delete Event",
+                    "This event has tickets or vendor bookings. You can cancel it to preserve its history.");
+            return;
+        }
         Dialog<ButtonType> dialog = ManagementDialogs.open(eventTable.getScene().getWindow(), "Delete Event", delete, ButtonType.CANCEL);
         Label message = new Label("Are you sure you want to delete " + event.name() + "?");
         message.setWrapText(true);
@@ -242,6 +298,8 @@ public class EventsController {
         dialog.getDialogPane().setContent(message);
         ((Button) dialog.getDialogPane().lookupButton(delete)).setDefaultButton(false);
         ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
-        dialog.showAndWait().filter(delete::equals).ifPresent(button -> events.remove(event));
+        dialog.showAndWait().filter(delete::equals).ifPresent(button -> {
+            planning.deleteEvent(event);
+        });
     }
 }

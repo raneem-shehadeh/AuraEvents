@@ -6,5 +6,7 @@ module org.example.event {
     opens org.example.event.controller.shared to javafx.fxml;
     opens org.example.event.controller.manager to javafx.fxml;
     opens org.example.event.controller.employee to javafx.fxml;
+    opens org.example.event.controller.organizer to javafx.fxml;
+    opens org.example.event.controller.accountant to javafx.fxml;
     exports org.example.event;
 }

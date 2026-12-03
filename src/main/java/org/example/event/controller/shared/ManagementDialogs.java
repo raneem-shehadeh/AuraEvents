@@ -2,7 +2,6 @@ package org.example.event.controller.shared;
 
 import org.example.event.util.Navigation;
 
-import org.example.event.model.Client;
 
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -40,6 +39,15 @@ public final class ManagementDialogs {
             dialog.setY(owner.getY() + (owner.getHeight() - dialog.getHeight()) / 2);
         });
         return dialog;
+    }
+
+    public static void blocked(Window owner, String title, String message) {
+        Dialog<ButtonType> dialog = open(owner, title, ButtonType.CLOSE);
+        Label feedback = new Label(message);
+        feedback.setWrapText(true);
+        feedback.getStyleClass().add("client-form-error");
+        dialog.getDialogPane().setContent(feedback);
+        dialog.showAndWait();
     }
 
     public static GridPane fields() {

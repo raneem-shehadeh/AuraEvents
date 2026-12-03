@@ -6,7 +6,6 @@ import org.example.event.model.Event;
 import org.example.event.controller.shared.StatusBadgeCell;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
-import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -36,10 +35,9 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 
 public class ClientsController {
-    private static final String ALL_STATUSES = "All Status";
-    private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]{0,19}");
+    private static final String ALL_STATUSES = "All Clients";
     private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+");
-    private static final DateTimeFormatter JOINED_FORMAT = DateTimeFormatter.ofPattern("dd-MM-uuuu");
+    private static final DateTimeFormatter EVENT_DATE = DateTimeFormatter.ofPattern("dd MMM uuuu", java.util.Locale.ENGLISH);
 
     @FXML private TextField searchField;
     @FXML private ComboBox<String> statusFilter;
@@ -51,6 +49,7 @@ public class ClientsController {
     @FXML private Label loyalName1, loyalName2, loyalName3, loyalValue1, loyalValue2, loyalValue3;
     @FXML private Label recentName1, recentName2, recentName3, recentValue1, recentValue2, recentValue3;
 
+    private org.example.event.util.ApplicationData data;
     private ObservableList<Client> clients;
     private ObservableList<Event> scheduledEvents;
 
@@ -63,7 +62,7 @@ public class ClientsController {
         bindColumn(addressColumn, Client::address);
         bindColumn(contactColumn, Client::contact);
         bindColumn(eventsColumn, this::eventCount);
-        bindColumn(statusColumn, Client::status);
+        bindColumn(statusColumn, this::activity);
         statusColumn.setCellFactory(column -> new StatusBadgeCell<>());
         bindColumn(actionsColumn, Function.identity());
         actionsColumn.setSortable(false);
@@ -85,6 +84,7 @@ public class ClientsController {
             @Override
             protected void updateItem(Client client, boolean empty) {
                 super.updateItem(client, empty);
+                if (organizerMode) menu.getItems().remove(delete);
                 setGraphic(empty || client == null ? null : menu);
                 if (client != null) {
                     String description = "Actions for " + client.name();
@@ -115,15 +115,16 @@ public class ClientsController {
         clientTable.widthProperty().addListener((observable, previous, width) -> sizeTextColumns(width.doubleValue()));
         clientTable.setPlaceholder(new Label("No matching clients found."));
 
-        statusFilter.getItems().setAll(ALL_STATUSES, Client.ACTIVE, Client.INACTIVE);
+        statusFilter.getItems().setAll(ALL_STATUSES, "Has events", "No events");
         statusFilter.setValue(ALL_STATUSES);
         searchField.textProperty().addListener((observable, oldValue, newValue) -> refreshFromTop());
         statusFilter.valueProperty().addListener((observable, oldValue, newValue) -> refreshFromTop());
     }
 
-    public void setData(ObservableList<Client> clients, ObservableList<Event> events) {
-        this.clients = clients;
-        scheduledEvents = events;
+    public void setData(org.example.event.util.ApplicationData data) {
+        this.data = data;
+        clients = data.clients;
+        ObservableList<Event> events = scheduledEvents = data.events;
         clientTable.setSortPolicy(table -> {
             refreshTable();
             return true;
@@ -140,8 +141,18 @@ public class ClientsController {
     }
 
     private int eventCount(Client client) {
-        return client.events() + (int) scheduledEvents.stream()
-                .filter(event -> client.key().equals(event.clientKey()) && !event.status().equals("Cancelled")).count();
+        return (int) scheduledEvents.stream()
+                .filter(event -> client.key().equals(event.clientKey())).count();
+    }
+
+    private String activity(Client client) {
+        return eventCount(client) == 0 ? "No events" : "Has events";
+    }
+
+    private LocalDate lastEvent(Client client) {
+        return scheduledEvents.stream().filter(event -> client.key().equals(event.clientKey()))
+                .filter(event -> !event.date().isAfter(LocalDate.now()))
+                .map(Event::date).max(Comparator.naturalOrder()).orElse(null);
     }
 
     private void sizeTextColumns(double tableWidth) {
@@ -167,7 +178,7 @@ public class ClientsController {
         String query = searchField.getText().strip().toLowerCase(Locale.ROOT);
         String status = statusFilter.getValue();
         var results = clients.stream().filter(client ->
-                (status == null || ALL_STATUSES.equals(status) || status.equals(client.status()))
+                (status == null || ALL_STATUSES.equals(status) || status.equals(activity(client)))
                 && (contains(client.name(), query) || contains(client.id(), query)
                     || contains(client.email(), query) || contains(client.phone(), query)));
         Comparator<Client> comparator = clientTable.getComparator();
@@ -181,11 +192,12 @@ public class ClientsController {
     private void refreshCards() {
         var loyal = clients.stream().filter(client -> eventCount(client) > 1)
                 .sorted(Comparator.comparingInt(this::eventCount).reversed()).limit(3).toList();
-        var recent = clients.stream().sorted(Comparator.comparing(Client::joined).reversed()).limit(3).toList();
+        var recent = clients.stream().filter(client -> lastEvent(client) != null)
+                .sorted(Comparator.comparing(this::lastEvent).reversed()).limit(3).toList();
         fillCards(loyal, List.of(loyalName1, loyalName2, loyalName3), List.of(loyalValue1, loyalValue2, loyalValue3),
                 client -> eventCount(client) + " Events");
         fillCards(recent, List.of(recentName1, recentName2, recentName3), List.of(recentValue1, recentValue2, recentValue3),
-                client -> "Joined: " + JOINED_FORMAT.format(client.joined()));
+                client -> "Event: " + EVENT_DATE.format(lastEvent(client)));
     }
 
     private static void fillCards(List<Client> entries, List<Label> names, List<Label> values,
@@ -205,7 +217,7 @@ public class ClientsController {
     }
 
     @FXML
-    private void addClient() {
+    public void addClient() {
         showClientForm(null);
     }
 
@@ -213,16 +225,13 @@ public class ClientsController {
         ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         Dialog<Client> dialog = ManagementDialogs.open(clientTable.getScene().getWindow(), existing == null ? "Add Client" : "Edit Client", save, ButtonType.CANCEL);
 
-        TextField id = new TextField(existing == null ? "" : existing.id());
+        TextField id = new TextField(existing == null ? "Generated on save" : existing.id());
+        id.setEditable(false);
         TextField name = new TextField(existing == null ? "" : existing.name());
         TextField phone = new TextField(existing == null ? "" : existing.phone());
         TextField email = new TextField(existing == null ? "" : existing.email());
         TextField address = new TextField(existing == null ? "" : existing.address());
         TextField contact = new TextField(existing == null ? "" : existing.contact());
-        TextField events = new TextField(existing == null ? "0" : Integer.toString(existing.events()));
-        ComboBox<String> status = new ComboBox<>(FXCollections.observableArrayList(Client.ACTIVE, Client.INACTIVE));
-        status.setValue(existing == null ? Client.ACTIVE : existing.status());
-
         Label error = new Label();
         error.getStyleClass().add("client-form-error");
         error.setWrapText(true);
@@ -234,40 +243,39 @@ public class ClientsController {
         form.addRow(3, new Label("Email"), email);
         form.addRow(4, new Label("Address"), address);
         form.addRow(5, new Label("Contact Person"), contact);
-        form.addRow(6, new Label("Prior Events"), events);
-        form.addRow(7, new Label("Status"), status);
-        form.add(error, 0, 8, 2, 1);
-        for (Region input : List.of(id, name, phone, email, address, contact, events, status)) {
+        form.add(error, 0, 6, 2, 1);
+        for (Region input : List.of(id, name, phone, email, address, contact)) {
             input.setMaxWidth(Double.MAX_VALUE);
         }
         dialog.getDialogPane().setContent(form);
 
         dialog.getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, event -> {
-            String message = validate(existing, id.getText().strip(), name.getText().strip(),
-                    phone.getText().strip(), email.getText().strip(), events.getText().strip());
+            String message = validate(name.getText().strip(), phone.getText().strip(), email.getText().strip(),
+                    address.getText().strip(), contact.getText().strip());
             if (!message.isEmpty()) {
                 error.setText(message);
                 event.consume();
             }
         });
         dialog.setResultConverter(button -> button == save
-                ? new Client(id.getText().strip(), name.getText().strip(), phone.getText().strip(),
-                        email.getText().strip(), address.getText().strip(), contact.getText().strip(),
-                        Integer.parseInt(events.getText().strip()), status.getValue(),
-                        existing == null ? LocalDate.now() : existing.joined(),
-                        existing == null ? java.util.UUID.randomUUID() : existing.key())
+                ? new Client(existing == null ? org.example.event.util.DemoIds.next() : existing.key(),
+                        name.getText().strip(), phone.getText().strip(), email.getText().strip(),
+                        address.getText().strip(), contact.getText().strip())
                 : null);
 
         dialog.showAndWait().ifPresent(client -> {
+            try {
+                data.saveClient(existing, client);
+            } catch (IllegalArgumentException failure) {
+                ManagementDialogs.blocked(clientTable.getScene().getWindow(), "Save Client", failure.getMessage());
+                return;
+            }
             if (existing == null) {
-                clients.add(client);
                 int index = clientTable.getItems().indexOf(client);
                 if (index >= 0) {
                     clientTable.getSelectionModel().select(client);
                     clientTable.scrollTo(index);
                 }
-            } else {
-                clients.set(clients.indexOf(existing), client);
             }
         });
     }
@@ -282,23 +290,14 @@ public class ClientsController {
         details.addRow(4, new Label("Address"), ManagementDialogs.value(client.address()));
         details.addRow(5, new Label("Contact Person"), ManagementDialogs.value(client.contact()));
         details.addRow(6, new Label("Events"), ManagementDialogs.value(Integer.toString(eventCount(client))));
-        Label badge = new Label();
-        StatusBadgeCell.styleBadge(badge, client.status());
-        details.addRow(7, new Label("Status"), badge);
-        details.addRow(8, new Label("Joined"), ManagementDialogs.value(JOINED_FORMAT.format(client.joined())));
         dialog.getDialogPane().setContent(details);
         dialog.showAndWait();
     }
 
 
 
-    private String validate(Client existing, String id, String name, String phone, String email, String events) {
-        if (!ID.matcher(id).matches()) {
-            return "Enter an ID of up to 20 letters, digits, or hyphens.";
-        }
-        if (clients.stream().anyMatch(client -> client != existing && client.id().equalsIgnoreCase(id))) {
-            return "That client ID is already in use.";
-        }
+    private String validate(String name, String phone, String email, String address, String contact) {
+        if (address.isBlank() || contact.isBlank()) return "Enter an address and contact person.";
         if (name.isEmpty()) {
             return "Enter a client name.";
         }
@@ -308,17 +307,22 @@ public class ClientsController {
         if (!EMAIL.matcher(email).matches()) {
             return "Enter a valid email address.";
         }
-        try {
-            if (Integer.parseInt(events) >= 0) {
-                return "";
-            }
-        } catch (NumberFormatException ignored) {
-            // Use the same message for non-numeric and out-of-range values.
-        }
-        return "Enter a non-negative whole number of events.";
+        return "";
+    }
+
+    private boolean organizerMode;
+
+    public void restrictToOrganizer() {
+        organizerMode = true;
     }
 
     private void deleteClient(Client client) {
+        if (client != null && scheduledEvents.stream().anyMatch(event -> client.key().equals(event.clientKey()))) {
+            ManagementDialogs.blocked(clientTable.getScene().getWindow(), "Delete Client",
+                    "This client is referenced by an event.");
+            return;
+        }
+        if (organizerMode) return;
         ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
         Dialog<ButtonType> confirmation = ManagementDialogs.open(clientTable.getScene().getWindow(), "Delete Client", delete, ButtonType.CANCEL);
         Label question = new Label("Are you sure you want to delete " + client.name() + "?");
@@ -327,7 +331,13 @@ public class ClientsController {
         confirmation.getDialogPane().setContent(question);
         ((Button) confirmation.getDialogPane().lookupButton(delete)).setDefaultButton(false);
         ((Button) confirmation.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
-        confirmation.showAndWait().filter(delete::equals).ifPresent(button -> clients.remove(client));
+        confirmation.showAndWait().filter(delete::equals).ifPresent(button -> {
+            try {
+                data.deleteClient(client);
+            } catch (IllegalArgumentException failure) {
+                ManagementDialogs.blocked(clientTable.getScene().getWindow(), "Delete Client", failure.getMessage());
+            }
+        });
     }
 
 }

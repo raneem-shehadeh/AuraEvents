@@ -1,20 +1,17 @@
 package org.example.event.controller.manager;
 
 import javafx.fxml.FXML;
-import javafx.print.PageOrientation;
-import javafx.print.Printer;
-import javafx.print.PrinterJob;
+import org.example.event.controller.shared.FinanceTable;
+import org.example.event.controller.shared.ReportActions;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
 import org.example.event.util.ApplicationData;
 import org.example.event.util.ReportsData;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -76,7 +73,7 @@ public final class ReportsController {
         var selected = eventFilter.getValue();
         var choices = new ArrayList<ReportsData.EventChoice>();
         choices.add(ALL_EVENTS);
-        choices.addAll(ReportsData.eventChoices(data, type));
+        choices.addAll(ReportsData.eventChoices(data));
         eventFilter.getItems().setAll(choices);
         eventFilter.setValue(selected == null ? ALL_EVENTS : choices.stream()
                 .filter(choice -> java.util.Objects.equals(choice.key(), selected.key())).findFirst().orElse(ALL_EVENTS));
@@ -149,60 +146,17 @@ public final class ReportsController {
     @FXML
     private void export() {
         if (generatedType == null || reportTable.getItems().isEmpty()) return;
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export Aura Events Report");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV files", "*.csv"));
         String slug = generatedType.toString().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
-        chooser.setInitialFileName(slug + "-" + generatedAt.toLocalDate() + ".csv");
-        var destination = chooser.showSaveDialog(reportTable.getScene().getWindow());
-        if (destination == null) return;
-        try {
-            ReportOutput.csv(destination.toPath(), generatedType.columns(), List.copyOf(reportTable.getItems()));
-            message("Exported " + reportTable.getItems().size() + " records to " + destination.getName() + ".", false);
-        } catch (IOException | SecurityException exception) {
-            message("The report could not be exported. Choose another location and try again.", true);
-        }
+        ReportActions.export(reportTable.getScene().getWindow(), generatedType.toString(),
+                slug + "-" + generatedAt.toLocalDate() + ".csv", generatedType.columns(),
+                List.copyOf(reportTable.getItems()), this::message);
     }
 
     @FXML
     private void print() {
         if (generatedType == null || reportTable.getItems().isEmpty()) return;
-        PrinterJob job = null;
-        try {
-            job = PrinterJob.createPrinterJob();
-            if (job == null) {
-                message("No printer is available.", true);
-                return;
-            }
-            if (!job.showPrintDialog(reportTable.getScene().getWindow())) {
-                job.cancelJob();
-                message("Printing cancelled.", false);
-                return;
-            }
-            var settings = job.getJobSettings();
-            var layout = settings.getPageLayout();
-            if (generatedType.columns().size() > 6) {
-                layout = job.getPrinter().createPageLayout(layout.getPaper(), PageOrientation.LANDSCAPE,
-                        Printer.MarginType.DEFAULT);
-            }
-            var pages = ReportOutput.pages(generatedType.toString(), resultMeta.getText(), generatedType.columns(),
-                    List.copyOf(reportTable.getItems()), layout.getPrintableWidth(), layout.getPrintableHeight());
-            for (VBox page : pages) {
-                if (!job.printPage(layout, page)) {
-                    job.cancelJob();
-                    message("Printing stopped before the report was sent.", true);
-                    return;
-                }
-            }
-            if (job.endJob()) {
-                message("Report sent to the printer.", false);
-            } else {
-                message("The printer could not complete the job.", true);
-            }
-        } catch (RuntimeException exception) {
-            if (job != null) job.cancelJob();
-            message("Printing is unavailable. Check the printer settings and try again.", true);
-        }
+        ReportActions.print(reportTable.getScene().getWindow(), generatedType.toString(), resultMeta.getText(),
+                generatedType.columns(), List.copyOf(reportTable.getItems()), this::message);
     }
 
     private void filterError(boolean visible) {

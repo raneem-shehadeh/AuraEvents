@@ -26,26 +26,26 @@ public final class EmployeeProfileController {
         role.setDisable(true);
         view.button("saveChanges").setOnAction(action -> {
             view.feedback("profileFeedback", false);
-            Employee current = workspace.data.employeeAccount();
+            Employee current = workspace.data.staff(workspace.employeeKey);
             String address = email.getText().strip(), number = phone.getText().strip();
-            if (first.getText().isBlank() || last.getText().isBlank()
-                    || !address.matches("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+") || !workspace.validPhone(number)) {
-                view.text("profileFeedback", "Enter your name, a valid email address, and a valid phone number.");
+            String firstName = first.getText().strip(), lastName = last.getText().strip();
+            String error = workspace.data.profileError(current, firstName, lastName, address, number);
+            if (!error.isEmpty()) {
+                view.text("profileFeedback", error);
                 return;
             }
-            workspace.data.employees.set(workspace.data.employees.indexOf(current), new Employee(current.id(), first.getText().strip(),
-                    last.getText().strip(), address, number, current.role(), current.hireDate(), current.status(), current.key()));
+            workspace.data.saveProfile(current, firstName, lastName, address, number);
             view.text("profileFeedback", "Profile saved.");
             view.feedback("profileFeedback", true);
         });
         return () -> {
-            Employee current = workspace.data.employeeAccount();
+            Employee current = workspace.data.staff(workspace.employeeKey);
             first.setText(current.firstName());
             last.setText(current.lastName());
             email.setText(current.email());
             phone.setText(current.phone());
             id.setText(current.id());
-            role.setValue("Employee · " + current.role());
+            role.setValue(current.role());
             hireDate.setValue(EventDialogs.DATE.format(current.hireDate()));
             status.setText(current.status());
             view.text("profileFeedback", "");

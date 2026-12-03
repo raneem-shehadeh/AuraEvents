@@ -1,6 +1,7 @@
 package org.example.event.controller.manager;
 
 import javafx.fxml.FXML;
+import org.example.event.controller.shared.FinanceTable;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
@@ -109,7 +110,7 @@ public final class FinanceController {
         if (totals.profit().signum() != 0) {
             netProfit.getStyleClass().add(totals.profit().signum() < 0 ? "finance-negative" : "finance-positive");
         }
-        outstanding.setText(Money.format(totals.outstanding()));
+        outstanding.setText(Money.format(totals.netRemaining()));
         financeTable.getItems().setAll(rows);
         financeTable.sort();
         var ranked = rows.stream().filter(row -> row.profit().signum() > 0)

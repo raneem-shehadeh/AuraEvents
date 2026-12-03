@@ -12,8 +12,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 public final class ReportsData {
@@ -43,20 +41,17 @@ public final class ReportsData {
         @Override public String toString() { return title; }
     }
 
-    public record EventChoice(UUID key, String title) {
+    public record EventChoice(Integer key, String title) {
         @Override public String toString() { return title; }
     }
 
-    public static List<EventChoice> eventChoices(ApplicationData data, Type type) {
+    public static List<EventChoice> eventChoices(ApplicationData data) {
         var names = data.events.stream().collect(Collectors.toMap(Event::key, Event::name));
-        if (type.usesSaleDate()) {
-            data.tickets.forEach(ticket -> names.putIfAbsent(ticket.eventKey(), ticket.eventName()));
-        }
         return names.entrySet().stream().map(entry -> new EventChoice(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparing(EventChoice::title).thenComparing(EventChoice::key)).toList();
     }
 
-    public static List<List<Object>> generate(ApplicationData data, Type type, LocalDate from, LocalDate to, UUID eventKey) {
+    public static List<List<Object>> generate(ApplicationData data, Type type, LocalDate from, LocalDate to, Integer eventKey) {
         if (type.usesSaleDate()) {
             var tickets = data.tickets.stream()
                     .filter(ticket -> eventKey == null || eventKey.equals(ticket.eventKey()))
@@ -80,7 +75,7 @@ public final class ReportsData {
         };
     }
 
-    private record TicketGroup(UUID eventKey, String type) {}
+    private record TicketGroup(Integer eventKey, String type) {}
 
     private static List<List<Object>> ticketRows(ApplicationData data, List<Ticket> tickets) {
         var names = data.events.stream().collect(Collectors.toMap(Event::key, Event::name));
@@ -88,14 +83,14 @@ public final class ReportsData {
         return groups.entrySet().stream().map(entry -> {
             var sales = entry.getValue();
             var key = entry.getKey();
-            return row(names.getOrDefault(key.eventKey(), sales.getFirst().eventName()), key.type(), sales.size(),
+            return row(names.get(key.eventKey()), key.type(), sales.size(),
                     revenue(sales), sales.stream().filter(ticket -> ticket.checkedAt() != null).count());
         }).sorted(Comparator.comparing((List<Object> row) -> (String) row.get(0))
                 .thenComparing(row -> (String) row.get(1))).toList();
     }
 
     private static List<List<Object>> employeeRows(ApplicationData data, List<Ticket> tickets) {
-        Map<UUID, String> employees = data.employees.stream().collect(Collectors.toMap(Employee::key, Employee::fullName));
+        Map<Integer, String> employees = data.employees.stream().collect(Collectors.toMap(Employee::key, Employee::fullName));
         return tickets.stream().collect(Collectors.groupingBy(Ticket::seller)).entrySet().stream()
                 .map(entry -> row(employees.getOrDefault(entry.getKey(), "Former employee"),
                         entry.getValue().size(), revenue(entry.getValue())))
@@ -104,13 +99,11 @@ public final class ReportsData {
     }
 
     private static List<List<Object>> venueRows(ApplicationData data, List<EventFinancialSummary> events) {
-        var venues = new TreeSet<>(data.venueCatalog());
-        data.events.stream().map(Event::venue).filter(venue -> !venue.isBlank()).forEach(venues::add);
         var bookings = events.stream().filter(row -> !row.event().status().equals("Cancelled"))
-                .collect(Collectors.groupingBy(row -> row.event().venue()));
-        return venues.stream().map(venue -> {
-            var rows = bookings.getOrDefault(venue, List.of());
-            return row(venue, rows.size(), FinancialData.sum(rows, row -> row.costs().venue()));
+                .collect(Collectors.groupingBy(row -> row.event().venueId()));
+        return data.venues.stream().sorted(Comparator.comparing(org.example.event.model.Venue::name)).map(venue -> {
+            var rows = bookings.getOrDefault(venue.venueId(), List.of());
+            return row(venue.name(), rows.size(), FinancialData.sum(rows, row -> row.costs().venue()));
         }).toList();
     }
 

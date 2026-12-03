@@ -1,6 +1,7 @@
 package org.example.event.util;
 
 import org.example.event.model.Employee;
+import org.example.event.model.Role;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,10 +24,10 @@ public final class EmployeeSampleData {
             LocalDate hired = index < 5
                     ? today.withDayOfYear(Math.max(1, today.getDayOfYear() - index * 20))
                     : today.minusYears(1 + index % 3).minusDays(index * 9L);
-            return new Employee(index == 1 ? DEMO_EMPLOYEE_ID : String.format(Locale.ROOT, "E-%03d", index + 1), name[0], name[1], email,
+            return new Employee(index == 1 ? Integer.parseInt(DEMO_EMPLOYEE_ID) : DemoIds.next(), name[0], name[1], email,
                     String.format(Locale.ROOT, "20255501%02d", 40 + index),
-                    index % 4 == 0 ? Employee.ACCOUNTANT : Employee.ORGANIZER, hired,
-                    index % 6 == 5 ? Employee.INACTIVE : Employee.ACTIVE);
+                    index >= 1 && index <= 2 || index == 6 ? Role.EMPLOYEE : index % 4 == 0 ? Role.ACCOUNTANT : Role.ORGANIZER, hired,
+                    index % 6 != 5, null);
         }).toList();
     }
 }

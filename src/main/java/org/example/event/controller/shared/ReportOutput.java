@@ -1,4 +1,4 @@
-package org.example.event.controller.manager;
+package org.example.event.controller.shared;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,10 +18,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-final class ReportOutput {
+public final class ReportOutput {
     private ReportOutput() {}
 
-    static void csv(Path path, List<String> headers, List<List<Object>> rows) throws IOException {
+    public static void csv(Path path, List<String> headers, List<List<Object>> rows) throws IOException {
         try (var writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             writer.write(csvLine(headers));
             for (List<Object> row : rows) {
@@ -40,7 +40,7 @@ final class ReportOutput {
         }).toList()) + "\r\n";
     }
 
-    static List<VBox> pages(String title, String metadata, List<String> headers, List<List<Object>> rows,
+    public static List<VBox> pages(String title, String metadata, List<String> headers, List<List<Object>> rows,
                             double printableWidth, double printableHeight) {
         List<VBox> pages = new ArrayList<>();
         double cellWidth = (printableWidth - 18) / headers.size();

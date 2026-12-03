@@ -1,10 +1,12 @@
 package org.example.event.util;
 
 import javafx.fxml.FXMLLoader;
+import org.example.event.controller.accountant.AccountantWorkspace;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import org.example.event.controller.employee.EmployeeWorkspace;
 import org.example.event.controller.manager.ManagerWorkspace;
+import org.example.event.controller.organizer.OrganizerWorkspace;
 import org.example.event.controller.shared.LoginController;
 import org.example.event.model.User;
 
@@ -13,8 +15,8 @@ import java.net.URL;
 import java.util.Objects;
 
 public final class Navigation {
-    private final ApplicationData data = new ApplicationData();
     private final Session session = new Session();
+    private final ApplicationData data = new ApplicationData(session);
 
     public static URL resource(String path) {
         return Objects.requireNonNull(Navigation.class.getResource("/org/example/event/view/" + path), path);
@@ -38,10 +40,8 @@ public final class Navigation {
             switch (user.role()) {
                 case MANAGER -> new ManagerWorkspace(scene, session.user(), data, this).show();
                 case EMPLOYEE -> new EmployeeWorkspace(scene, session.user(), data, this).show();
-                default -> {
-                    session.clear();
-                    return false;
-                }
+                case ORGANIZER -> new OrganizerWorkspace(scene, session.user(), data, this).show();
+                case ACCOUNTANT -> new AccountantWorkspace(scene, session.user(), data, this).show();
             }
             return true;
         } catch (IOException | RuntimeException exception) {
@@ -52,7 +52,7 @@ public final class Navigation {
 
     public User updateDisplayName(String name) {
         User current = session.user();
-        User updated = new User(current.id(), name, current.role(), current.employeeKey());
+        User updated = new User(current.id(), data.staff(current.employeeKey()).fullName(), current.role(), current.employeeKey());
         session.signIn(updated);
         return updated;
     }

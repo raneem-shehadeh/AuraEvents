@@ -11,6 +11,7 @@ import javafx.scene.control.TextField;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import org.example.event.util.ReportsData.EventChoice;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -37,19 +38,21 @@ public final class MySalesController {
         checkStatus.setCellFactory(ignored -> new StatusBadgeCell<>());
         table.setPlaceholder(new Label("No matching sales."));
         TextField search = view.get("salesSearch");
-        ComboBox<String> event = view.get("salesFilter"), date = view.get("salesDateFilter");
+        ComboBox<EventChoice> event = view.get("salesFilter");
+        ComboBox<String> date = view.get("salesDateFilter");
+        EventChoice allEvents = new EventChoice(null, "All Events");
         date.setValue("All dates");
         Runnable update = () -> {
             var sales = workspace.ownSales();
             String query = search.getText().strip().toLowerCase(Locale.ROOT);
-            String chosenEvent = event.getValue();
-            var matches = sales.stream().filter(ticket -> chosenEvent == null || chosenEvent.equals("All Events")
-                    || chosenEvent.equals(workspace.eventName(ticket))).filter(ticket -> matchesDate(ticket, date.getValue()))
+            EventChoice chosenEvent = event.getValue();
+            var matches = sales.stream().filter(ticket -> chosenEvent == null || chosenEvent.key() == null
+                    || chosenEvent.key().equals(ticket.eventKey())).filter(ticket -> matchesDate(ticket, date.getValue()))
                     .filter(ticket -> List.of(ticket.barcode(), ticket.buyer(), workspace.eventName(ticket)).stream()
                             .anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(query)))
                     .sorted(Comparator.comparing(Ticket::soldAt).reversed()).toList();
             table.getItems().setAll(matches);
-            view.text("salesCountLabel", matches.size() + " tickets");
+            view.text("salesCountLabel", matches.size() + " matching tickets");
             view.text("totalTicketsSoldLabel", sales.size());
             view.text("totalSalesAmountLabel", workspace.money(sales.stream().map(Ticket::price).reduce(BigDecimal.ZERO, BigDecimal::add)));
             view.text("ticketsCheckedInLabel", sales.stream().filter(ticket -> ticket.checkedAt() != null).count());
@@ -58,10 +61,13 @@ public final class MySalesController {
         event.valueProperty().addListener((observable, old, value) -> update.run());
         date.valueProperty().addListener((observable, old, value) -> update.run());
         return () -> {
-            String previous = event.getValue();
-            event.getItems().setAll("All Events");
-            event.getItems().addAll(workspace.ownSales().stream().map(workspace::eventName).distinct().sorted().toList());
-            event.setValue(event.getItems().contains(previous) ? previous : "All Events");
+            EventChoice previous = event.getValue();
+            event.getItems().setAll(allEvents);
+            var soldEventIds = workspace.ownSales().stream().map(Ticket::eventKey).collect(java.util.stream.Collectors.toSet());
+            event.getItems().addAll(workspace.data.events.stream().filter(row -> soldEventIds.contains(row.key()))
+                    .sorted(Comparator.comparing(org.example.event.model.Event::name))
+                    .map(row -> new EventChoice(row.key(), row.name())).toList());
+            event.setValue(event.getItems().contains(previous) ? previous : allEvents);
             update.run();
         };
     }

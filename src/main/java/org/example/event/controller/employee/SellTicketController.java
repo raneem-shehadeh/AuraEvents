@@ -1,8 +1,10 @@
 package org.example.event.controller.employee;
 
 import org.example.event.controller.shared.EventDialogs;
+import org.example.event.controller.shared.StatusBadgeCell;
 
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
 import java.math.BigDecimal;
@@ -28,16 +30,18 @@ public final class SellTicketController {
         workspace.eventNames(event);
         Runnable details = () -> {
             Event selected = event.getValue();
-            var plan = workspace.data.ticketPlan(selected);
+            var venue = workspace.data.venueFor(selected);
             int sold = workspace.eventTickets(selected).size();
             view.text("selectedEventTitle", selected == null ? "Select an event" : selected.name());
             view.text("eventDate", selected == null ? "—" : EventDialogs.DATE.format(selected.date()));
-            view.text("eventVenue", selected == null || selected.venue().isBlank() ? "—" : selected.venue());
+            view.text("eventVenue", venue == null ? "—" : venue.name());
             view.text("eventTime", workspace.eventTime(selected));
-            view.text("eventCapacity", plan == null ? "—" : plan.capacity());
+            view.text("eventCapacity", venue == null ? "—" : venue.capacity());
             view.text("eventSold", selected == null ? "—" : sold);
-            view.text("eventRemaining", plan == null ? "—" : plan.capacity() - sold);
-            view.text("eventStatus", selected == null ? "—" : selected.status());
+            view.text("eventRemaining", venue == null ? "—" : venue.capacity() - sold);
+            Label status = view.get("eventStatus");
+            StatusBadgeCell.styleBadge(status, selected == null ? "—" : selected.status());
+            status.getStyleClass().add("internal-standalone-status");
         };
         event.valueProperty().addListener((observable, old, current) -> details.run());
         type.valueProperty().addListener((observable, old, current) -> price.setText(switch (current == null ? "" : current) {
@@ -66,28 +70,32 @@ public final class SellTicketController {
             String amount = price.getText().strip();
             String name = buyer.getText().strip();
             String number = phone.getText().strip();
-            var plan = workspace.data.ticketPlan(selected);
-            if (selected == null || !workspace.upcoming().contains(selected) || !selected.status().equals("Confirmed")
+            var venue = workspace.data.venueFor(selected);
+            if (!org.example.event.util.ApplicationData.canSell(selected, LocalDateTime.now()) || venue == null
                     || type.getValue() == null || payment.getValue() == null || name.isBlank()) {
-                view.text("saleFeedback", "Choose an assigned, confirmed event, ticket type and payment method, then enter a buyer name.");
-            } else if (!amount.matches("[0-9]{1,8}(\\.[0-9]{1,2})?") || new BigDecimal(amount).signum() <= 0) {
-                view.text("saleFeedback", "Enter a positive ticket price.");
+                view.text("saleFeedback", "Choose an eligible confirmed event, ticket type and payment method, then enter a buyer name.");
+            } else if (!amount.matches("[0-9]{1,10}(\\.[0-9]{1,2})?")) {
+                view.text("saleFeedback", "Enter a non-negative ticket price with up to two decimal places.");
             } else if (!workspace.validPhone(number)) {
                 view.text("saleFeedback", "Enter a phone number with 7 to 15 digits.");
-            } else if (plan != null && workspace.eventTickets(selected).size() >= plan.capacity()) {
+            } else if (workspace.eventTickets(selected).size() >= venue.capacity()) {
                 view.text("saleFeedback", "This event is sold out.");
             } else {
-                String barcode = workspace.data.barcode();
-                workspace.data.tickets.add(new Ticket(barcode, selected.key(), selected.name(), workspace.employeeKey, name, number,
-                        type.getValue(), new BigDecimal(amount), payment.getValue(), LocalDateTime.now(), null, null));
-                clear.run();
-                view.text("saleFeedback", "Ticket sold. Barcode: " + barcode);
+                try {
+                    Ticket ticket = workspace.data.sellTicket(selected, workspace.employeeKey, name, number,
+                            type.getValue(), new BigDecimal(amount), payment.getValue(), LocalDateTime.now());
+                    clear.run();
+                    view.text("saleFeedback", "Ticket sold. Barcode: " + ticket.barcode());
+                } catch (IllegalArgumentException error) {
+                    view.text("saleFeedback", error.getMessage());
+                    return;
+                }
                 view.feedback("saleFeedback", true);
                 details.run();
             }
         });
         return () -> {
-            workspace.selectEvents(event, workspace.upcoming().stream().filter(value -> value.status().equals("Confirmed")).toList());
+            workspace.selectEvents(event, workspace.upcoming());
             details.run();
         };
     }

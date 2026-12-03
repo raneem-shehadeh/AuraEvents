@@ -2,22 +2,26 @@ package org.example.event.model;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
-public record Employee(String id, String firstName, String lastName, String email, String phone,
-                String role, LocalDate hireDate, String status, UUID key) {
-    public Employee(String id, String firstName, String lastName, String email, String phone,
-             String role, LocalDate hireDate, String status) {
-        this(id, firstName, lastName, email, phone, role, hireDate, status, UUID.randomUUID());
-    }
+public record Employee(Integer key, String firstName, String lastName, String email, String phone,
+                       Role accountRole, LocalDate hireDate, boolean isActive, String passwordHash) {
     public static final String ORGANIZER = "Organizer";
     public static final String ACCOUNTANT = "Accountant";
     public static final String ACTIVE = "Active";
     public static final String INACTIVE = "Inactive";
-    public static final List<String> ROLES = List.of(ORGANIZER, ACCOUNTANT);
+    public static final List<String> ROLES = List.of(ORGANIZER, ACCOUNTANT, "Employee");
     public static final List<String> STATUSES = List.of(ACTIVE, INACTIVE);
 
-    public String fullName() {
-        return firstName + " " + lastName;
+    public String id() { return key.toString(); }
+    public String status() { return isActive ? ACTIVE : INACTIVE; }
+    public String role() { return accountRole.toString(); }
+    public String fullName() { return firstName + " " + lastName; }
+
+    public Employee withProfile(String first, String last, String email, String phone) {
+        return new Employee(key, first, last, email, phone, accountRole, hireDate, isActive, passwordHash);
+    }
+
+    public Employee withActive(boolean active) {
+        return new Employee(key, firstName, lastName, email, phone, accountRole, hireDate, active, passwordHash);
     }
 }

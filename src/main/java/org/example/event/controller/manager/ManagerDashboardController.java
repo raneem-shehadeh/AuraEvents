@@ -66,7 +66,7 @@ public class ManagerDashboardController {
         eventStatus.setCellFactory(column -> new StatusBadgeCell<>());
         upcomingEvents.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        for (String status : List.of("Confirmed", "Cancelled", "Pending")) {
+        for (String status : List.of("Confirmed / Completed", "Cancelled", "Pending")) {
             bookingChart.getData().add(new PieChart.Data(status, 0));
         }
         financeChart.setAnimated(false);
@@ -102,16 +102,22 @@ public class ManagerDashboardController {
 
     private void refreshEventSummary() {
         var upcoming = upcoming();
-        bookingTotal.setText(events.size() + " Bookings");
-        for (PieChart.Data slice : bookingChart.getData()) {
-            long count = events.stream().filter(event -> event.status().equals(slice.getName())).count();
-            slice.setPieValue(count);
-            if ("Pending".equals(slice.getName())) {
-                pendingCount.setText(Long.toString(count));
-            }
+        List<Long> counts = bookingCounts(events, YearMonth.now());
+        bookingTotal.setText(counts.stream().mapToLong(Long::longValue).sum() + " Bookings");
+        for (int i = 0; i < counts.size(); i++) {
+            bookingChart.getData().get(i).setPieValue(counts.get(i));
         }
+        pendingCount.setText(Long.toString(events.stream().filter(event -> event.status().equals("Planning")).count()));
         upcomingCount.setText(Integer.toString(upcoming.size()));
         upcomingEvents.getItems().setAll(upcoming.stream().limit(PREVIEW_LIMIT).toList());
+    }
+
+    static List<Long> bookingCounts(List<Event> events, YearMonth month) {
+        var current = events.stream().filter(event -> YearMonth.from(event.date()).equals(month)).toList();
+        return List.of(
+                current.stream().filter(event -> "Confirmed".equals(event.status()) || "Completed".equals(event.status())).count(),
+                current.stream().filter(event -> "Cancelled".equals(event.status())).count(),
+                current.stream().filter(event -> "Planning".equals(event.status())).count());
     }
 
     public void showManager(User manager) {

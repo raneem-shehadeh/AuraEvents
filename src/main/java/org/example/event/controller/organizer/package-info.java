@@ -1,2 +1,2 @@
-/** Controllers for the organizer workspace when its views are available. */
+/** Organizer workspace controllers. */
 package org.example.event.controller.organizer;

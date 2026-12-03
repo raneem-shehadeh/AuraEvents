@@ -9,18 +9,17 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public final class FinancialData {
     private FinancialData() {}
 
-    public record Totals(BigDecimal revenue, BigDecimal expenses, BigDecimal profit, BigDecimal outstanding) {}
+    public record Totals(BigDecimal revenue, BigDecimal expenses, BigDecimal profit, BigDecimal netRemaining, BigDecimal amountDue) {}
     public record Month(YearMonth month, Totals totals) {}
 
     public static List<EventFinancialSummary> summaries(ApplicationData data) {
-        Map<UUID, BigDecimal> ticketRevenue = data.tickets.stream().collect(Collectors.toMap(
+        Map<Integer, BigDecimal> ticketRevenue = data.tickets.stream().collect(Collectors.toMap(
                 Ticket::eventKey, Ticket::price, BigDecimal::add));
         return data.events.stream().map(event -> new EventFinancialSummary(event, data.eventCosts(event.key()),
                 ticketRevenue.getOrDefault(event.key(), BigDecimal.ZERO))).toList();
@@ -37,7 +36,8 @@ public final class FinancialData {
     public static Totals totals(List<EventFinancialSummary> rows) {
         BigDecimal revenue = sum(rows, EventFinancialSummary::revenue);
         BigDecimal expenses = sum(rows, row -> row.costs().expenses());
-        return new Totals(revenue, expenses, revenue.subtract(expenses), sum(rows, EventFinancialSummary::remaining));
+        return new Totals(revenue, expenses, revenue.subtract(expenses), sum(rows, EventFinancialSummary::remaining),
+                sum(rows, row -> row.remaining().max(BigDecimal.ZERO)));
     }
 
     public static List<Month> months(List<EventFinancialSummary> rows) {

@@ -17,6 +17,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.example.event.model.Ticket;
@@ -41,8 +42,6 @@ public final class EmployeeDashboardController {
         BarChart<String, Number> byType = view.get("salesByTypeChart");
         NumberAxis salesAxis = (NumberAxis) byType.getYAxis();
         salesAxis.setAutoRanging(false);
-        attendance.getStyleClass().add("employee-attendance");
-        byType.getStyleClass().add("employee-sales-chart");
         Runnable updateAttendance = () -> {
             var tickets = workspace.eventTickets(picker.getValue());
             long arrived = tickets.stream().filter(ticket -> ticket.checkedAt() != null).count();
@@ -59,11 +58,12 @@ public final class EmployeeDashboardController {
             LocalDate today = LocalDate.now();
             var todaysEvents = workspace.upcoming().stream().filter(event -> event.date().equals(today)).toList();
             var todaySales = workspace.ownSales().stream().filter(ticket -> ticket.soldAt().toLocalDate().equals(today)).toList();
-            view.text("welcomeLabel", "Welcome back, " + workspace.data.employeeAccount().fullName());
+            view.text("welcomeLabel", "Welcome back, " + workspace.data.staff(workspace.employeeKey).fullName());
             view.text("dateLabel", workspace.HEADER_DATE.format(today));
             view.text("todaysEventsLabel", todaysEvents.size());
-            view.text("mySalesTodayLabel", todaySales.size());
-            view.text("checkedInTodayLabel", workspace.data.tickets.stream().filter(ticket -> workspace.employeeKey.equals(ticket.checkedBy())
+            var todayRevenue = todaySales.stream().map(Ticket::price).reduce(BigDecimal.ZERO, BigDecimal::add);
+            view.text("mySalesTodayLabel", todaySales.size() + " · " + workspace.money(todayRevenue));
+            view.text("checkedInTodayLabel", workspace.data.tickets.stream().filter(ticket -> ticket.checkedAt() != null
                     && ticket.checkedAt().toLocalDate().equals(today)).count());
             upcomingTable.getItems().setAll(workspace.upcoming().stream().limit(3).toList());
             workspace.selectEvents(picker, todaysEvents);
@@ -83,7 +83,7 @@ public final class EmployeeDashboardController {
     }
 
     private void configureUpcoming(TableView<Event> table) {
-        workspace.columns(table, List.of(Event::name, event -> EventDialogs.DATE.format(event.date()), Event::venue,
+        workspace.columns(table, List.of(Event::name, event -> EventDialogs.DATE.format(event.date()), workspace.data.planning::venueName,
                 event -> Integer.toString(workspace.eventTickets(event).size()), Event::status));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         for (int index = 0; index < table.getColumns().size() - 1; index++) {
@@ -104,12 +104,12 @@ public final class EmployeeDashboardController {
         @SuppressWarnings("unchecked")
         TableColumn<Event, String> status = (TableColumn<Event, String>) table.getColumns().getLast();
         status.setCellFactory(ignored -> new StatusBadgeCell<>());
-        table.setPlaceholder(new Label("No upcoming assignments."));
+        table.setPlaceholder(new Label("No eligible upcoming events."));
         table.setRowFactory(ignored -> {
             TableRow<Event> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    EventDialogs.showDetails(workspace.scene.getWindow(), row.getItem(), workspace.data.clients, List.of(workspace.data.employeeAccount()));
+                    EventDialogs.showDetails(workspace.scene.getWindow(), row.getItem(), workspace.data.clients, workspace.data.employees, workspace.data.planning, false);
                 }
             });
             return row;
