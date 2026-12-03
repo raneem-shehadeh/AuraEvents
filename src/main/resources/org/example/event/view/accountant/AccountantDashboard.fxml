@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="workspace-background">
+  <left>
+    <AnchorPane prefWidth="170" minWidth="170" maxWidth="170" styleClass="accountant-sidebar">
+      <ImageView accessibleText="Aura Events" fitHeight="143" fitWidth="134" layoutX="18" layoutY="14" preserveRatio="true">
+        <image><Image url="@../images/signin-images/aura-logo.png"/></image>
+      </ImageView>
+      <Button fx:id="dashboardNav" text="Dashboard" layoutX="8" layoutY="116" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M3 3h8v8H3z M14 3h8v8h-8z M3 14h8v8H3z M14 14h8v8h-8z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="budgetsNav" text="Event Budgets" layoutX="8" layoutY="158" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M3 2 H21 V22 L17 19 L14 22 L10 19 L7 22 L3 19 Z M6 7 H8 M10 7 H18 M6 12 H8 M10 12 H18" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="paymentsNav" text="Client Payments" layoutX="8" layoutY="200" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M2 4 H22 V20 H2 Z M2 9 H22 M5 15 H10" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="costsNav" text="Vendor Costs" layoutX="8" layoutY="242" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M8 5 C8 1 22 1 22 5 C22 9 8 9 8 5 Z M22 5 V14 Q22 18 15 18 M22 10 Q21 13 15 13 M1 14 C1 10 15 10 15 14 C15 18 1 18 1 14 Z M1 14 V19 C1 23 15 23 15 19 V14" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="revenueNav" text="Ticket Revenue" layoutX="8" layoutY="284" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M2 5 H22 V9 Q17 12 22 15 V19 H2 V15 Q7 12 2 9 Z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+<Button fx:id="profitNav" text="Profit Summary" layoutX="8" layoutY="326" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M2 15 H6 V22 H2 Z M10 10 H14 V22 H10 Z M18 4 H22 V22 H18 Z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="profileNav" text="My Profile" layoutX="8" layoutY="368" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M12 3a4 4 0 1 0 .1 0 M3 21q0-10 9-10t9 10z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="logoutNav" text="Log Out" layoutX="8" AnchorPane.bottomAnchor="29" prefWidth="154" prefHeight="38" mnemonicParsing="false" styleClass="manager-sidebar-button" graphicTextGap="12">
+        <graphic>
+          <SVGPath content="M10 3H4v18h6 M9 12h13m-5-5 5 5-5 5" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Region layoutX="16" AnchorPane.bottomAnchor="70" prefWidth="132" prefHeight="1" style="-fx-background-color:#A06370;"/>
+    </AnchorPane>
+  </left>
+  <center>
+<AnchorPane fx:id="dashboardBody" minWidth="1018" prefWidth="1020" prefHeight="590">
+<Label layoutX="20" layoutY="15" fx:id="greeting" text="—" styleClass="dashboard-greeting"/>
+<SVGPath AnchorPane.rightAnchor="236" layoutY="24" content="M2 5 H22 V22 H2 Z M2 10 H22 M7 2 V8 M17 2 V8" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND"/>
+<Label AnchorPane.rightAnchor="27" layoutY="20" fx:id="today" text="—" styleClass="dashboard-date"/>
+<HBox AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="18" layoutY="78" spacing="12">
+<AnchorPane HBox.hgrow="ALWAYS" prefWidth="238" minWidth="200" prefHeight="86" styleClass="dashboard-card">
+<HBox AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="12" AnchorPane.rightAnchor="10" alignment="CENTER_LEFT" spacing="10"><StackPane minWidth="42" prefWidth="42" maxWidth="42" alignment="CENTER"><Circle radius="19" styleClass="dashboard-stat-icon-background"/><SVGPath content="M8 5 C8 1 22 1 22 5 C22 9 8 9 8 5 Z M22 5 V14 Q22 18 15 18 M22 10 Q21 13 15 13 M1 14 C1 10 15 10 15 14 C15 18 1 18 1 14 Z M1 14 V19 C1 23 15 23 15 19 V14" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1.35" scaleY="1.35" /></StackPane><VBox alignment="CENTER_LEFT" spacing="4"><Label text="Total Revenue" styleClass="dashboard-stat-label" /><Label fx:id="totalRevenue" text="—"  styleClass="dashboard-stat-value"/></VBox></HBox>
+</AnchorPane>
+<AnchorPane HBox.hgrow="ALWAYS" prefWidth="238" minWidth="200" prefHeight="86" styleClass="dashboard-card">
+<HBox AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="12" AnchorPane.rightAnchor="10" alignment="CENTER_LEFT" spacing="10"><StackPane minWidth="42" prefWidth="42" maxWidth="42" alignment="CENTER"><Circle radius="19" styleClass="dashboard-stat-icon-background"/><SVGPath content="M3 2 H21 V22 L17 19 L14 22 L10 19 L7 22 L3 19 Z M6 7 H8 M10 7 H18 M6 12 H8 M10 12 H18" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1.35" scaleY="1.35" /></StackPane><VBox alignment="CENTER_LEFT" spacing="4"><Label text="Total Expenses" styleClass="dashboard-stat-label" /><Label fx:id="totalExpenses" text="—"  styleClass="dashboard-stat-value"/></VBox></HBox>
+</AnchorPane>
+<AnchorPane HBox.hgrow="ALWAYS" prefWidth="238" minWidth="200" prefHeight="86" styleClass="dashboard-card">
+<HBox AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="12" AnchorPane.rightAnchor="10" alignment="CENTER_LEFT" spacing="10"><StackPane minWidth="42" prefWidth="42" maxWidth="42" alignment="CENTER"><Circle radius="19" styleClass="dashboard-stat-icon-background"/><SVGPath content="M2 15 H6 V22 H2 Z M10 10 H14 V22 H10 Z M18 4 H22 V22 H18 Z" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1.35" scaleY="1.35" /></StackPane><VBox alignment="CENTER_LEFT" spacing="4"><Label text="Net Profit" styleClass="dashboard-stat-label" /><Label fx:id="totalProfit" text="—"  styleClass="dashboard-stat-value"/></VBox></HBox>
+</AnchorPane>
+<AnchorPane HBox.hgrow="ALWAYS" prefWidth="238" minWidth="200" prefHeight="86" styleClass="dashboard-card">
+<HBox AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="12" AnchorPane.rightAnchor="10" alignment="CENTER_LEFT" spacing="10"><StackPane minWidth="42" prefWidth="42" maxWidth="42" alignment="CENTER"><Circle radius="19" styleClass="dashboard-stat-icon-background"/><SVGPath content="M1 7 L12 2 L23 7 L12 12 Z M1 12 L12 17 L23 12 M1 17 L12 22 L23 17" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1.35" scaleY="1.35" /></StackPane><VBox alignment="CENTER_LEFT" spacing="4"><Label text="Amount Due" styleClass="dashboard-stat-label" /><Label fx:id="totalOutstanding" text="—"  styleClass="dashboard-stat-value"/></VBox></HBox>
+</AnchorPane>
+</HBox>
+<AnchorPane AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="339" layoutY="177" prefHeight="190" styleClass="dashboard-card">
+<SVGPath layoutX="16" layoutY="13" content="M3 2 H21 V22 L17 19 L14 22 L10 19 L7 22 L3 19 Z M6 7 H8 M10 7 H18 M6 12 H8 M10 12 H18" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND"/>
+<Button fx:id="viewAll" text="View all →" AnchorPane.rightAnchor="12" layoutY="9" styleClass="events-view-all"/>
+<Label layoutX="53" layoutY="9" text="Payments Due" styleClass="dashboard-section-title"/>
+<TableView fx:id="paymentsDueTable" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10" layoutY="41" prefHeight="139" styleClass="events-table,management-table">
+<columnResizePolicy>
+<TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+</columnResizePolicy>
+
+
+</TableView>
+</AnchorPane>
+<AnchorPane AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="339" layoutY="378" prefHeight="200" styleClass="dashboard-card">
+<SVGPath layoutX="16" layoutY="14" content="M2 15 H6 V22 H2 Z M10 10 H14 V22 H10 Z M18 4 H22 V22 H18 Z" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND"/>
+<Label layoutX="52" layoutY="9" text="Revenue vs Expenses" styleClass="dashboard-section-title"/>
+<BarChart fx:id="revenueExpensesChart" AnchorPane.leftAnchor="5" AnchorPane.rightAnchor="8" layoutY="43" prefHeight="151" legendVisible="false" animated="false" barGap="1" categoryGap="12" styleClass="finance-monthly" verticalGridLinesVisible="false">
+<xAxis>
+<CategoryAxis/>
+</xAxis>
+<yAxis>
+<NumberAxis autoRanging="false" lowerBound="0" upperBound="25000" tickUnit="5000" minorTickVisible="false"/>
+</yAxis>
+</BarChart>
+<HBox AnchorPane.rightAnchor="14" layoutY="18" spacing="12">
+    <HBox alignment="CENTER_LEFT" spacing="5">
+        <Rectangle width="9" height="9" styleClass="dashboard-legend-primary"/>
+        <Label text="Revenue" styleClass="dashboard-legend-label"/>
+    </HBox>
+    <HBox alignment="CENTER_LEFT" spacing="5">
+        <Rectangle width="9" height="9" styleClass="dashboard-legend-gold"/>
+        <Label text="Expenses" styleClass="dashboard-legend-label"/>
+    </HBox>
+</HBox>
+</AnchorPane>
+<AnchorPane AnchorPane.rightAnchor="18" layoutY="177" prefWidth="309" prefHeight="401" styleClass="dashboard-card">
+<SVGPath layoutX="17" layoutY="16" content="M12 2 L23 22 H1 Z M12 8 V15 M12 18 V19" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND"/>
+<Label layoutX="55" layoutY="10" text="Alerts" styleClass="dashboard-section-title"/>
+<AnchorPane layoutX="12" layoutY="62" prefWidth="285" prefHeight="150" styleClass="dashboard-card">
+<SVGPath layoutX="13" layoutY="24" content="M1 5 L8 13 L12 9 L22 20 M16 20 H22 V14" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND"/>
+<VBox layoutY="19" AnchorPane.leftAnchor="52" AnchorPane.rightAnchor="14" spacing="8">
+    <Label text="Loss-making events" styleClass="dashboard-alert-heading"/>
+    <Label fx:id="lossEvent" text="—" wrapText="true" styleClass="dashboard-alert-text"/>
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <Label text="Net profit" styleClass="dashboard-caption"/>
+        <Label fx:id="lossProfit" text="—" styleClass="dashboard-alert-heading,finance-negative"/>
+    </HBox>
+</VBox>
+</AnchorPane>
+<AnchorPane layoutX="12" layoutY="220" prefWidth="285" prefHeight="163" styleClass="dashboard-card">
+<SVGPath layoutX="13" layoutY="24" content="M2 5 H22 V22 H2 Z M2 10 H22 M7 2 V8 M17 2 V8" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND"/>
+<VBox layoutY="19" AnchorPane.leftAnchor="52" AnchorPane.rightAnchor="14" spacing="8">
+    <Label text="Payments due within 7 days" wrapText="true" styleClass="dashboard-alert-heading"/>
+    <Label fx:id="unpaidEvent" text="—" wrapText="true" styleClass="dashboard-alert-text"/>
+    <Label fx:id="unpaidDate" text="—" styleClass="dashboard-caption"/>
+    <Label fx:id="unpaidStatus" styleClass="event-status-badge"/>
+</VBox>
+</AnchorPane>
+</AnchorPane>
+</AnchorPane>
+</center>
+</BorderPane>

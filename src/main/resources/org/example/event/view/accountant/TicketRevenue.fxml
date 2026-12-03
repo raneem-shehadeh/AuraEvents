@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="workspace-background">
+<center>
+<VBox spacing="13" style="-fx-padding:17;">
+<Label  text="Ticket Revenue" styleClass="dashboard-greeting"/>
+<HBox spacing="12">
+<HBox alignment="CENTER_LEFT" spacing="18" prefWidth="300" minHeight="92" HBox.hgrow="ALWAYS" styleClass="dashboard-card" style="-fx-padding:12 18;">
+<StackPane minWidth="52">
+<SVGPath content="M1 9 L21 1 L24 7 Q20 9 23 13 L26 12 L29 18 L9 26 L6 20 Q10 18 7 14 L4 15 Z" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" scaleX="1.25" scaleY="1.25"/>
+</StackPane>
+<VBox alignment="CENTER_LEFT">
+<Label  text="Tickets Sold" styleClass="dashboard-stat-label"/>
+<Label fx:id="ticketsSoldLabel" text="—" styleClass="finance-metric-value"/>
+</VBox>
+</HBox>
+<HBox alignment="CENTER_LEFT" spacing="18" prefWidth="300" minHeight="92" HBox.hgrow="ALWAYS" styleClass="dashboard-card" style="-fx-padding:12 18;">
+<StackPane minWidth="52">
+<SVGPath content="M12 7 A9 4 0 1 1 30 7 A9 4 0 1 1 12 7 M12 7 V13 M30 7 V18 Q29 22 21 22 M30 12 Q28 16 21 16 M1 16 A9 4 0 1 1 19 16 A9 4 0 1 1 1 16 M1 16 V24 C1 30 19 30 19 24 V16 M1 20 C1 26 19 26 19 20" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" scaleX="1.25" scaleY="1.25"/>
+</StackPane>
+<VBox alignment="CENTER_LEFT">
+<Label  text="Revenue" styleClass="dashboard-stat-label"/>
+<Label fx:id="revenueLabel" text="—" styleClass="finance-metric-value"/>
+</VBox>
+</HBox>
+<HBox alignment="CENTER_LEFT" spacing="18" prefWidth="300" minHeight="92" HBox.hgrow="ALWAYS" styleClass="dashboard-card" style="-fx-padding:12 18;">
+<StackPane minWidth="52">
+<SVGPath content="M10 2 A5 5 0 1 1 9.9 2 M1 23 Q1 14 10 14 Q17 14 19 19 M1 23 H16 M24 13 A7 7 0 1 1 23.9 13 M20 20 L23 23 L28 17" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" scaleX="1.25" scaleY="1.25"/>
+</StackPane>
+<VBox alignment="CENTER_LEFT">
+<Label  text="Attendance Rate" styleClass="dashboard-stat-label"/>
+<Label fx:id="attendanceRateLabel" text="—" styleClass="finance-metric-value"/>
+</VBox>
+</HBox>
+</HBox>
+<HBox alignment="CENTER_LEFT" spacing="12" styleClass="dashboard-card" style="-fx-padding:12;">
+<Label  text="Event" styleClass="finance-field-label"/>
+<ComboBox fx:id="eventFilter" prefWidth="230" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="36" styleClass="dashboard-picker,internal-field">
+
+</ComboBox>
+<Label  text="From Date" styleClass="finance-field-label"/>
+<DatePicker fx:id="fromDatePicker" promptText="Start sale date" prefWidth="155" prefHeight="36" styleClass="dashboard-picker,internal-field,finance-date"/>
+<Label  text="To Date" styleClass="finance-field-label"/>
+<DatePicker fx:id="toDatePicker" promptText="End sale date" prefWidth="155" prefHeight="36" styleClass="dashboard-picker,internal-field,finance-date"/>
+<Button fx:id="revenueReset" text="Reset" styleClass="dashboard-action,finance-secondary"/></HBox>
+<Label fx:id="revenueFeedback" wrapText="true" visible="false" managed="false"/><HBox spacing="12" VBox.vgrow="ALWAYS">
+<VBox prefWidth="625" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
+<HBox style="-fx-padding:12;-fx-background-color:#F5DCE3;-fx-background-radius:11 11 0 0;">
+<Label  text="Ticket Revenue by Event" styleClass="dashboard-section-title"/>
+</HBox>
+<TableView fx:id="ticketRevenueTable" editable="false" VBox.vgrow="ALWAYS" styleClass="events-table,management-table">
+<columnResizePolicy>
+<TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+</columnResizePolicy>
+
+</TableView>
+</VBox>
+<VBox prefWidth="340" styleClass="dashboard-card">
+<HBox style="-fx-padding:12;-fx-background-color:#F5DCE3;-fx-background-radius:11 11 0 0;">
+<Label  text="Revenue by Payment Method" styleClass="dashboard-section-title"/>
+</HBox>
+<StackPane VBox.vgrow="ALWAYS">
+<PieChart fx:id="methodChart" legendVisible="false" labelsVisible="false" animated="false" prefHeight="210" styleClass="finance-payment-chart"/>
+</StackPane>
+<VBox spacing="8" style="-fx-padding:8 16 16 16;">
+<HBox spacing="10" alignment="CENTER_LEFT">
+<Rectangle width="16" height="16" arcWidth="5" arcHeight="5" fill="#7d3f49"/>
+<Label  text="Cash" styleClass="dashboard-legend-label"/>
+<Region HBox.hgrow="ALWAYS"/>
+<Label  fx:id="cashTotal" text="—" styleClass="dashboard-legend-label"/>
+</HBox>
+<HBox spacing="10" alignment="CENTER_LEFT">
+<Rectangle width="16" height="16" arcWidth="5" arcHeight="5" fill="#c59c51"/>
+<Label  text="POS" styleClass="dashboard-legend-label"/>
+<Region HBox.hgrow="ALWAYS"/>
+<Label  fx:id="posTotal" text="—" styleClass="dashboard-legend-label"/>
+</HBox>
+<HBox spacing="10" alignment="CENTER_LEFT">
+<Rectangle width="16" height="16" arcWidth="5" arcHeight="5" fill="#d595a6"/>
+<Label  text="Cheque" styleClass="dashboard-legend-label"/>
+<Region HBox.hgrow="ALWAYS"/>
+<Label  fx:id="chequeTotal" text="—" styleClass="dashboard-legend-label"/>
+</HBox>
+</VBox>
+</VBox>
+</HBox>
+</VBox>
+</center>
+</BorderPane>

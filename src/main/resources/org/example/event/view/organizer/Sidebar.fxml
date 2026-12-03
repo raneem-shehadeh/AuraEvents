@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<AnchorPane xmlns:fx="http://javafx.com/fxml/1" prefWidth="170" minWidth="170" maxWidth="170" style="-fx-background-color:#7D3F49;">
+      <StackPane layoutX="14" layoutY="9" prefWidth="136" prefHeight="112">
+        <ImageView fitWidth="112" fitHeight="108" preserveRatio="true" accessibleText="Aura Events">
+          <image><Image url="@../images/signin-images/aura-logo.png"/></image>
+        </ImageView>
+      </StackPane>
+      <Button fx:id="dashboardNav" text="Dashboard" layoutX="8" layoutY="134" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M3 3h8v8H3z M14 3h8v8h-8z M3 14h8v8H3z M14 14h8v8h-8z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="eventsNav" text="Events" layoutX="8" layoutY="177" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M3 5 H21 V21 H3 Z M3 10 H21 M7 2 V7 M17 2 V7" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="planningNav" text="Event Planning" layoutX="8" layoutY="220" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M2 8 L12 3 L22 8 L12 13 Z M2 13 L12 18 L22 13 M2 18 L12 23 L22 18" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="clientsNav" text="Clients" layoutX="8" layoutY="263" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M15 7 A4 4 0 1 1 7 7 A4 4 0 1 1 15 7 Z M3 21 Q3 10 11 12 Q19 10 19 21 Z M17 4 Q24 6 19 11 M20 14 Q24 16 23 21" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="venuesNav" text="Venues" layoutX="8" layoutY="306" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M12 22 Q4 13 4 9 A8 8 0 1 1 20 9 Q20 13 12 22 Z M15 9 A3 3 0 1 1 9 9 A3 3 0 1 1 15 9" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+<Button fx:id="vendorsNav" text="Vendor Directory" style="-fx-font-size: 13px; -fx-padding: 0 0 0 8;" graphicTextGap="5" layoutX="8" layoutY="355" prefWidth="154" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M3 10 L5 4 H19 L21 10 Z M5 11 V21 H19 V11 M9 21 V15 H14 V21" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="profileNav" text="My Profile" layoutX="8" layoutY="404" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M12 3a4 4 0 1 0 .1 0 M3 21q0-10 9-10t9 10z" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Button fx:id="logoutNav" text="Log Out" layoutX="8" AnchorPane.bottomAnchor="29" prefWidth="148" prefHeight="34" mnemonicParsing="false" styleClass="manager-sidebar-button">
+        <graphic>
+          <SVGPath content="M10 3H4v18h6 M9 12h13m-5-5 5 5-5 5" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.65" strokeLineJoin="ROUND"/>
+        </graphic>
+      </Button>
+      <Region layoutX="16" AnchorPane.bottomAnchor="84" prefWidth="132" prefHeight="1" style="-fx-background-color:#A06370;"/>
+    </AnchorPane>

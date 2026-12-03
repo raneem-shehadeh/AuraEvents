@@ -81,6 +81,39 @@
     -fx-text-fill: #7d3f49;
 }
 
+.dashboard-alert-heading,
+.dashboard-alert-text,
+.finance-metric-value,
+.finance-total-label,
+.finance-total-value {
+    -fx-font-family: "System";
+}
+
+.dashboard-alert-heading {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7d3f49;
+}
+
+.dashboard-alert-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #573b40;
+}
+
+.finance-metric-value,
+.finance-total-value {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+.finance-metric-value { -fx-text-fill: #7d3f49; }
+.finance-total-label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+.finance-total-label,
+.finance-total-value { -fx-text-fill: white; }
+
 .dashboard-caption {
     -fx-font-size: 13px;
     -fx-text-fill: #8c8c8c;
@@ -90,8 +123,15 @@
 .dashboard-stat-icon { -fx-stroke: #7d3f49; -fx-fill: transparent; }
 .dashboard-legend-primary { -fx-fill: #7d3f49; }
 .dashboard-legend-secondary { -fx-fill: #d595a6; }
+.dashboard-legend-gold { -fx-fill: #c59c51; }
+.dashboard-legend-fourth { -fx-fill: #a06370; }
 .dashboard-chart-base { -fx-fill: #f5e5e8; }
 .dashboard-chart-center { -fx-fill: white; }
+.dashboard-chart-total {
+    -fx-font-family: "Artifakt Element Bold";
+    -fx-font-size: 13px;
+    -fx-text-fill: #9f8c8e;
+}
 
 .dashboard-legend-label {
     -fx-font-family: "System";
@@ -142,18 +182,23 @@
     -fx-text-fill: #7d3f49;
 }
 
+.dashboard-pie .default-color0.chart-pie,
 #bookingChart .default-color0.chart-pie,
+.dashboard-bars .default-color0.chart-bar,
 #financeChart .default-color0.chart-bar {
     -fx-pie-color: #7d3f49;
     -fx-bar-fill: #7d3f49;
 }
 
+.dashboard-pie .default-color1.chart-pie,
 #bookingChart .default-color1.chart-pie,
+.dashboard-bars .default-color1.chart-bar,
 #financeChart .default-color1.chart-bar {
     -fx-pie-color: #c59c51;
     -fx-bar-fill: #c59c51;
 }
 
+.dashboard-pie .default-color2.chart-pie,
 #bookingChart .default-color2.chart-pie {
     -fx-pie-color: #d595a6;
 }
@@ -210,16 +255,8 @@
     -fx-font-size: 13px;
 }
 
-.employee-attendance .default-color0.chart-pie {
-    -fx-pie-color: #7d3f49;
-}
-
-.employee-attendance .default-color1.chart-pie {
-    -fx-pie-color: #d595a6;
-}
-
-.employee-sales-chart .default-color0.chart-bar {
-    -fx-bar-fill: #7d3f49;
+.dashboard-pie .default-color3.chart-pie {
+    -fx-pie-color: #a06370;
 }
 
 .employee-feedback-success {
@@ -280,28 +317,35 @@
     -fx-padding: 2 10;
 }
 
+.internal-page .internal-standalone-status.event-status-checked-in,
 .events-table .event-status-checked-in {
     -fx-background-color: #e6f2e9;
     -fx-text-fill: #2f6245;
 }
 
+.internal-page .internal-standalone-status.event-status-not-yet,
 .events-table .event-status-not-yet {
     -fx-background-color: #f6e4e9;
     -fx-text-fill: #87394f;
 }
 
+.organizer-upcoming .event-status-badge.event-status-completed,
+.internal-page .internal-standalone-status.event-status-confirmed,
 .events-table .event-status-confirmed,
 .client-fields > .event-status-confirmed {
     -fx-background-color: #e6f2e9;
     -fx-text-fill: #2f6245;
 }
 
+.organizer-upcoming .event-status-badge.event-status-planning,
+.internal-page .internal-standalone-status.event-status-pending,
 .events-table .event-status-pending,
 .client-fields > .event-status-pending {
     -fx-background-color: #f8eed8;
     -fx-text-fill: #785416;
 }
 
+.internal-page .internal-standalone-status.event-status-cancelled,
 .events-table .event-status-cancelled,
 .client-fields > .event-status-cancelled {
     -fx-background-color: #f6e4e9;
@@ -431,7 +475,8 @@
 }
 
 .client-edit-form .text-field,
-.client-edit-form .combo-box {
+.client-edit-form .combo-box,
+.client-edit-form .date-picker {
     -fx-background-color: #fffdfc;
     -fx-background-radius: 10;
     -fx-border-color: #7d3f49;
@@ -445,7 +490,8 @@
 }
 
 .client-edit-form .text-field:focused,
-.client-edit-form .combo-box:focused {
+.client-edit-form .combo-box:focused,
+.client-edit-form .date-picker:focused {
     -fx-border-color: #a06370;
     -fx-effect: dropshadow(gaussian, #eed3da, 5, 0.1, 0, 0);
 }
@@ -536,7 +582,7 @@
     -fx-background-color: #eed3da;
 }
 
-.calendar-pending {
+.calendar-planning, .calendar-pending {
     -fx-text-fill: #785416;
     -fx-background-color: #f8eed8;
 }
@@ -642,12 +688,22 @@
     -fx-background-color: #f4e2e6;
     -fx-text-fill: #7d3f49;
 }
-.finance-panel .chart-plot-background,
+.dashboard-card .chart-legend,
 .finance-panel .chart-legend { -fx-background-color: transparent; }
+.dashboard-card .chart-horizontal-grid-lines,
 .finance-panel .chart-horizontal-grid-lines { -fx-stroke: #e8cdd2; }
+.dashboard-card .chart-legend-item,
+.dashboard-card .axis-label,
 .finance-panel .chart-legend-item,
-.finance-panel .axis-label { -fx-text-fill: #573b40; }
-.finance-panel .axis { -fx-tick-label-fill: #573b40; }
+.finance-panel .axis-label {
+    -fx-font-family: "System";
+    -fx-text-fill: #573b40;
+}
+.dashboard-card .axis,
+.finance-panel .axis {
+    -fx-tick-label-font: 11px "System";
+    -fx-tick-label-fill: #573b40;
+}
 .finance-monthly .default-color0 { -fx-bar-fill: #7d3f49; }
 .finance-monthly .default-color1 { -fx-bar-fill: #c59c51; }
 #paymentChart .default-color0.chart-pie { -fx-pie-color: #83ad92; }
@@ -665,3 +721,101 @@
 .label.finance-positive, .finance-feedback { -fx-text-fill: #2f6245; }
 .finance-panel .events-table .table-cell.finance-negative,
 .label.finance-negative { -fx-text-fill: #9c354b; }
+
+.organizer-tab SVGPath { -fx-stroke: white; }
+.organizer-tab.finance-secondary SVGPath { -fx-stroke: #7d3f49; }
+.events-table .event-status-planning {
+    -fx-background-color: #f7ecd1;
+    -fx-text-fill: #775823;
+}
+.events-table .event-status-completed {
+    -fx-background-color: #e0ecf6;
+    -fx-text-fill: #365a77;
+}
+
+
+/* Internal pages opt in so existing dashboard components keep their own styling. */
+.internal-page .internal-field,
+.internal-page .internal-search {
+    -fx-font-size: 13px;
+    -fx-text-fill: #573b40;
+}
+.internal-page .text-field.internal-field { -fx-padding: 0 12; }
+.internal-page .internal-search { -fx-padding: 0 12 0 38; }
+.internal-page .internal-field:disabled,
+.internal-page .internal-search:disabled { -fx-opacity: 0.65; }
+.internal-page .internal-readonly:disabled { -fx-opacity: 1; }
+.internal-page .internal-field:focused,
+.internal-page .internal-search:focused { -fx-border-color: #a06370; }
+.internal-page .combo-box .arrow { -fx-background-color: #7d3f49; }
+.internal-page .combo-box-popup .list-cell:filled:hover,
+.internal-page .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #f4e2e6;
+    -fx-text-fill: #7d3f49;
+}
+.internal-page .internal-section-band,
+.internal-page .internal-client-summary {
+    -fx-background-color: #f5e5e8;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+.internal-page .internal-client-summary { -fx-border-color: #e8cdd2; }
+.internal-page .internal-client-summary-item { -fx-border-width: 1; }
+.internal-page .internal-client-summary-item .dashboard-caption { -fx-font-size: 12px; }
+.internal-page .internal-section-band.hbox { -fx-padding: 0 12; }
+.internal-page .internal-detail {
+    -fx-font-size: 14px;
+    -fx-text-fill: #573b40;
+}
+.internal-page .internal-metric-value,
+.internal-page .internal-total {
+    -fx-font-family: "System";
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7d3f49;
+}
+.internal-page .internal-metric-label { -fx-font-size: 13px; -fx-text-fill: #9b7a7f; }
+.internal-page .internal-verification {
+    -fx-background-color: #f5e5e8;
+    -fx-background-radius: 12;
+}
+.internal-page .internal-verification:verified { -fx-background-color: #e6f2e9; }
+.internal-page .internal-verification:verified .label { -fx-text-fill: #2f6245; }
+.internal-page .internal-verification:rejected { -fx-background-color: #f6e4e9; }
+.internal-page .internal-verification:rejected .label { -fx-text-fill: #87394f; }
+
+.internal-page .internal-calendar-grid {
+    -fx-background-color: #e8cdd2;
+    -fx-padding: 1;
+}
+.internal-page .internal-calendar-weekday { -fx-background-color: #f5e5e8; }
+.internal-page .internal-finance-panel { -fx-padding: 16; }
+
+.internal-page .internal-standalone-status { -fx-background-radius: 12; -fx-padding: 3 8; -fx-font-weight: bold; }
+
+
+.internal-page .internal-filter-icon { -fx-padding: 0 0 0 19; }
+.client-edit-form .date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.client-edit-form .date-picker > .arrow-button {
+    -fx-background-color: #f4e2e6;
+    -fx-background-radius: 0 7 7 0;
+}
+.client-edit-form .date-picker > .arrow-button > .arrow { -fx-background-color: #7d3f49; }
+
+.accountant-sidebar { -fx-background-color: #7d3f49; }
+#methodChart .accountant-payment-cash { -fx-pie-color: #7d3f49; }
+#methodChart .accountant-payment-pos { -fx-pie-color: #c59c51; }
+#methodChart .accountant-payment-cheque { -fx-pie-color: #d595a6; }
+
+
+.accountant-sidebar .manager-sidebar-button {
+    -fx-font-family: "Artifakt Element Bold";
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 8;
+    -fx-padding: 0 8 0 10;
+}
+#unpaidStatus.event-status-badge { -fx-background-radius: 30; -fx-padding: 3 9; -fx-font-weight: bold; }

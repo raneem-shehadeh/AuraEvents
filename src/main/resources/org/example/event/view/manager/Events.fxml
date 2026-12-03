@@ -5,106 +5,71 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane minHeight="600.0" minWidth="810.0" prefHeight="600.0" prefWidth="1130.0" styleClass="workspace-background" stylesheets="@../css/aura-events.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.shared.EventsController">
+<AnchorPane minHeight="600.0" minWidth="810.0" prefHeight="600.0" prefWidth="1130.0" styleClass="workspace-background,internal-page" stylesheets="@../css/aura-events.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.shared.EventsController">
    <children>
-      <Label fx:id="welcomeLabel" layoutX="25.0" layoutY="16.0" prefHeight="42.0" prefWidth="300.0" text="Events" textFill="#7d3f49">
-         <font>
-            <Font name="Georgia Bold" size="34.0" />
-         </font>
+      <Label fx:id="welcomeLabel" layoutX="25" layoutY="18" prefHeight="42.0" prefWidth="300.0" text="Events" styleClass="manager-page-title">
       </Label>
-      <Label layoutX="25.0" layoutY="58.0" prefHeight="22.0" prefWidth="320.0" textFill="#9b7a7f">
-         <font>
-            <Font name="Artifakt Element Bold" size="14.0" />
-         </font>
-      </Label>
-      <HBox spacing="16.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="95.0">
-         <AnchorPane prefHeight="70.0" prefWidth="178.0" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 14; -fx-border-color: #e8cdd2; -fx-border-radius: 14; -fx-border-width: 1.5;" HBox.hgrow="ALWAYS">
+      <HBox spacing="20.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="76.0">
+         <AnchorPane prefHeight="70.0" prefWidth="178.0" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
             <children>
                <SVGPath content="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" fill="#7d3f49" layoutX="14.0" layoutY="23.0" scaleX="1.2" scaleY="1.2" />
-               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Total Events" textFill="#9b7a7f">
-                  <font>
-                     <Font name="Artifakt Element Bold" size="12.0" />
-                  </font>
+               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Total Events" styleClass="internal-metric-label">
                </Label>
-               <Label fx:id="totalEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="12" textFill="#7d3f49">
-                  <font>
-                     <Font name="System Bold" size="24.0" />
-                  </font>
+               <Label fx:id="totalEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="—" styleClass="internal-metric-value">
                </Label>
             </children>
          </AnchorPane>
-         <AnchorPane prefHeight="70.0" prefWidth="178.0" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 14; -fx-border-color: #e8cdd2; -fx-border-radius: 14; -fx-border-width: 1.5;" HBox.hgrow="ALWAYS">
+         <AnchorPane prefHeight="70.0" prefWidth="178.0" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
             <children>
                <SVGPath content="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" fill="#7d3f49" layoutX="14.0" layoutY="23.0" scaleX="1.2" scaleY="1.2" />
-               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Upcoming Events" textFill="#9b7a7f">
-                  <font>
-                     <Font name="Artifakt Element Bold" size="11.5" />
-                  </font>
+               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Upcoming Events" styleClass="internal-metric-label">
                </Label>
-               <Label fx:id="upcomingEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="10" textFill="#7d3f49">
-                  <font>
-                     <Font name="System Bold" size="24.0" />
-                  </font>
+               <Label fx:id="upcomingEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="—" styleClass="internal-metric-value">
                </Label>
             </children>
          </AnchorPane>
-         <AnchorPane prefHeight="70.0" prefWidth="178.0" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 14; -fx-border-color: #e8cdd2; -fx-border-radius: 14; -fx-border-width: 1.5;" HBox.hgrow="ALWAYS">
+         <AnchorPane prefHeight="70.0" prefWidth="178.0" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
             <children>
                <SVGPath content="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="#7d3f49" layoutX="14.0" layoutY="23.0" scaleX="1.2" scaleY="1.2" />
-               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Completed Events" textFill="#9b7a7f">
-                  <font>
-                     <Font name="Artifakt Element Bold" size="11.5" />
-                  </font>
+               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Completed Events" styleClass="internal-metric-label">
                </Label>
-               <Label fx:id="completedEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="2" textFill="#7d3f49">
-                  <font>
-                     <Font name="System Bold" size="24.0" />
-                  </font>
+               <Label fx:id="completedEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="—" styleClass="internal-metric-value">
                </Label>
             </children>
          </AnchorPane>
-         <AnchorPane prefHeight="70.0" prefWidth="178.0" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 14; -fx-border-color: #e8cdd2; -fx-border-radius: 14; -fx-border-width: 1.5;" HBox.hgrow="ALWAYS">
+         <AnchorPane prefHeight="70.0" prefWidth="178.0" HBox.hgrow="ALWAYS" styleClass="dashboard-card">
             <children>
                <SVGPath content="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" fill="#7d3f49" layoutX="14.0" layoutY="23.0" scaleX="1.2" scaleY="1.2" />
-               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Pending Events" textFill="#9b7a7f">
-                  <font>
-                     <Font name="Artifakt Element Bold" size="11.5" />
-                  </font>
+               <Label layoutX="60.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="Pending Events" styleClass="internal-metric-label">
                </Label>
-               <Label fx:id="pendingEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="3" textFill="#7d3f49">
-                  <font>
-                     <Font name="System Bold" size="24.0" />
-                  </font>
+               <Label fx:id="pendingEvents" layoutX="60.0" layoutY="10.0" prefHeight="30.0" prefWidth="60.0" text="—" styleClass="internal-metric-value">
                </Label>
             </children>
          </AnchorPane>
       </HBox>
-      <AnchorPane layoutX="25.0" layoutY="180.0" prefHeight="402.0" prefWidth="760.0" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 14; -fx-border-color: #e8cdd2; -fx-border-radius: 14; -fx-border-width: 1.5;" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="180.0">
+      <AnchorPane layoutX="25.0" layoutY="161.0" prefHeight="402.0" prefWidth="760.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="161.0" styleClass="dashboard-card">
          <children>
-            <TextField fx:id="eventSearch" layoutX="16.0" layoutY="16.0" prefHeight="36.0" prefWidth="210.0" promptText="Search by name, ID, client, venue, or type..." style="-fx-background-color: #FFFDFC; -fx-background-radius: 10; -fx-border-color: #7d3f49; -fx-border-radius: 10; -fx-border-width: 1.5; -fx-padding: 0 15 0 36; -fx-font-size: 11.5px;" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="534.0">
-               <font>
-                  <Font size="11.5" />
-               </font>
+            <TextField fx:id="eventSearch" layoutX="16.0" layoutY="16.0" prefHeight="36.0" prefWidth="210.0" promptText="Search by name, ID, client, venue, or type..." AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="547.0" styleClass="dashboard-picker,internal-search">
             </TextField>
             <SVGPath content="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="#7D3F49" layoutX="26.0" layoutY="24.0" mouseTransparent="true" scaleX="0.8" scaleY="0.8" />
-            <ComboBox fx:id="eventStatusFilter" layoutX="236.0" layoutY="16.0" prefHeight="36.0" prefWidth="120.0" promptText="All Status" style="-fx-background-color: #FFFDFC; -fx-border-color: #7d3f49; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 1.5; -fx-font-size: 11.5px;" AnchorPane.rightAnchor="404.0" />
-            <ComboBox fx:id="eventMonthFilter" layoutX="366.0" layoutY="16.0" prefHeight="36.0" prefWidth="116.0" promptText="All Months" style="-fx-background-color: #FFFDFC; -fx-border-color: #7d3f49; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 1.5; -fx-font-size: 11.5px;" AnchorPane.rightAnchor="278.0" />
-            <Button graphicTextGap="8.0" layoutX="492.0" layoutY="16.0" mnemonicParsing="false" onAction="#clearEventFilters" prefHeight="36.0" prefWidth="120.0" style="-fx-background-color: #7d3f49; -fx-background-radius: 10; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-cursor: hand;" text="Clear Filters" textFill="WHITE" AnchorPane.rightAnchor="148.0">
+            <ComboBox fx:id="eventStatusFilter" layoutX="236.0" layoutY="16.0" prefHeight="36.0" prefWidth="120.0" promptText="All Status" AnchorPane.rightAnchor="417.0" styleClass="dashboard-picker,internal-field" />
+            <ComboBox fx:id="eventMonthFilter" layoutX="366.0" layoutY="16.0" prefHeight="36.0" prefWidth="116.0" promptText="All Months" AnchorPane.rightAnchor="291.0" styleClass="dashboard-picker,internal-field" />
+            <Button graphicTextGap="8.0" layoutX="492.0" layoutY="16.0" mnemonicParsing="false" onAction="#clearEventFilters" prefHeight="36.0" prefWidth="133.0" text="Clear Filters" AnchorPane.rightAnchor="148.0" styleClass="dashboard-action,finance-secondary">
                <graphic>
-                  <SVGPath content="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="WHITE" scaleX="0.8" scaleY="0.8" />
+                  <SVGPath content="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="#7d3f49" scaleX="0.8" scaleY="0.8" />
                </graphic>
             </Button>
-            <Button graphicTextGap="8.0" layoutX="622.0" layoutY="16.0" mnemonicParsing="false" onAction="#addEvent" prefHeight="36.0" prefWidth="122.0" style="-fx-background-color: #7d3f49; -fx-background-radius: 10; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-cursor: hand;" text="Add Event" textFill="WHITE" AnchorPane.rightAnchor="16.0">
+            <Button graphicTextGap="8.0" layoutX="622.0" layoutY="16.0" mnemonicParsing="false" onAction="#addEvent" prefHeight="36.0" prefWidth="122.0" text="Add Event" AnchorPane.rightAnchor="16.0" styleClass="dashboard-action">
                <graphic>
                   <SVGPath content="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="WHITE" scaleX="0.85" scaleY="0.85" />
                </graphic>
             </Button>
-            <TableView fx:id="eventTable" layoutX="16.0" layoutY="66.0" prefHeight="274.0" prefWidth="728.0" styleClass="events-table, management-table" AnchorPane.bottomAnchor="16.0" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="66.0">
+            <TableView fx:id="eventTable" layoutX="16.0" layoutY="66.0" prefHeight="274.0" prefWidth="728.0" styleClass="events-table,management-table" AnchorPane.bottomAnchor="16.0" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="66.0">
                <columns>
                   <TableColumn fx:id="eventIdColumn" minWidth="70" prefWidth="70" text="ID" />
                   <TableColumn fx:id="eventNameColumn" minWidth="187" prefWidth="187" text="Event Name" />
                   <TableColumn fx:id="eventClientColumn" minWidth="143" prefWidth="143" text="Client" />
-                  <TableColumn fx:id="eventTypeColumn" minWidth="89" prefWidth="89" text="Type" />
+                  <TableColumn fx:id="eventTimeColumn" minWidth="110" prefWidth="110" text="Time" />
                   <TableColumn fx:id="eventDateColumn" minWidth="105" prefWidth="105" text="Date" />
                   <TableColumn fx:id="eventVenueColumn" minWidth="140" prefWidth="140" text="Venue" />
                   <TableColumn fx:id="eventStatusColumn" minWidth="83" prefWidth="83" text="Status" />

@@ -6,20 +6,19 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
 
-<VBox minWidth="730" prefWidth="1130" spacing="16" styleClass="workspace-background" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.manager.FinanceController">
+<VBox minWidth="730" prefWidth="1130" spacing="16" styleClass="workspace-background,internal-page" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.manager.FinanceController">
     <padding><Insets bottom="24" left="25" right="25" top="20" /></padding>
     <VBox spacing="3">
-        <Label styleClass="manager-page-title" text="Finance" />
-        <Label styleClass="dashboard-caption" />
+        <Label text="Finance" styleClass="manager-page-title" />
     </VBox>
-    <VBox spacing="8" styleClass="dashboard-card,finance-panel">
+    <VBox spacing="8" styleClass="dashboard-card,finance-panel,internal-finance-panel">
         <FlowPane alignment="BOTTOM_LEFT" hgap="12" vgap="8">
             <VBox spacing="4"><Label labelFor="${fromDate}" styleClass="finance-field-label" text="From Date" />
-                <DatePicker fx:id="fromDate" prefWidth="150" styleClass="dashboard-picker,finance-date" /></VBox>
+                <DatePicker fx:id="fromDate" prefWidth="150" styleClass="dashboard-picker,finance-date,internal-field" /></VBox>
             <VBox spacing="4"><Label labelFor="${toDate}" styleClass="finance-field-label" text="To Date" />
-                <DatePicker fx:id="toDate" prefWidth="150" styleClass="dashboard-picker,finance-date" /></VBox>
+                <DatePicker fx:id="toDate" prefWidth="150" styleClass="dashboard-picker,finance-date,internal-field" /></VBox>
             <VBox spacing="4"><Label labelFor="${paymentStatus}" styleClass="finance-field-label" text="Payment Status" />
-                <ComboBox fx:id="paymentStatus" prefWidth="150" styleClass="dashboard-picker" /></VBox>
+                <ComboBox fx:id="paymentStatus" prefWidth="150" styleClass="dashboard-picker,internal-field" /></VBox>
             <Button onAction="#reset" styleClass="dashboard-action,finance-secondary" text="Reset Filters" />
         </FlowPane>
         <Label fx:id="filterError" managed="false" styleClass="client-form-error" visible="false" wrapText="true" />
@@ -54,7 +53,7 @@
             <StackPane styleClass="finance-icon">
                 <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 6 V12 L16 14" styleClass="dashboard-stat-icon" />
             </StackPane>
-            <VBox spacing="4"><Label styleClass="dashboard-stat-label" text="Outstanding Balance" wrapText="true" />
+            <VBox spacing="4"><Label styleClass="dashboard-stat-label" text="Net Remaining Balance" wrapText="true" />
                 <Label fx:id="outstanding" styleClass="dashboard-stat-value,finance-stat-value" wrapText="true" /></VBox>
         </HBox>
       <rowConstraints>
@@ -63,14 +62,14 @@
     </GridPane>
     <GridPane hgap="14">
         <columnConstraints><ColumnConstraints percentWidth="59" /><ColumnConstraints percentWidth="41" /></columnConstraints>
-        <VBox spacing="8" styleClass="dashboard-card,finance-panel">
+        <VBox spacing="8" styleClass="dashboard-card,finance-panel,internal-finance-panel">
             <Label styleClass="dashboard-section-title" text="Monthly Revenue vs Expenses" />
             <BarChart fx:id="monthlyChart" animated="false" minHeight="265" minWidth="0" prefHeight="265" styleClass="finance-monthly" verticalGridLinesVisible="false" VBox.vgrow="ALWAYS">
                 <xAxis><CategoryAxis tickLabelRotation="-30" /></xAxis>
                 <yAxis><NumberAxis label="Amount (₪)" /></yAxis>
             </BarChart>
         </VBox>
-        <VBox spacing="8" styleClass="dashboard-card,finance-panel" GridPane.columnIndex="1">
+        <VBox spacing="8" styleClass="dashboard-card,finance-panel,internal-finance-panel" GridPane.columnIndex="1">
             <Label styleClass="dashboard-section-title" text="Payment Status Distribution" wrapText="true" />
             <StackPane minHeight="230" prefHeight="230" VBox.vgrow="ALWAYS">
                 <PieChart fx:id="paymentChart" animated="false" labelsVisible="false" legendVisible="false" />
@@ -82,12 +81,12 @@
          <RowConstraints />
       </rowConstraints>
     </GridPane>
-    <VBox spacing="10" styleClass="dashboard-card,finance-panel">
+    <VBox spacing="10" styleClass="dashboard-card,finance-panel,internal-finance-panel">
         <Label styleClass="dashboard-section-title" text="Event Financial Summary" />
-        <TableView fx:id="financeTable" minHeight="325" minWidth="0" prefHeight="325" styleClass="events-table" />
+        <TableView fx:id="financeTable" minHeight="325" minWidth="0" prefHeight="325" styleClass="events-table,management-table" />
     </VBox>
-    <VBox spacing="10" styleClass="dashboard-card,finance-panel">
+    <VBox spacing="10" styleClass="dashboard-card,finance-panel,internal-finance-panel">
         <Label styleClass="dashboard-section-title" text="Top 5 Profitable Events" />
-        <TableView fx:id="topTable" minHeight="180" minWidth="0" prefHeight="180" styleClass="events-table" />
+        <TableView fx:id="topTable" minHeight="180" minWidth="0" prefHeight="180" styleClass="events-table,management-table" />
     </VBox>
 </VBox>

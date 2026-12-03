@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="workspace-background">
+<center>
+<VBox spacing="12" style="-fx-padding:18;">
+<Label text="Vendor Costs" styleClass="dashboard-greeting"/>
+<HBox spacing="14" alignment="CENTER_LEFT" styleClass="dashboard-card" style="-fx-padding:10 14;">
+<Label text="Event" styleClass="finance-field-label"/>
+<ComboBox fx:id="eventComboBox" prefWidth="300" prefHeight="36" styleClass="dashboard-picker,internal-field">
+
+</ComboBox>
+</HBox>
+<HBox spacing="8">
+<Button fx:id="navSpeakers" text="Speakers" alignment="CENTER_LEFT" graphicTextGap="10" prefWidth="198" minHeight="46" prefHeight="46" style="-fx-font-size:16px;-fx-alignment:center-left;-fx-padding:0 14;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-background-color:#FFF8FA;-fx-background-radius:8;-fx-border-radius:8;-fx-border-color:#BA969E;"><graphic><StackPane minWidth="28" prefWidth="28" maxWidth="28">
+<SVGPath content="M8 6 A4 4 0 0 1 16 6 V12 A4 4 0 0 1 8 12 Z M5 11 V12 A7 7 0 0 0 19 12 V11 M12 19 V23 M8 23 H16" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/>
+</StackPane></graphic></Button>
+<Button fx:id="navDJs" text="DJs" alignment="CENTER_LEFT" graphicTextGap="10" prefWidth="198" minHeight="46" prefHeight="46" style="-fx-font-size:16px;-fx-alignment:center-left;-fx-padding:0 14;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-background-color:#FFF8FA;-fx-background-radius:8;-fx-border-radius:8;-fx-border-color:#BA969E;"><graphic><StackPane minWidth="28" prefWidth="28" maxWidth="28">
+<SVGPath content="M2 15 V12 A10 10 0 0 1 22 12 V15 M2 13 H6 V21 H2 Z M18 13 H22 V21 H18 Z" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/>
+</StackPane></graphic></Button>
+<Button fx:id="navCatering" text="Catering" alignment="CENTER_LEFT" graphicTextGap="10" prefWidth="198" minHeight="46" prefHeight="46" style="-fx-font-size:16px;-fx-alignment:center-left;-fx-padding:0 14;-fx-font-weight:bold;-fx-text-fill:white;-fx-background-color:#7D3F49;-fx-background-radius:8;-fx-border-radius:8;-fx-border-color:#BA969E;"><graphic><StackPane minWidth="28" prefWidth="28" maxWidth="28">
+<SVGPath content="M1 20 H25 M3 17 A10 10 0 0 1 23 17 Z M13 7 V4 M11 4 H15" fill="TRANSPARENT" stroke="white" strokeWidth="1.7" strokeLineCap="ROUND"/>
+</StackPane></graphic></Button>
+</HBox>
+<VBox VBox.vgrow="ALWAYS" spacing="10" style="-fx-padding:8 0 0 0;">
+<TableView fx:id="cateringTable" editable="false" VBox.vgrow="ALWAYS" styleClass="events-table,management-table">
+<columnResizePolicy>
+<TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+</columnResizePolicy>
+
+</TableView>
+<HBox alignment="CENTER_LEFT" style="-fx-padding:10 16;-fx-background-radius:8;-fx-background-color:#f6dce3;">
+<Label text="Catering Subtotal:" styleClass="finance-field-label"/>
+<Region HBox.hgrow="ALWAYS"/>
+<Label fx:id="categoryTotal" text="—" styleClass="finance-metric-value"/>
+</HBox>
+</VBox>
+
+<HBox spacing="10">
+<HBox spacing="10" alignment="CENTER_LEFT" minHeight="78" prefHeight="78" prefWidth="250" HBox.hgrow="ALWAYS" styleClass="dashboard-card" style="-fx-padding:10 14;">
+<StackPane minWidth="48" maxWidth="48" minHeight="48" maxHeight="48" style="-fx-border-color:transparent #A06370 transparent transparent;-fx-border-width:0 1 0 0;-fx-border-insets:6 0;"><SVGPath scaleX="1.35" scaleY="1.35" content="M8 6 A4 4 0 0 1 16 6 V12 A4 4 0 0 1 8 12 Z M5 11 V12 A7 7 0 0 0 19 12 V11 M12 19 V23 M8 23 H16" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/></StackPane>
+<VBox alignment="CENTER_LEFT" spacing="2">
+<Label text="Speakers" styleClass="finance-field-label"/>
+<Label text="Subtotal" style="-fx-text-fill:#80656B;-fx-font-size:13px;"/>
+</VBox>
+<Region HBox.hgrow="ALWAYS"/>
+<Label fx:id="speakerTotal" text="—" styleClass="finance-metric-value"/>
+</HBox>
+<HBox spacing="10" alignment="CENTER_LEFT" minHeight="78" prefHeight="78" prefWidth="250" HBox.hgrow="ALWAYS" styleClass="dashboard-card" style="-fx-padding:10 14;">
+<StackPane minWidth="48" maxWidth="48" minHeight="48" maxHeight="48" style="-fx-border-color:transparent #A06370 transparent transparent;-fx-border-width:0 1 0 0;-fx-border-insets:6 0;"><SVGPath scaleX="1.35" scaleY="1.35" content="M2 15 V12 A10 10 0 0 1 22 12 V15 M2 13 H6 V21 H2 Z M18 13 H22 V21 H18 Z" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/></StackPane>
+<VBox alignment="CENTER_LEFT" spacing="2">
+<Label text="DJs" styleClass="finance-field-label"/>
+<Label text="Subtotal" style="-fx-text-fill:#80656B;-fx-font-size:13px;"/>
+</VBox>
+<Region HBox.hgrow="ALWAYS"/>
+<Label fx:id="djTotal" text="—" styleClass="finance-metric-value"/>
+</HBox>
+<HBox spacing="10" alignment="CENTER_LEFT" minHeight="78" prefHeight="78" prefWidth="250" HBox.hgrow="ALWAYS" styleClass="dashboard-card" style="-fx-padding:10 14;">
+<StackPane minWidth="48" maxWidth="48" minHeight="48" maxHeight="48" style="-fx-border-color:transparent #A06370 transparent transparent;-fx-border-width:0 1 0 0;-fx-border-insets:6 0;"><SVGPath scaleX="1.35" scaleY="1.35" content="M1 20 H25 M3 17 A10 10 0 0 1 23 17 Z M13 7 V4 M11 4 H15" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/></StackPane>
+<VBox alignment="CENTER_LEFT" spacing="2">
+<Label text="Catering" styleClass="finance-field-label"/>
+<Label text="Subtotal" style="-fx-text-fill:#80656B;-fx-font-size:13px;"/>
+</VBox>
+<Region HBox.hgrow="ALWAYS"/>
+<Label fx:id="foodTotal" text="—" styleClass="finance-metric-value"/>
+</HBox>
+</HBox>
+<HBox alignment="CENTER_LEFT" style="-fx-padding:10 16;-fx-background-radius:8;-fx-background-color:#7D3F49;">
+<Label text="Total Vendors Cost:" styleClass="finance-total-label"/>
+<Region HBox.hgrow="ALWAYS"/>
+<Label fx:id="vendorTotal" text="—" styleClass="finance-total-value"/>
+</HBox>
+</VBox>
+</center>
+</BorderPane>
