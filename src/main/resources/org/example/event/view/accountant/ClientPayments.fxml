@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="workspace-background">
+<center>
+<VBox spacing="18" style="-fx-padding:20 16;">
+<HBox alignment="CENTER_LEFT" spacing="16">
+<SVGPath content="M2 2 H28 Q30 2 30 4 V20 Q30 22 28 22 H2 Q0 22 0 20 V4 Q0 2 2 2 Z M0 8 H30 M4 16 H10 M23 16 H26" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="2"/>
+<VBox>
+<Label text="Client Payments" styleClass="dashboard-greeting"/>
+<Label text="Enter the amount received now." styleClass="dashboard-caption"/>
+</VBox>
+</HBox>
+<HBox spacing="12" VBox.vgrow="ALWAYS">
+<VBox prefWidth="612" HBox.hgrow="ALWAYS" spacing="16" styleClass="dashboard-card" style="-fx-padding:16;">
+<HBox spacing="12" alignment="BOTTOM_LEFT">
+<VBox spacing="6" prefWidth="260" HBox.hgrow="ALWAYS">
+<Label text="Search by Client" style="-fx-font-weight:bold;-fx-text-fill:#713646;"/>
+<StackPane alignment="CENTER_LEFT">
+  <TextField fx:id="clientSearchField" prefHeight="36" promptText="Search client or event…" styleClass="dashboard-picker,internal-field" style="-fx-padding: 0 10 0 34;"/>
+  <SVGPath mouseTransparent="true" translateX="12" content="M14 8 A6 6 0 1 1 2 8 A6 6 0 1 1 14 8 M12.5 12.5 L18 18" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/>
+</StackPane>
+</VBox>
+<VBox spacing="6" prefWidth="180" HBox.hgrow="ALWAYS">
+<Label text="Payment Status" style="-fx-font-weight:bold;-fx-text-fill:#713646;"/>
+<ComboBox fx:id="statusFilter" styleClass="dashboard-picker,internal-field" prefHeight="36" maxWidth="Infinity">
+
+</ComboBox>
+</VBox>
+<Button fx:id="paymentReset" text="Reset" styleClass="dashboard-action,finance-secondary"/>
+</HBox>
+<TableView fx:id="paymentsTable" editable="false" VBox.vgrow="ALWAYS" styleClass="events-table,management-table">
+<columnResizePolicy>
+<TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+</columnResizePolicy>
+
+</TableView>
+</VBox>
+<VBox spacing="16" prefWidth="350" minWidth="345" styleClass="dashboard-card" style="-fx-padding:16;">
+<HBox alignment="CENTER_LEFT" spacing="10">
+<SVGPath content="M2 2 H28 Q30 2 30 4 V20 Q30 22 28 22 H2 Q0 22 0 20 V4 Q0 2 2 2 Z M0 8 H30 M4 16 H10 M23 16 H26" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="2"/>
+<Label text="Record Client Payment" styleClass="dashboard-section-title"/>
+</HBox>
+<HBox spacing="12">
+<VBox spacing="6" prefWidth="140" HBox.hgrow="ALWAYS">
+<Label text="Event" styleClass="finance-field-label"/>
+<TextField fx:id="eventField" editable="false" prefHeight="38" styleClass="dashboard-picker,internal-field"/>
+</VBox>
+<VBox spacing="6" prefWidth="140" HBox.hgrow="ALWAYS">
+<Label text="Client" styleClass="finance-field-label"/>
+<TextField fx:id="clientField" editable="false" prefHeight="38" styleClass="dashboard-picker,internal-field"/>
+</VBox>
+</HBox>
+<HBox spacing="12">
+<VBox spacing="6" prefWidth="140" HBox.hgrow="ALWAYS">
+<Label text="Budget" styleClass="finance-field-label"/>
+<TextField fx:id="budgetField" editable="false" prefHeight="38" styleClass="dashboard-picker,internal-field"/>
+</VBox>
+<VBox spacing="6" prefWidth="140" HBox.hgrow="ALWAYS">
+<Label text="Paid so far" styleClass="finance-field-label"/>
+<TextField fx:id="paidField" editable="false" prefHeight="38" styleClass="dashboard-picker,internal-field"/>
+</VBox>
+</HBox>
+<VBox spacing="6" prefWidth="140" HBox.hgrow="ALWAYS">
+<Label text="Amount Received Now" styleClass="finance-field-label"/>
+<TextField fx:id="amountField" editable="true" prefHeight="38" styleClass="dashboard-picker,internal-field"/>
+</VBox>
+<VBox spacing="6" prefWidth="140" HBox.hgrow="ALWAYS">
+<Label text="Payment Status" styleClass="finance-field-label"/>
+<TextField fx:id="paymentStatusField" editable="false" prefHeight="38" styleClass="dashboard-picker,internal-field"/>
+</VBox>
+<HBox alignment="CENTER_LEFT" spacing="6" style="-fx-background-color:#f8dde3;-fx-background-radius:8;-fx-padding:12;">
+<Label text="Remaining after payment" styleClass="finance-field-label"/>
+<Region HBox.hgrow="ALWAYS"/>
+<Label fx:id="remainingLabel" text="—" style="-fx-font-weight:bold;-fx-font-size:20px;-fx-text-fill:#713646;"/>
+</HBox>
+<Label fx:id="paymentFeedback" wrapText="true" styleClass="client-form-error"/>
+<Button fx:id="recordPaymentButton" text="Record Payment" graphicTextGap="10" maxWidth="Infinity" prefHeight="43" styleClass="dashboard-action">
+<graphic>
+<SVGPath content="M2 2 H28 Q30 2 30 4 V20 Q30 22 28 22 H2 Q0 22 0 20 V4 Q0 2 2 2 Z M0 8 H30 M4 16 H10 M23 16 H26" fill="TRANSPARENT" stroke="WHITE" strokeWidth="2"/>
+</graphic>
+</Button>
+</VBox>
+</HBox>
+</VBox>
+</center>
+</BorderPane>

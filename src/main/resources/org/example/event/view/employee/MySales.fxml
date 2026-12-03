@@ -1,54 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.Group?>
 <?import javafx.collections.FXCollections?>
 <?import java.lang.String?>
 <?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
-<AnchorPane fx:controller="org.example.event.controller.employee.MySalesController" styleClass="workspace-background" fx:id="salesPane" prefWidth="1130" prefHeight="600" minHeight="600" minWidth="800" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21">
-   <Label layoutX="22" layoutY="19" text="My Sales" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:34px;" />
-   <HBox spacing="11" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="25" AnchorPane.topAnchor="82">
-      <AnchorPane HBox.hgrow="ALWAYS" prefWidth="242" prefHeight="83" style="-fx-background-color:#FFF9FA;-fx-border-color:#E8CDD2;-fx-border-radius:14;-fx-background-radius:14;">
+<AnchorPane fx:controller="org.example.event.controller.employee.MySalesController" styleClass="workspace-background,internal-page" fx:id="salesPane" prefWidth="1130" prefHeight="600" minHeight="600" minWidth="800" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21">
+   <Label layoutX="25" layoutY="18" text="My Sales" styleClass="manager-page-title" />
+   <HBox spacing="20" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" AnchorPane.topAnchor="82">
+      <AnchorPane HBox.hgrow="ALWAYS" prefWidth="242" prefHeight="88" styleClass="dashboard-card">
          <StackPane layoutX="6" layoutY="1" prefWidth="48" prefHeight="81" alignment="CENTER">
-            <SVGPath content="M3 23 L22 4 Q23 3 24 4 L29 9 Q26 12 29 15 L32 12 L36 16 Q37 17 36 18 L17 37 Q16 38 15 37 L10 32 Q13 29 10 26 L7 29 L3 25 Z" fill="TRANSPARENT" stroke="#AD6279" strokeWidth="2.3" strokeLineCap="ROUND" strokeLineJoin="ROUND" />
+            <SVGPath content="M3 23 L22 4 Q23 3 24 4 L29 9 Q26 12 29 15 L32 12 L36 16 Q37 17 36 18 L17 37 Q16 38 15 37 L10 32 Q13 29 10 26 L7 29 L3 25 Z" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="2.3" strokeLineCap="ROUND" strokeLineJoin="ROUND" />
          </StackPane>
-         <Region layoutX="57" layoutY="16" prefWidth="1" prefHeight="51" style="-fx-background-color:#D19AA9;" />
-         <Label layoutX="66" layoutY="12" text="Total Tickets Sold" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:15px;" />
-         <Label fx:id="totalTicketsSoldLabel" layoutX="66" layoutY="34" text="6" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:29px;" />
+         <Region layoutX="57" layoutY="16" prefWidth="1" prefHeight="51" style="-fx-background-color:#7d3f49;" />
+         <Label layoutX="66" layoutY="15" text="All Tickets Sold" styleClass="dashboard-stat-label" />
+         <Label fx:id="totalTicketsSoldLabel" layoutX="66" layoutY="38" text="—" styleClass="dashboard-stat-value" />
       </AnchorPane>
-      <AnchorPane HBox.hgrow="ALWAYS" prefWidth="242" prefHeight="83" style="-fx-background-color:#FFF9FA;-fx-border-color:#E8CDD2;-fx-border-radius:14;-fx-background-radius:14;">
+      <AnchorPane HBox.hgrow="ALWAYS" prefWidth="242" prefHeight="88" styleClass="dashboard-card">
          <StackPane layoutX="6" layoutY="1" prefWidth="48" prefHeight="81" alignment="CENTER">
-            <SVGPath content="M13 9 C13 3 36 3 36 9 C36 15 13 15 13 9 Z M36 9 V22 Q36 28 24 28 M36 15 Q34 20 24 20 M2 22 C2 16 23 16 23 22 C23 28 2 28 2 22 Z M2 22 V32 C2 38 23 38 23 32 V22 M2 27 C2 33 23 33 23 27 M13 9 V15" fill="TRANSPARENT" stroke="#AD6279" strokeWidth="2.3" strokeLineCap="ROUND" strokeLineJoin="ROUND" />
+            <SVGPath content="M13 9 C13 3 36 3 36 9 C36 15 13 15 13 9 Z M36 9 V22 Q36 28 24 28 M36 15 Q34 20 24 20 M2 22 C2 16 23 16 23 22 C23 28 2 28 2 22 Z M2 22 V32 C2 38 23 38 23 32 V22 M2 27 C2 33 23 33 23 27 M13 9 V15" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="2.3" strokeLineCap="ROUND" strokeLineJoin="ROUND" />
          </StackPane>
-         <Region layoutX="57" layoutY="16" prefWidth="1" prefHeight="51" style="-fx-background-color:#D19AA9;" />
-         <Label layoutX="66" layoutY="12" text="Total Sales Amount" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:15px;" />
-         <Label fx:id="totalSalesAmountLabel" layoutX="66" layoutY="34" text="₪300" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:29px;" />
+         <Region layoutX="57" layoutY="16" prefWidth="1" prefHeight="51" style="-fx-background-color:#7d3f49;" />
+         <Label layoutX="66" layoutY="15" text="Overall Sales Amount" styleClass="dashboard-stat-label" />
+         <Label fx:id="totalSalesAmountLabel" layoutX="66" layoutY="38" text="—" styleClass="dashboard-stat-value" />
       </AnchorPane>
-      <AnchorPane HBox.hgrow="ALWAYS" prefWidth="242" prefHeight="83" style="-fx-background-color:#FFF9FA;-fx-border-color:#E8CDD2;-fx-border-radius:14;-fx-background-radius:14;">
+      <AnchorPane HBox.hgrow="ALWAYS" prefWidth="242" prefHeight="88" styleClass="dashboard-card">
          <StackPane layoutX="6" layoutY="1" prefWidth="48" prefHeight="81" alignment="CENTER">
-            <SVGPath content="M12 7 H7 Q5 7 5 10 V34 Q5 37 8 37 H29 Q32 37 32 34 V10 Q32 7 29 7 H25 M13 5 H16 Q16 0 19 0 Q22 0 22 5 H25 V10 H13 Z M12 23 L17 28 L26 18" fill="TRANSPARENT" stroke="#AD6279" strokeWidth="2.3" strokeLineCap="ROUND" strokeLineJoin="ROUND" />
+            <SVGPath content="M12 7 H7 Q5 7 5 10 V34 Q5 37 8 37 H29 Q32 37 32 34 V10 Q32 7 29 7 H25 M13 5 H16 Q16 0 19 0 Q22 0 22 5 H25 V10 H13 Z M12 23 L17 28 L26 18" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="2.3" strokeLineCap="ROUND" strokeLineJoin="ROUND" />
          </StackPane>
-         <Region layoutX="57" layoutY="16" prefWidth="1" prefHeight="51" style="-fx-background-color:#D19AA9;" />
-         <Label layoutX="66" layoutY="12" text="Tickets Checked In" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:15px;" />
-         <Label fx:id="ticketsCheckedInLabel" layoutX="66" layoutY="34" text="4" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:29px;" />
+         <Region layoutX="57" layoutY="16" prefWidth="1" prefHeight="51" style="-fx-background-color:#7d3f49;" />
+         <Label layoutX="66" layoutY="15" text="All Sales Checked In" styleClass="dashboard-stat-label" />
+         <Label fx:id="ticketsCheckedInLabel" layoutX="66" layoutY="38" text="—" styleClass="dashboard-stat-value" />
       </AnchorPane>
    </HBox>
-   <AnchorPane layoutX="22" layoutY="180" prefWidth="748" prefHeight="84" style="-fx-background-color:#FFF9FA;-fx-border-color:#E8CDD2;-fx-border-radius:14;-fx-background-radius:14;" AnchorPane.rightAnchor="25" AnchorPane.leftAnchor="22">
-      <Label layoutX="14" layoutY="10" text="Search" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:13px;" />
-      <Label layoutX="340" layoutY="10" text="Event" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:13px;" />
-      <Label layoutX="565" layoutY="10" text="Date range" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:13px;" />
-      <TextField fx:id="salesSearch" layoutX="14" layoutY="34" prefWidth="313" prefHeight="34" promptText="Search by barcode or buyer name" style="-fx-background-color:#FFFDFC;-fx-border-color:#BD939E;-fx-border-radius:7;-fx-background-radius:7;" />
-      <ComboBox fx:id="salesFilter" layoutX="340" layoutY="34" prefWidth="210" prefHeight="34" promptText="All Events" style="-fx-background-color:#FFFDFC;-fx-border-color:#BD939E;-fx-border-radius:7;-fx-background-radius:7;">
-         <items>
-            <FXCollections fx:factory="observableArrayList">
-               <String fx:value="All Events" />
-               <String fx:value="Tech Summit 2026" />
-               <String fx:value="Graduation Gala" />
-            </FXCollections>
-         </items>
-      </ComboBox>
-      <ComboBox fx:id="salesDateFilter" layoutX="565" layoutY="34" prefWidth="170" prefHeight="34" promptText="All dates" style="-fx-background-color:#FFFDFC;-fx-border-color:#BD939E;-fx-border-radius:7;-fx-background-radius:7;">
+   <AnchorPane layoutX="22" layoutY="180" prefWidth="748" prefHeight="84" AnchorPane.rightAnchor="25" AnchorPane.leftAnchor="25" styleClass="dashboard-card">
+      <Label layoutX="14" layoutY="10" text="Search" styleClass="finance-field-label" />
+      <Label layoutX="340" layoutY="10" text="Event" styleClass="finance-field-label" />
+      <Label layoutX="565" layoutY="10" text="Date range" styleClass="finance-field-label" />
+      <TextField fx:id="salesSearch" layoutX="14" layoutY="34" prefWidth="313" prefHeight="34" promptText="Search by barcode or buyer name" styleClass="dashboard-picker,internal-field" />
+      <ComboBox fx:id="salesFilter" layoutX="340" layoutY="34" prefWidth="210" prefHeight="34" promptText="All Events" styleClass="dashboard-picker,internal-field" />
+      <ComboBox fx:id="salesDateFilter" layoutX="565" layoutY="34" prefWidth="170" prefHeight="34" promptText="All dates" styleClass="dashboard-picker,internal-field">
          <items>
             <FXCollections fx:factory="observableArrayList">
                <String fx:value="All dates" />
@@ -59,15 +50,15 @@
          </items>
       </ComboBox>
    </AnchorPane>
-   <Label fx:id="salesCountLabel" layoutY="276" AnchorPane.rightAnchor="26" text="6 tickets" style="-fx-font-family:Georgia;-fx-font-weight:bold;-fx-text-fill:#7D3F49;-fx-font-size:14px;" />
-   <Label layoutX="22" layoutY="275" text="Sold Tickets" style="-fx-font-family:Georgia;-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:#7D3F49;" />
-   <TableView fx:id="salesTable" layoutX="22" layoutY="304" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="26" prefHeight="271" AnchorPane.topAnchor="304" styleClass="events-table, management-table" AnchorPane.bottomAnchor="22">
+   <Label fx:id="salesCountLabel" layoutY="276" AnchorPane.rightAnchor="26" text="—" styleClass="dashboard-caption" />
+   <Label layoutX="22" layoutY="275" text="Sold Tickets" styleClass="dashboard-section-title" />
+   <TableView fx:id="salesTable" layoutX="22" layoutY="304" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="26" prefHeight="271" AnchorPane.topAnchor="304" styleClass="events-table,management-table" AnchorPane.bottomAnchor="22">
       <fx:define></fx:define>
       <columnResizePolicy>
          <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
       </columnResizePolicy>
       <columns>
-         <TableColumn text="Barcode" prefWidth="78" minWidth="40" style="-fx-alignment:CENTER_LEFT;">
+         <TableColumn text="Barcode" prefWidth="240" minWidth="240" style="-fx-alignment:CENTER_LEFT;">
 
          </TableColumn>
          <TableColumn text="Event" prefWidth="123" minWidth="40" style="-fx-alignment:CENTER_LEFT;">

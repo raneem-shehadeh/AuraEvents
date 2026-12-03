@@ -12,8 +12,6 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.shape.Circle?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 <AnchorPane styleClass="workspace-background" prefHeight="600.0" prefWidth="1130.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.manager.ManagerDashboardController" stylesheets="@../css/aura-events.css" minHeight="600.0" minWidth="810.0">
    <children>
@@ -81,7 +79,7 @@
             <Label fx:id="welcomeLabel12" layoutX="16.0" layoutY="12.0" prefHeight="26.0" prefWidth="180.0" text="Booking Status" styleClass="dashboard-section-title"></Label>
             <Label fx:id="welcomeLabel112" layoutX="16.0" layoutY="38.0" prefHeight="18.0" prefWidth="110.0" text="This month" styleClass="dashboard-caption"></Label>
             <Circle fill="#7d3f49" layoutX="26.0" layoutY="83.0" radius="6.0" stroke="#7d3f49" strokeType="INSIDE" />
-            <Label layoutX="42.0" layoutY="74.0" text="Confirmed">
+            <Label layoutX="42.0" layoutY="74.0" text="Confirmed / Completed">
                <font>
                   <Font name="System Bold" size="13.0" />
                </font>

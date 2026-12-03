@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import java.lang.Double?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="workspace-background">
+<center><VBox spacing="18" style="-fx-padding:22 18 18 18;">
+<HBox alignment="CENTER_LEFT" spacing="14">
+<SVGPath content="M2 1 H18 L24 7 V32 H2 Z M18 1 V8 H24 M6 12 H8 M11 12 H20 M6 18 H8 M11 18 H20 M6 24 H8 M11 24 H20" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="2.2"/>
+<VBox spacing="2"><Label text="Event Budgets" styleClass="dashboard-greeting"/><Label text="Double-click an event for details." styleClass="dashboard-caption"/></VBox>
+<Region HBox.hgrow="ALWAYS"/><Button fx:id="exportCsvButton" text="Export CSV" graphicTextGap="10" styleClass="dashboard-action"><graphic><SVGPath content="M8 0 V12 M3 7 L8 12 L13 7 M0 13 V17 H16 V13" fill="TRANSPARENT" stroke="WHITE" strokeWidth="1.6"/></graphic></Button></HBox>
+<HBox spacing="16" styleClass="dashboard-card" style="-fx-padding:16;">
+<VBox spacing="6" prefWidth="260" HBox.hgrow="ALWAYS"><Label text="Search by Event Title" style="-fx-font-weight:bold;-fx-text-fill:#713646;"/><StackPane alignment="CENTER_LEFT">
+  <TextField fx:id="titleSearchField" prefHeight="36" promptText="Search event title or ID…" styleClass="dashboard-picker,internal-field" style="-fx-padding: 0 10 0 34;"/>
+  <SVGPath mouseTransparent="true" translateX="12" content="M14 8 A6 6 0 1 1 2 8 A6 6 0 1 1 14 8 M12.5 12.5 L18 18" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="1.7" strokeLineCap="ROUND"/>
+</StackPane></VBox>
+<VBox spacing="6" prefWidth="180" HBox.hgrow="ALWAYS"><Label text="Status" style="-fx-font-weight:bold;-fx-text-fill:#713646;"/><ComboBox fx:id="statusFilter" styleClass="dashboard-picker,internal-field" prefHeight="36" maxWidth="Infinity"></ComboBox></VBox>
+<VBox spacing="6" prefWidth="180" HBox.hgrow="ALWAYS"><Label text="From Date" style="-fx-font-weight:bold;-fx-text-fill:#713646;"/><DatePicker fx:id="fromDatePicker" promptText="Start date" prefHeight="36" styleClass="dashboard-picker,internal-field,finance-date" maxWidth="Infinity"/></VBox>
+<VBox spacing="6" prefWidth="180" HBox.hgrow="ALWAYS"><Label text="To Date" style="-fx-font-weight:bold;-fx-text-fill:#713646;"/><DatePicker fx:id="toDatePicker" promptText="End date" prefHeight="36" styleClass="dashboard-picker,internal-field,finance-date" maxWidth="Infinity"/></VBox>
+<Button fx:id="budgetReset" text="Reset" styleClass="dashboard-action,finance-secondary"/></HBox><Label fx:id="budgetFeedback" wrapText="true" visible="false" managed="false"/><TableView fx:id="eventBudgetsTable" editable="false" VBox.vgrow="ALWAYS" styleClass="events-table,management-table"><columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy></TableView></VBox></center></BorderPane>

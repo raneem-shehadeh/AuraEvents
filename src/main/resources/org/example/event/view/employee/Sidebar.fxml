@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.Group?>
-<?import javafx.collections.FXCollections?>
-<?import java.lang.String?>
 <?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
