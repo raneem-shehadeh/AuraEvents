@@ -1,43 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<VBox minWidth="680" prefWidth="1130" spacing="16" styleClass="workspace-background,internal-page" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.manager.ReportsController">
-    <padding><Insets bottom="24" left="25" right="25" top="20" /></padding>
-    <VBox spacing="3">
-        <Label text="Reports" styleClass="manager-page-title" />
-    </VBox>
-    <VBox spacing="10" styleClass="dashboard-card,finance-panel,internal-finance-panel">
-        <Label styleClass="dashboard-section-title" text="Report Configuration" />
-        <FlowPane alignment="BOTTOM_LEFT" hgap="12" vgap="8">
-            <VBox spacing="4"><Label labelFor="${reportType}" styleClass="finance-field-label" text="Report Type" />
-                <ComboBox fx:id="reportType" prefWidth="215" styleClass="dashboard-picker,internal-field" /></VBox>
-            <VBox spacing="4"><Label labelFor="${fromDate}" styleClass="finance-field-label" text="From Date" />
-                <DatePicker fx:id="fromDate" prefWidth="140" styleClass="dashboard-picker,finance-date,internal-field" /></VBox>
-            <VBox spacing="4"><Label labelFor="${toDate}" styleClass="finance-field-label" text="To Date" />
-                <DatePicker fx:id="toDate" prefWidth="140" styleClass="dashboard-picker,finance-date,internal-field" /></VBox>
-            <VBox fx:id="eventField" spacing="4"><Label labelFor="${eventFilter}" styleClass="finance-field-label" text="Event" />
-                <ComboBox fx:id="eventFilter" prefWidth="215" styleClass="dashboard-picker,internal-field" /></VBox>
-        </FlowPane>
-        <Label fx:id="dateHint" styleClass="dashboard-caption" />
-        <HBox spacing="10">
-            <Button onAction="#generate" styleClass="dashboard-action" text="Generate Report" />
-            <Button onAction="#reset" styleClass="dashboard-action,finance-secondary" text="Reset Filters" />
-        </HBox>
-        <Label fx:id="filterError" managed="false" styleClass="client-form-error" visible="false" wrapText="true" />
-    </VBox>
-    <VBox spacing="10" styleClass="dashboard-card,finance-panel,internal-finance-panel" VBox.vgrow="ALWAYS">
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
-                <Label fx:id="resultTitle" styleClass="dashboard-section-title" text="Report Results" wrapText="true" />
-                <Label fx:id="resultMeta" styleClass="dashboard-caption" wrapText="true" />
-            </VBox>
-            <Button fx:id="printButton" disable="true" onAction="#print" styleClass="dashboard-action,finance-secondary" text="Print" />
-            <Button fx:id="exportButton" disable="true" onAction="#export" styleClass="dashboard-action" text="Export CSV" />
-        </HBox>
-        <Label fx:id="outputMessage" managed="false" visible="false" wrapText="true" />
-        <TableView fx:id="reportTable" minHeight="245" minWidth="0" prefHeight="320" styleClass="events-table,management-table" VBox.vgrow="ALWAYS" />
+<VBox minWidth="680" prefWidth="1130" spacing="16" styleClass="workspace-background,internal-page"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <padding><Insets top="18" right="24" bottom="20" left="24"/></padding>
+    <Label text="Reports" styleClass="manager-page-title"/>
+    <VBox styleClass="dashboard-card,finance-panel,internal-finance-panel">
+        <Label text="Reports are not currently configured." styleClass="management-empty" wrapText="true"/>
     </VBox>
 </VBox>
