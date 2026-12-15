@@ -20,26 +20,23 @@ public final class EmployeeProfileController {
         TextField first = view.get("firstNameField"), last = view.get("lastNameField"), email = view.get("emailField"),
                 phone = view.get("phoneField"), id = view.get("usernameField"), status = view.get("addressField");
         ComboBox<String> hireDate = view.get("departmentComboBox"), role = view.get("roleComboBox");
+        org.example.event.util.SchemaValidation.limitText(first, 100);
+        org.example.event.util.SchemaValidation.limitText(last, 100);
+        org.example.event.util.SchemaValidation.limitText(email, 100);
+        org.example.event.util.SchemaValidation.restrictPhone(phone);
         id.setEditable(false);
         status.setEditable(false);
         hireDate.setDisable(true);
         role.setDisable(true);
         view.button("saveChanges").setOnAction(action -> {
-            view.feedback("profileFeedback", false);
-            Employee current = workspace.data.staff(workspace.employeeKey);
-            String address = email.getText().strip(), number = phone.getText().strip();
-            String firstName = first.getText().strip(), lastName = last.getText().strip();
-            String error = workspace.data.profileError(current, firstName, lastName, address, number);
-            if (!error.isEmpty()) {
-                view.text("profileFeedback", error);
-                return;
-            }
-            workspace.data.saveProfile(current, firstName, lastName, address, number);
-            view.text("profileFeedback", "Profile saved.");
-            view.feedback("profileFeedback", true);
+            workspace.navigationContext.saveProfile(first.getText(), last.getText(), email.getText(),
+                    phone.getText(), error -> {
+                        view.feedback("profileFeedback", error.isEmpty());
+                        view.text("profileFeedback", error.isEmpty() ? "Profile saved." : error);
+                    });
         });
         return () -> {
-            Employee current = workspace.data.staff(workspace.employeeKey);
+            Employee current = workspace.navigationContext.profile();
             first.setText(current.firstName());
             last.setText(current.lastName());
             email.setText(current.email());

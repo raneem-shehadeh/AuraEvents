@@ -9,86 +9,125 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
+import org.example.event.controller.shared.FinanceTable;
+import org.example.event.controller.shared.ManagementDialogs;
+import org.example.event.dao.DashboardDAO;
+import org.example.event.dao.EventDAO;
+import org.example.event.dao.EventDAO.Row;
+import javafx.util.StringConverter;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 
-import java.time.LocalDate;
-import java.math.BigDecimal;
 import java.util.List;
 
-import org.example.event.model.Ticket;
-import org.example.event.model.Event;
 
 import org.example.event.controller.employee.EmployeeWorkspace.View;
 
 public final class EmployeeDashboardController {
+    private final DashboardDAO dao = new DashboardDAO();
+    private final EventDAO events = new EventDAO();
     private EmployeeWorkspace workspace;
+    private View view;
+    private DashboardDAO.Employee snapshot;
+    private int request;
 
     Runnable configure(EmployeeWorkspace workspace, View view) {
         this.workspace = workspace;
+        this.view = view;
         return configure(view);
     }
 
     private Runnable configure(View view) {
-        ComboBox<Event> picker = view.get("eventComboBox");
-        workspace.eventNames(picker);
-        TableView<Event> upcomingTable = view.get("upcomingTable");
+        ComboBox<Row> picker = view.get("eventComboBox");
+        picker.setConverter(new StringConverter<>() {
+            @Override public String toString(Row row) { return row == null ? "" : row.event().name(); }
+            @Override public Row fromString(String value) { return null; }
+        });
+        TableView<Row> upcomingTable = view.get("upcomingTable");
         configureUpcoming(upcomingTable);
         PieChart attendance = view.get("attendancePieChart");
         BarChart<String, Number> byType = view.get("salesByTypeChart");
         NumberAxis salesAxis = (NumberAxis) byType.getYAxis();
         salesAxis.setAutoRanging(false);
         Runnable updateAttendance = () -> {
-            var tickets = workspace.eventTickets(picker.getValue());
-            long arrived = tickets.stream().filter(ticket -> ticket.checkedAt() != null).count();
-            view.text("attendedCountLabel", arrived);
-            view.text("notYetCountLabel", tickets.size() - arrived);
-            attendance.getData().setAll(new PieChart.Data("Attended", arrived),
-                    new PieChart.Data("Not Yet", tickets.size() - arrived));
+            if (snapshot == null) {
+                attendance.getData().clear();
+                view.text("attendedCountLabel", "—");
+                view.text("notYetCountLabel", "—");
+                return;
+            }
+            var counts = picker.getValue() == null ? DashboardDAO.Attendance.EMPTY : counts(picker.getValue());
+            view.text("attendedCountLabel", counts.attended());
+            view.text("notYetCountLabel", counts.sold() - counts.attended());
+            attendance.getData().setAll(new PieChart.Data("Attended", counts.attended()),
+                    new PieChart.Data("Not Yet", counts.sold() - counts.attended()));
         };
         picker.valueProperty().addListener((observable, old, value) -> updateAttendance.run());
         view.button("viewAll").setOnAction(action -> viewAll());
         view.button("quickSell").setOnAction(action -> workspace.openSection("Sell Ticket"));
         view.button("quickScan").setOnAction(action -> workspace.openSection("Check-In"));
         return () -> {
-            LocalDate today = LocalDate.now();
-            var todaysEvents = workspace.upcoming().stream().filter(event -> event.date().equals(today)).toList();
-            var todaySales = workspace.ownSales().stream().filter(ticket -> ticket.soldAt().toLocalDate().equals(today)).toList();
-            view.text("welcomeLabel", "Welcome back, " + workspace.data.staff(workspace.employeeKey).fullName());
-            view.text("dateLabel", workspace.HEADER_DATE.format(today));
-            view.text("todaysEventsLabel", todaysEvents.size());
-            var todayRevenue = todaySales.stream().map(Ticket::price).reduce(BigDecimal.ZERO, BigDecimal::add);
-            view.text("mySalesTodayLabel", todaySales.size() + " · " + workspace.money(todayRevenue));
-            view.text("checkedInTodayLabel", workspace.data.tickets.stream().filter(ticket -> ticket.checkedAt() != null
-                    && ticket.checkedAt().toLocalDate().equals(today)).count());
-            upcomingTable.getItems().setAll(workspace.upcoming().stream().limit(3).toList());
-            workspace.selectEvents(picker, todaysEvents);
+            var actor = workspace.navigationContext.currentUser();
+            view.text("welcomeLabel", "Welcome back, " + actor.fullName());
+            view.text("dateLabel", EmployeeWorkspace.HEADER_DATE.format(EventDAO.today()));
+            var selected = picker.getValue();
+            upcomingTable.getItems().clear();
+            snapshot = null;
+            FinanceTable.empty(upcomingTable, "Loading dashboard…");
+            view.button("viewAll").setDisable(true);
+            picker.getItems().clear();
+            picker.setValue(null);
+            picker.setDisable(true);
+            for (String id : List.of("todaysEventsLabel", "mySalesTodayLabel", "checkedInTodayLabel")) view.text(id, "—");
             updateAttendance.run();
-            XYChart.Series<String, Number> counts = new XYChart.Series<>();
-            long maximum = 0;
-            for (String type : workspace.TYPES) {
-                long count = todaySales.stream().filter(ticket -> ticket.type().equals(type)).count();
-                counts.getData().add(new XYChart.Data<>(type, count));
-                maximum = Math.max(maximum, count);
-            }
-            salesAxis.setUpperBound(Math.max(4, maximum + 1));
-            salesAxis.setTickUnit(Math.max(1, Math.ceil(salesAxis.getUpperBound() / 5)));
             byType.getData().clear();
-            byType.getData().add(counts);
+            int token = ++request;
+            workspace.navigationContext.manage(workspace.scene, () -> dao.loadEmployeeDashboard(actor), loaded -> {
+                if (token != request || !workspace.showing(view)) return;
+                snapshot = loaded;
+                view.text("dateLabel", EmployeeWorkspace.HEADER_DATE.format(loaded.today()));
+                var today = loaded.eligible().stream().filter(row -> row.event().date().equals(loaded.today())).toList();
+                view.text("todaysEventsLabel", today.size());
+                view.text("mySalesTodayLabel", loaded.personalToday().count() + " · " + EmployeeWorkspace.money(loaded.personalToday().revenue()));
+                view.text("checkedInTodayLabel", loaded.checkedInToday());
+                upcomingTable.getItems().setAll(loaded.eligible().stream().limit(3).toList());
+                FinanceTable.empty(upcomingTable, "No eligible upcoming events.");
+                view.button("viewAll").setDisable(false);
+                picker.getItems().setAll(today);
+                picker.setDisable(today.isEmpty());
+                picker.setValue(today.stream().filter(row -> selected != null && row.event().key().equals(selected.event().key()))
+                        .findFirst().orElse(today.isEmpty() ? null : today.getFirst()));
+                updateAttendance.run();
+                XYChart.Series<String, Number> counts = new XYChart.Series<>();
+                long maximum = 0;
+                for (String type : EmployeeWorkspace.TYPES) {
+                    long count = loaded.personalToday().types().getOrDefault(type, 0L);
+                    counts.getData().add(new XYChart.Data<>(type, count));
+                    maximum = Math.max(maximum, count);
+                }
+                salesAxis.setUpperBound(Math.max(4, maximum + 1));
+                salesAxis.setTickUnit(Math.max(1, Math.ceil(salesAxis.getUpperBound() / 5)));
+                byType.getData().setAll(List.of(counts));
+            }, error -> {
+                if (token == request && workspace.showing(view)) FinanceTable.empty(upcomingTable, error);
+            });
         };
     }
 
-    private void configureUpcoming(TableView<Event> table) {
-        workspace.columns(table, List.of(Event::name, event -> EventDialogs.DATE.format(event.date()), workspace.data.planning::venueName,
-                event -> Integer.toString(workspace.eventTickets(event).size()), Event::status));
+    private DashboardDAO.Attendance counts(Row row) {
+        return snapshot.attendance().getOrDefault(row.event().key(), DashboardDAO.Attendance.EMPTY);
+    }
+
+    private void configureUpcoming(TableView<Row> table) {
+        EmployeeWorkspace.columns(table, List.of(row -> row.event().name(), row -> EventDialogs.DATE.format(row.event().date()),
+                Row::venue, row -> Long.toString(counts(row).sold()), row -> row.event().status()));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         for (int index = 0; index < table.getColumns().size() - 1; index++) {
             @SuppressWarnings("unchecked")
-            TableColumn<Event, String> column = (TableColumn<Event, String>) table.getColumns().get(index);
+            TableColumn<Row, String> column = (TableColumn<Row, String>) table.getColumns().get(index);
             column.setCellFactory(ignored -> new TableCell<>() {
                 private final Tooltip fullText = new Tooltip();
 
@@ -102,14 +141,24 @@ public final class EmployeeDashboardController {
             });
         }
         @SuppressWarnings("unchecked")
-        TableColumn<Event, String> status = (TableColumn<Event, String>) table.getColumns().getLast();
+        TableColumn<Row, String> status = (TableColumn<Row, String>) table.getColumns().getLast();
         status.setCellFactory(ignored -> new StatusBadgeCell<>());
-        table.setPlaceholder(new Label("No eligible upcoming events."));
+        FinanceTable.empty(table, "No eligible upcoming events.");
         table.setRowFactory(ignored -> {
-            TableRow<Event> row = new TableRow<>();
+            TableRow<Row> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    EventDialogs.showDetails(workspace.scene.getWindow(), row.getItem(), workspace.data.clients, workspace.data.employees, workspace.data.planning, false);
+                    int id = row.getItem().event().key();
+                    int token = request;
+                    var actor = workspace.navigationContext.currentUser();
+                    var owner = table.getScene().getWindow();
+                    workspace.navigationContext.manage(workspace.scene, () -> events.findDetails(actor, id), details -> {
+                        if (token == request && workspace.showing(view) && owner.isShowing()) EventDialogs.showDetails(owner, details, false);
+                    }, error -> {
+                        if (token == request && workspace.showing(view) && owner.isShowing()) {
+                            ManagementDialogs.blocked(owner, "Event Details", error);
+                        }
+                    });
                 }
             });
             return row;
@@ -117,7 +166,8 @@ public final class EmployeeDashboardController {
     }
 
     private void viewAll() {
-        TableView<Event> table = new TableView<>();
+        if (snapshot == null) return;
+        TableView<Row> table = new TableView<>();
         for (String heading : List.of("Event", "Date", "Venue", "Tickets Sold", "Status")) {
             table.getColumns().add(new TableColumn<>(heading));
         }
@@ -127,7 +177,7 @@ public final class EmployeeDashboardController {
         for (int index = 0; index < widths.length; index++) {
             table.getColumns().get(index).setPrefWidth(widths[index]);
         }
-        table.getItems().setAll(workspace.upcoming());
+        table.getItems().setAll(snapshot.eligible());
         DashboardEventsModal.show(workspace.scene.getWindow(), "Today's / Upcoming Events", table, 750);
     }
 

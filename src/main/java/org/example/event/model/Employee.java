@@ -5,6 +5,13 @@ import java.util.List;
 
 public record Employee(Integer key, String firstName, String lastName, String email, String phone,
                        Role accountRole, LocalDate hireDate, boolean isActive, String passwordHash) {
+    public Employee {
+        firstName = org.example.event.util.SchemaValidation.required(firstName, "First name");
+        lastName = org.example.event.util.SchemaValidation.required(lastName, "Last name");
+        email = org.example.event.util.SchemaValidation.email(email);
+        phone = org.example.event.util.SchemaValidation.phone(phone);
+    }
+
     public static final String ORGANIZER = "Organizer";
     public static final String ACCOUNTANT = "Accountant";
     public static final String ACTIVE = "Active";

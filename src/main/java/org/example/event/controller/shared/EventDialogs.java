@@ -4,7 +4,9 @@ import org.example.event.model.Client;
 import org.example.event.util.Money;
 import org.example.event.model.Employee;
 
-import javafx.event.ActionEvent;
+import javafx.scene.Scene;
+import org.example.event.dao.EventDAO;
+import org.example.event.util.Navigation;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -28,21 +30,23 @@ import java.util.function.Function;
 
 import org.example.event.model.Event;
 import org.example.event.model.Venue;
-import org.example.event.util.EventPlanning;
 import org.example.event.util.SchemaValidation;
 
 public final class EventDialogs {
     public static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM uuuu", Locale.ENGLISH);
 
-    public static Optional<Event> edit(Window owner, Event existing, LocalDate initialDate, List<Event> events,
-                                List<Client> clients, List<Employee> employees, List<Venue> venues, EventPlanning planning) {
+    public static Optional<Event> edit(Scene scene, Navigation navigation, EventDAO dao, Event existing,
+                                       LocalDate initialDate, EventDAO.Choices choices) {
         ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
-        Dialog<Event> dialog = ManagementDialogs.open(owner, existing == null ? "Add Event" : "Edit Event", save, ButtonType.CANCEL);
-        int id = existing == null ? org.example.event.util.DemoIds.next() : existing.key();
+        Dialog<Event> dialog = ManagementDialogs.open(scene.getWindow(), existing == null ? "Add Event" : "Edit Event", save, ButtonType.CANCEL);
+        Integer id = existing == null ? null : existing.key();
+        var clients = choices.clients();
+        var venues = choices.venues();
+        var employees = choices.organizers();
         TextField name = new TextField(existing == null ? "" : existing.name());
         DatePicker date = new DatePicker(existing == null ? initialDate : existing.date());
         date.setEditable(false);
-        ComboBox<String> status = choices(Event.STATUSES, Function.identity());
+        ComboBox<String> status = choices(Event.allowedStatuses(existing == null ? null : existing.status()), Function.identity());
         status.setValue(existing == null ? "Planning" : existing.status());
         ComboBox<Client> client = choices(clients, Client::name);
         client.setValue(existing == null ? null : client(clients, existing.clientKey()));
@@ -50,79 +54,73 @@ public final class EventDialogs {
         if (existing != null) venues.stream().filter(row -> row.venueId() == existing.venueId()).findFirst().ifPresent(venue::setValue);
         ComboBox<Employee> organizer = choices(employees.stream().filter(row -> Employee.ACTIVE.equals(row.status())
                 && Employee.ORGANIZER.equals(row.role())).toList(), Employee::fullName);
-        if (existing != null) organizer.setValue(employee(employees, planning.organizerKey(existing)));
+        if (existing != null) organizer.setValue(employee(employees, existing.organizerId()));
         TextField start = new TextField(existing == null ? "" : existing.startTime().toString());
         TextField end = new TextField(existing == null ? "" : existing.endTime().toString());
         start.setPromptText("HH:mm");
         end.setPromptText("HH:mm");
         TextField budget = new TextField(existing == null || existing.budget() == null ? "" : existing.budget().toPlainString());
+        SchemaValidation.limitText(name, 100);
+        SchemaValidation.restrictMoney(budget);
+        if (existing != null && !existing.isPlanning()) {
+            venue.setDisable(true);
+            venue.setTooltip(new javafx.scene.control.Tooltip("Venue and agreed price are locked after Planning."));
+        }
         Label error = new Label();
         error.setWrapText(true);
         error.getStyleClass().add("client-form-error");
 
         GridPane form = ManagementDialogs.fields();
         form.getStyleClass().add("client-edit-form");
-        addFields(form, List.of(ManagementDialogs.value(Event.formatId(id)), name, client, date, venue, status, budget));
+        addFields(form, List.of(ManagementDialogs.value(id == null ? "Generated on save" : Event.formatId(id)), name, client, date, venue, status, budget));
         form.addRow(7, new Label("Organizer"), organizer);
         form.addRow(8, new Label("Start time"), start);
         form.addRow(9, new Label("End time"), end);
         form.add(error, 0, 10, 2, 1);
         dialog.getDialogPane().setContent(form);
-        dialog.setResultConverter(button -> null);
-        dialog.getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, action -> {
-            action.consume();
-            try {
-                if (client.getValue() == null || date.getValue() == null || status.getValue() == null
-                        || venue.getValue() == null || organizer.getValue() == null) throw new IllegalArgumentException("Choose a client, date, venue, organizer, and status.");
-                Event event = new Event(id, SchemaValidation.required(name.getText(), "an event name"), date.getValue(),
-                        status.getValue(), client.getValue().key(),
-                        venue.getValue().venueId(), organizer.getValue().key(), SchemaValidation.money(budget.getText()),
-                        existing != null && existing.venueId() == venue.getValue().venueId()
-                                ? existing.agreedVenueCost() : venue.getValue().rentalCost(),
-                        existing == null ? BigDecimal.ZERO : existing.clientPaidAmount(),
-                        SchemaValidation.time(start.getText()), SchemaValidation.time(end.getText()));
-                planning.saveManagerEvent(event, existing, venue.getValue(), organizer.getValue());
-                dialog.setResult(event);
-                dialog.close();
-            } catch (IllegalArgumentException exception) {
-                error.setText(exception.getMessage());
+        ManagementDialogs.saveAsync(dialog, save, error, scene, navigation, () -> {
+            if (client.getValue() == null || date.getValue() == null || status.getValue() == null
+                    || venue.getValue() == null || organizer.getValue() == null) {
+                throw new IllegalArgumentException("Choose a client, date, venue, organizer, and status.");
             }
+            Event draft = new Event(id, name.getText(), date.getValue(), status.getValue(), client.getValue().key(),
+                    venue.getValue().venueId(), organizer.getValue().key(), SchemaValidation.money(budget.getText()),
+                    existing != null && existing.venueId() == venue.getValue().venueId()
+                            ? existing.agreedVenueCost() : venue.getValue().rentalCost(),
+                    existing == null ? BigDecimal.ZERO : existing.clientPaidAmount(),
+                    SchemaValidation.time(start.getText()), SchemaValidation.time(end.getText()));
+            var actor = navigation.currentUser();
+            return () -> existing == null ? dao.create(actor, draft) : dao.updateManagerEvent(actor, existing, draft);
         });
         return dialog.showAndWait();
     }
 
-    public static void showDetails(Window owner, Event event, List<Client> clients, List<Employee> employees,
-                                   org.example.event.util.EventPlanning planning, boolean showAccounting) {
+    public static void showDetails(Window owner, EventDAO.Details persisted, boolean showAccounting) {
+        var row = persisted.row();
+        var event = row.event();
         Dialog<ButtonType> dialog = ManagementDialogs.open(owner, "Event Details", ButtonType.CLOSE);
         GridPane details = ManagementDialogs.fields();
         Label status = new Label();
         StatusBadgeCell.styleBadge(status, event.status());
         addFields(details, List.of(ManagementDialogs.value(event.id()), ManagementDialogs.value(event.name()),
-                ManagementDialogs.value(clientName(clients, event.clientKey())),
-                ManagementDialogs.value(DATE.format(event.date())), ManagementDialogs.value(planning == null ? "" : planning.venueName(event)), status,
-                ManagementDialogs.value(budgetText(event.budget()))));
-        if (planning != null) {
-            Employee organizer = employee(employees, planning.organizerKey(event));
-            details.addRow(8, new Label("Organizer"), ManagementDialogs.value(organizer == null ? "Unassigned" : organizer.fullName()));
-            details.addRow(9, new Label("Planning status"), ManagementDialogs.value(planning.progress(event)));
-            String schedule = String.join("\n", planning.bookingDetails(event));
-            details.addRow(10, new Label("Scheduled vendors"), ManagementDialogs.value(schedule.isEmpty() ? "None" : schedule));
-            details.addRow(11, new Label("Vendor booking total"),
-                    ManagementDialogs.value(budgetText(planning.vendorTotal(event))));
-            if (showAccounting) {
-                details.addRow(12, new Label("Agreed venue cost"), ManagementDialogs.value(budgetText(event.agreedVenueCost())));
-                details.addRow(13, new Label("Client paid"), ManagementDialogs.value(budgetText(event.clientPaidAmount())));
-                details.addRow(14, new Label("Payment status"), ManagementDialogs.value(event.paymentStatus()));
-            }
-        }
+                ManagementDialogs.value(row.client()), ManagementDialogs.value(DATE.format(event.date())),
+                ManagementDialogs.value(row.venue()), status, ManagementDialogs.value(budgetText(event.budget()))));
         details.addRow(7, new Label("Event times"), ManagementDialogs.value(event.startTime() + " – " + event.endTime()));
+        details.addRow(8, new Label("Organizer"), ManagementDialogs.value(row.organizer()));
+        var bookings = persisted.bookings();
+        details.addRow(9, new Label("Planning status"), ManagementDialogs.value(bookings.isEmpty() ? "No bookings yet" : "Bookings recorded"));
+        String schedule = bookings.stream().map(item -> item.vendor() + " · " + item.time() + " · " + budgetText(item.cost()))
+                .collect(java.util.stream.Collectors.joining("\n"));
+        details.addRow(10, new Label("Scheduled vendors"), ManagementDialogs.value(schedule.isEmpty() ? "None" : schedule));
+        var total = bookings.stream().map(EventDAO.Booking::cost).reduce(BigDecimal.ZERO, BigDecimal::add);
+        details.addRow(11, new Label("Vendor booking total"), ManagementDialogs.value(budgetText(total)));
+        if (showAccounting) {
+            details.addRow(12, new Label("Agreed venue cost"), ManagementDialogs.value(budgetText(event.agreedVenueCost())));
+            details.addRow(13, new Label("Client paid"), ManagementDialogs.value(budgetText(event.clientPaidAmount())));
+            details.addRow(14, new Label("Payment status"), ManagementDialogs.value(event.paymentStatus()));
+        }
         dialog.getDialogPane().setContent(details);
         dialog.showAndWait();
-    }
-
-    public static String clientName(List<Client> clients, Integer key) {
-        Client client = client(clients, key);
-        return client == null ? "" : client.name();
     }
 
     public static String budgetText(BigDecimal budget) {
