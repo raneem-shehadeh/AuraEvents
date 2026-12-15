@@ -186,11 +186,17 @@ Ticket Price]]></text>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</pageFooter>
 	<summary height="42" splitType="Prevent">
-		<element kind="staticText" uuid="6a93d968-0291-4a7b-99b8-181e87f3bf2f" key="totals-label" x="0" y="0" width="219" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="Georgia" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+		<element kind="staticText" uuid="6a93d968-0291-4a7b-99b8-181e87f3bf2f" key="totals-label" x="0" y="0" width="66" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="Georgia" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
 			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
 				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
 			</box>
 			<text><![CDATA[Totals]]></text>
+		</element>
+		<element kind="staticText" uuid="09e819a9-77ee-4c93-b439-302cc0c4299a" key="totals-empty-employee-name" x="66" y="0" width="153" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="Georgia" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[]]></text>
 		</element>
 		<element kind="textField" uuid="a9ec10e9-6f10-4caf-beb5-1d12a19d7252" key="total-tickets_sold" x="219" y="0" width="77" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="SansSerif" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
 			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
