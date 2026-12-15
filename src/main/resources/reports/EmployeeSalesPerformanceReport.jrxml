@@ -1,0 +1,278 @@
+<!-- Created with Jaspersoft Studio version 7.1.1.final using JasperReports Library version 7.1.1-e809d955  -->
+<jasperReport name="EmployeeSalesPerformanceReport" language="java" dpi="72" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="87e02761-3ed1-4a4e-b1b5-0712e8f1c48f" summaryWithPageHeaderAndFooter="true">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<query language="SQL"><![CDATA[SELECT
+    u.user_id AS employee_id,
+    CONCAT(u.first_name, ' ', u.last_name) AS employee_name,
+    COUNT(t.ticket_id) AS tickets_sold,
+    COALESCE(SUM(t.price), 0) AS total_sales,
+    COUNT(DISTINCT t.event_id) AS events_served,
+    COALESCE(AVG(t.price), 0) AS average_ticket_price,
+    (SELECT COUNT(DISTINCT t2.event_id)
+     FROM aura_events.ticket t2
+     JOIN aura_events."user" u2 ON u2.user_id = t2.sold_by_user_id
+     WHERE u2.role = 'Employee') AS overall_events_served
+FROM aura_events."user" u
+LEFT JOIN aura_events.ticket t
+    ON u.user_id = t.sold_by_user_id
+WHERE u.role = 'Employee'
+GROUP BY u.user_id, u.first_name, u.last_name
+ORDER BY u.user_id]]></query>
+	<field name="employee_id" class="java.lang.Integer"/>
+	<field name="employee_name" class="java.lang.String"/>
+	<field name="tickets_sold" class="java.lang.Long"/>
+	<field name="total_sales" class="java.math.BigDecimal"/>
+	<field name="events_served" class="java.lang.Long"/>
+	<field name="average_ticket_price" class="java.math.BigDecimal"/>
+	<field name="overall_events_served" class="java.lang.Long"/>
+	<variable name="Total_tickets_sold" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{tickets_sold}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="Total_sales" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{total_sales}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_events_served" calculation="Highest" class="java.lang.Long">
+		<expression><![CDATA[$F{overall_events_served}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="260" splitType="Stretch">
+		<element kind="image" uuid="cf9e24ba-04ce-42a9-a0ca-fc77c13bed32" x="188" y="5" width="180" height="140" hImageAlign="Center" vImageAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<expression><![CDATA["org/example/event/view/images/signin-images/aura-logo.png"]]></expression>
+		</element>
+		<element kind="line" uuid="641c2ae9-fc6a-419d-a0ee-56c48922abc2" x="105" y="155" width="345" height="1">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineColor="#D4AF37"/>
+		</element>
+		<element kind="staticText" uuid="ddc1e010-6f2e-406a-8fbf-769970eb5f70" key="report-title" x="0" y="155" width="555" height="40" forecolor="#7D3F49" markup="none" fontName="Georgia" fontSize="23.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4"/>
+			<text><![CDATA[Employee Sales Performance Report]]></text>
+		</element>
+		<element kind="rectangle" uuid="10d29e0e-9311-4a37-b5ae-040d91254aeb" key="metadata-strip" x="20" y="208" width="515" height="34" backcolor="#F5E5E8" mode="Opaque" radius="17">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.0" lineColor="#FFFFFF"/>
+		</element>
+		<element kind="line" uuid="982e7ece-a2b2-458a-9a5e-943d2e922a36" key="metadata-divider" x="277" y="215" width="1" height="20" forecolor="#D4AF37">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.65" lineColor="#C59C51"/>
+		</element>
+		<element kind="textField" uuid="afd8e5a4-bee7-4119-ad0b-49864f263a93" x="45" y="210" width="220" height="30" forecolor="#7D3F49" fontName="Georgia" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<expression><![CDATA["Report Date: " + new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="705a19f1-2032-4797-8c41-1b708b07c6f6" x="290" y="210" width="220" height="30" forecolor="#7D3F49" fontName="Georgia" fontSize="12.0" evaluationTime="Report" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<expression><![CDATA["Total Employees: " + $V{REPORT_COUNT}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<pageHeader splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageHeader>
+	<columnHeader height="42" splitType="Stretch">
+		<element kind="staticText" uuid="d23556b4-c26e-4954-bad9-de898d790624" key="header-employee_id" x="0" y="0" width="66" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="Georgia" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Employee
+ID]]></text>
+		</element>
+		<element kind="staticText" uuid="05acf36d-767d-462f-9c46-99a809332ba2" key="header-employee_name" x="66" y="0" width="153" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="Georgia" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Employee Name]]></text>
+		</element>
+		<element kind="staticText" uuid="f28d5562-77db-400b-a107-614419cff52a" key="header-tickets_sold" x="219" y="0" width="77" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="Georgia" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Tickets
+Sold]]></text>
+		</element>
+		<element kind="staticText" uuid="eabb2312-8778-42a6-be26-6241521a28d4" key="header-total_sales" x="296" y="0" width="92" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="Georgia" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Total
+Sales]]></text>
+		</element>
+		<element kind="staticText" uuid="5976f556-7139-43ea-9038-c29dd67cb7a6" key="header-events_served" x="388" y="0" width="76" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="Georgia" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Events
+Served]]></text>
+		</element>
+		<element kind="staticText" uuid="56edc3c9-64fd-4b58-912d-e87470e74b68" key="header-average_ticket_price" x="464" y="0" width="91" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="Georgia" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Average
+Ticket Price]]></text>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnHeader>
+	<detail>
+		<band height="35" splitType="Stretch">
+			<element kind="textField" uuid="e9d7c5d3-1716-4ccc-a78d-11b8eb4819e1" key="detail-employee_id" x="0" y="0" width="66" height="35" forecolor="#573B40" backcolor="#FFFFFF" mode="Opaque" fontName="SansSerif" fontSize="9.0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{employee_id}]]></expression>
+			</element>
+			<element kind="textField" uuid="768eb3a0-ae5a-44a5-96e1-3596d215231a" key="detail-employee_name" x="66" y="0" width="153" height="35" forecolor="#573B40" backcolor="#FFFFFF" mode="Opaque" fontName="Georgia" fontSize="10.0" bold="true" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{employee_name}]]></expression>
+			</element>
+			<element kind="textField" uuid="2372892f-8bd4-402b-8aa8-b557ea9e2c81" key="detail-tickets_sold" x="219" y="0" width="77" height="35" forecolor="#573B40" backcolor="#FFFFFF" mode="Opaque" fontName="SansSerif" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{tickets_sold}]]></expression>
+			</element>
+			<element kind="textField" uuid="bce607e9-6747-4499-a95a-1c2457f83592" key="detail-total_sales" x="296" y="0" width="92" height="35" forecolor="#573B40" backcolor="#FFFFFF" mode="Opaque" fontName="SansSerif" fontSize="9.0" pattern="#,##0.00 'ILS'" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{total_sales}]]></expression>
+			</element>
+			<element kind="textField" uuid="76da225a-1f4f-45bc-a30b-d1ffd313126e" key="detail-events_served" x="388" y="0" width="76" height="35" forecolor="#573B40" backcolor="#FFFFFF" mode="Opaque" fontName="SansSerif" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{events_served}]]></expression>
+			</element>
+			<element kind="textField" uuid="d41ee008-db13-4589-9b24-2bd1d3109e55" key="detail-average_ticket_price" x="464" y="0" width="91" height="35" forecolor="#573B40" backcolor="#FFFFFF" mode="Opaque" fontName="SansSerif" fontSize="9.0" pattern="#,##0.00 'ILS'" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{average_ticket_price}]]></expression>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<columnFooter splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnFooter>
+	<pageFooter height="42" splitType="Stretch">
+		<element kind="line" uuid="1f6f37f8-dd7a-4bbe-ac52-b587f864a19f" key="footer-rule" x="0" y="4" width="555" height="1" forecolor="#D4AF37">
+			<pen lineWidth="0.75" lineColor="#D4AF37"/>
+		</element>
+		<element kind="textField" uuid="8fcad4ee-8d5a-48c9-a00b-bb923bbd921e" key="footer-current-page" x="215" y="9" width="78" height="24" forecolor="#7D3F49" fontName="Georgia" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Page " + $V{PAGE_NUMBER} + " of"]]></expression>
+		</element>
+		<element kind="textField" uuid="0f635682-65f9-4cf7-9d81-f5a25726a423" key="footer-total-pages" x="296" y="9" width="44" height="24" forecolor="#7D3F49" fontName="Georgia" fontSize="9.0" evaluationTime="Report" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[$V{PAGE_NUMBER}.toString()]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
+	<summary height="42" splitType="Prevent">
+		<element kind="staticText" uuid="6a93d968-0291-4a7b-99b8-181e87f3bf2f" key="totals-label" x="0" y="0" width="219" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="Georgia" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Totals]]></text>
+		</element>
+		<element kind="textField" uuid="a9ec10e9-6f10-4caf-beb5-1d12a19d7252" key="total-tickets_sold" x="219" y="0" width="77" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="SansSerif" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_tickets_sold}]]></expression>
+		</element>
+		<element kind="textField" uuid="c279e455-836a-4dab-8cc5-2c770adf8897" key="total-total_sales" x="296" y="0" width="92" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="SansSerif" fontSize="8.0" pattern="#,##0.00 'ILS'" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_sales}]]></expression>
+		</element>
+		<element kind="textField" uuid="69b9029a-3ad8-4cf9-a9ea-ec1040f8626c" key="total-events_served" x="388" y="0" width="76" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="SansSerif" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_events_served}]]></expression>
+		</element>
+		<element kind="textField" uuid="c98ef584-0cc7-4d7e-be70-4165dde63ab7" key="total-average_ticket_price" x="464" y="0" width="91" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="SansSerif" fontSize="8.0" pattern="#,##0.00 'ILS'" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_tickets_sold} == null || $V{Total_tickets_sold}.longValue() == 0L ? java.math.BigDecimal.ZERO : $V{Total_sales}.divide(java.math.BigDecimal.valueOf($V{Total_tickets_sold}.longValue()), 10, java.math.RoundingMode.HALF_UP)]]></expression>
+		</element>
+		<element kind="line" uuid="b95581f0-1c89-45c2-a772-b2d95d18e863" key="totals-top-rule" x="0" y="0" width="555" height="1" forecolor="#C59C51">
+			<pen lineWidth="1.0" lineColor="#C59C51"/>
+		</element>
+	</summary>
+	<noData height="794" splitType="Prevent">
+		<element kind="image" uuid="caf03623-c844-4f01-9d29-355659635647" x="188" y="5" width="180" height="140" hImageAlign="Center" vImageAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<expression><![CDATA["org/example/event/view/images/signin-images/aura-logo.png"]]></expression>
+		</element>
+		<element kind="line" uuid="4947b083-25e0-447b-bf4f-3de3f7da24d7" x="105" y="155" width="345" height="1">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineColor="#D4AF37"/>
+		</element>
+		<element kind="staticText" uuid="153cadd2-523d-4bcf-85c8-7990e38a9113" key="empty-report-title" x="0" y="155" width="555" height="40" forecolor="#7D3F49" markup="none" fontName="Georgia" fontSize="23.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4"/>
+			<text><![CDATA[Employee Sales Performance Report]]></text>
+		</element>
+		<element kind="rectangle" uuid="7e7dd481-1268-4ae9-ab7a-c01161b31fef" key="empty-metadata-strip" x="20" y="208" width="515" height="34" backcolor="#F5E5E8" mode="Opaque" radius="17">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.0" lineColor="#FFFFFF"/>
+		</element>
+		<element kind="line" uuid="4586b1d9-e2d9-488d-9476-a066b8725342" key="empty-metadata-divider" x="277" y="215" width="1" height="20" forecolor="#D4AF37">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.65" lineColor="#C59C51"/>
+		</element>
+		<element kind="textField" uuid="d1dad0af-18a8-4d13-8b4d-d79d59d511cc" x="45" y="210" width="220" height="30" forecolor="#7D3F49" fontName="Georgia" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<expression><![CDATA["Report Date: " + new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="516b4ff6-0f2b-446a-8316-ad2463240756" x="290" y="210" width="220" height="30" forecolor="#7D3F49" fontName="Georgia" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<expression><![CDATA["Total Employees: 0"]]></expression>
+		</element>
+		<element kind="staticText" uuid="78813f9d-ce04-4ba2-b0aa-f69e17971c65" key="no-data-message" x="0" y="300" width="555" height="45" forecolor="#7D3F49" fontName="Georgia" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No data available]]></text>
+		</element>
+		<element kind="line" uuid="77884aa6-6f1f-4ec8-ab03-7ad3fb466676" key="empty-footer-rule" x="0" y="764" width="555" height="1" forecolor="#D4AF37">
+			<pen lineWidth="0.75" lineColor="#D4AF37"/>
+		</element>
+		<element kind="textField" uuid="3a852859-cb91-4688-8bd0-0426374e407e" key="empty-footer-current-page" x="215" y="769" width="78" height="24" forecolor="#7D3F49" fontName="Georgia" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Page 1 of"]]></expression>
+		</element>
+		<element kind="textField" uuid="69b3edbf-9a54-47f9-8c5a-7167b8fcb5a3" key="empty-footer-total-pages" x="296" y="769" width="44" height="24" forecolor="#7D3F49" fontName="Georgia" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA["1"]]></expression>
+		</element>
+	</noData>
+</jasperReport>
