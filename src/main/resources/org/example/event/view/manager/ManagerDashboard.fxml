@@ -31,7 +31,7 @@
                   </image>
                </ImageView>
                <Label layoutX="80.0" layoutY="15.0" prefWidth="150.0" text="Employees" styleClass="dashboard-stat-label"></Label>
-               <Label fx:id="employeesCountLabel" layoutX="80.0" layoutY="38.0" prefWidth="150.0" text="18" styleClass="dashboard-stat-value"></Label>
+               <Label fx:id="employeesCountLabel" layoutX="80.0" layoutY="38.0" prefWidth="150.0" text="—" styleClass="dashboard-stat-value"></Label>
             </children>
          </AnchorPane>
          <AnchorPane prefHeight="88.0" prefWidth="240.0" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx/21" styleClass="dashboard-card">
@@ -42,7 +42,7 @@
                   </image>
                </ImageView>
                <Label layoutX="80.0" layoutY="15.0" prefWidth="150.0" text="Upcoming Events" styleClass="dashboard-stat-label"></Label>
-               <Label fx:id="upcomingCount" layoutX="80.0" layoutY="38.0" prefWidth="150.0" text="8" styleClass="dashboard-stat-value"></Label>
+               <Label fx:id="upcomingCount" layoutX="80.0" layoutY="38.0" prefWidth="150.0" text="—" styleClass="dashboard-stat-value"></Label>
             </children>
          </AnchorPane>
          <AnchorPane prefHeight="88.0" prefWidth="240.0" HBox.hgrow="ALWAYS" xmlns="http://javafx.com/javafx/21" styleClass="dashboard-card">
@@ -53,7 +53,7 @@
                   </image>
                </ImageView>
                <Label layoutX="80.0" layoutY="15.0" prefWidth="150.0" text="Pending Bookings" styleClass="dashboard-stat-label"></Label>
-               <Label fx:id="pendingCount" layoutX="80.0" layoutY="38.0" prefWidth="150.0" text="3" styleClass="dashboard-stat-value"></Label>
+               <Label fx:id="pendingCount" layoutX="80.0" layoutY="38.0" prefWidth="150.0" text="—" styleClass="dashboard-stat-value"></Label>
             </children>
          </AnchorPane>
       </HBox>
