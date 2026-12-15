@@ -7,16 +7,15 @@ import javafx.util.StringConverter;
 import org.example.event.model.*;
 import org.example.event.controller.shared.ManagementDialogs;
 import org.example.event.controller.shared.EventDialogs;
-import org.example.event.util.EventPlanning;
 import org.example.event.util.SchemaValidation;
-import org.example.event.util.ApplicationData;
+import org.example.event.dao.*;
+import org.example.event.util.Navigation;
+import java.util.concurrent.Callable;
 import org.example.event.util.Money;
 
 import java.math.BigDecimal;
 import java.time.LocalTime;
-import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 public final class PlanningController {
@@ -32,8 +31,17 @@ public final class PlanningController {
     @FXML private Button cancelEdit, directoryShortcut;
 
     private OrganizerWorkspace workspace;
-    private ApplicationData data;
-    private Integer organizer;
+    private Navigation navigation;
+    private final EventDAO events = new EventDAO();
+    private final EventSpeakerDAO speakers = new EventSpeakerDAO();
+    private final EventDjDAO djs = new EventDjDAO();
+    private final EventFoodDAO foods = new EventFoodDAO();
+    private final VenueDAO venues = new VenueDAO();
+    private boolean loading;
+    private boolean saving;
+    private int request;
+    private record Directory(List<Event> events, List<?> vendors) {}
+    private record Snapshot(EventDAO.Details details, List<?> rows, List<?> vendors) {}
     private PlanningCategory kind;
     private Object editing;
     private boolean updatingForm;
@@ -42,27 +50,15 @@ public final class PlanningController {
     private FormState original;
     private record FormState(Object vendor, List<String> fields) {}
 
-    void configure(OrganizerWorkspace workspace, ApplicationData data, Integer organizer, PlanningCategory kind, Integer eventKey) {
+    void configure(OrganizerWorkspace workspace, Navigation navigation, PlanningCategory kind) {
         this.workspace = workspace;
-        this.data = data;
-        this.organizer = organizer;
+        this.navigation = navigation;
         this.kind = kind;
 
-        selectedEvent.getItems().setAll(data.planning.assigned(organizer));
         selectedEvent.setConverter(new StringConverter<>() {
             @Override public String toString(Event event) { return event == null ? "" : event.name(); }
             @Override public Event fromString(String value) { throw new UnsupportedOperationException(); }
         });
-        selectedEvent.getItems().stream().filter(event -> event.key().equals(eventKey)).findFirst()
-                .ifPresentOrElse(selectedEvent::setValue, () -> selectedEvent.getItems().stream()
-                        .filter(event -> !event.date().isBefore(LocalDate.now()) && !List.of("Cancelled", "Completed").contains(event.status()))
-                        .findFirst().ifPresentOrElse(selectedEvent::setValue, () -> selectedEvent.getSelectionModel().selectFirst()));
-        workspace.selectEvent(selectedEvent.getValue());
-        switch (kind) {
-            case SPEAKER -> speakerField.getItems().setAll(data.speakers);
-            case DJ -> djField.getItems().setAll(data.djs);
-            case CATERING -> menuField.getItems().setAll(data.foods);
-        }
         vendorField().valueProperty().addListener((observable, previous, value) -> {
             if (kind == PlanningCategory.DJ) refreshSuggestion();
             if (kind == PlanningCategory.CATERING && value instanceof Food food && editing == null) {
@@ -96,13 +92,7 @@ public final class PlanningController {
         editSchedule.setOnAction(action -> edit());
         cancelEdit.setOnAction(action -> clearForm());
         directoryShortcut.setOnAction(action -> workspace.vendors(kind));
-        eventSettings.setOnAction(action -> {
-            if (!approveLeaving()) return;
-            Event event = selectedEvent.getValue();
-            if (event != null && PlanningDialogs.setup(selectedEvent.getScene().getWindow(), data, organizer, event).isPresent()) {
-                workspace.planning(kind, event.key());
-            }
-        });
+        eventSettings.setOnAction(action -> setup());
         for (int i = 0; i < scheduleTable.getColumns().size(); i++) {
             int column = i;
             @SuppressWarnings("unchecked")
@@ -113,8 +103,71 @@ public final class PlanningController {
         Label empty = new Label("No vendors scheduled for this tab.");
         empty.getStyleClass().add("management-empty");
         scheduleTable.setPlaceholder(empty);
+        SchemaValidation.restrictMoney(amount());
+        if (topicField != null) SchemaValidation.limitText(topicField, 100);
+        if (specialNotesField != null) SchemaValidation.limitText(specialNotesField, 255);
+        if (servingsCountField != null) SchemaValidation.restrict(servingsCountField, "[0-9]{0,10}");
         clearForm();
-        refresh();
+        updateButtons();
+    }
+
+    void load(Integer preferredId) {
+        int token = ++request;
+        var scene = selectedEvent.getScene();
+        var actor = navigation.currentUser();
+        setLoading(true);
+        navigation.manage(scene, () -> new Directory(events.list(actor).stream().map(EventDAO.Row::event).toList(),
+                catalog(actor)), directory -> {
+                    if (request != token || scene != selectedEvent.getScene()) return;
+                    setVendors(directory.vendors());
+                    restoringEvent = true;
+                    selectedEvent.getItems().setAll(directory.events());
+                    Event selection = directory.events().stream().filter(event -> event.key().equals(preferredId))
+                            .findFirst().orElseGet(() -> directory.events().stream()
+                                    .filter(event -> event.isPlanning() && !event.date().isBefore(EventDAO.today()))
+                                    .findFirst().orElse(directory.events().isEmpty() ? null : directory.events().getFirst()));
+                    selectedEvent.setValue(selection);
+                    restoringEvent = false;
+                    workspace.selectEvent(selection);
+                    if (preferredId != null && (selection == null || !preferredId.equals(selection.key()))) {
+                        feedback.setText("That event is no longer assigned to you. Select an available event.");
+                    }
+                    refresh();
+                }, error -> failLoad(token, error));
+    }
+
+    private List<?> catalog(User actor) throws java.sql.SQLException {
+        return switch (kind) {
+            case SPEAKER -> new SpeakerDAO().list(actor);
+            case DJ -> new DjDAO().list(actor);
+            case CATERING -> new FoodDAO().list(actor);
+        };
+    }
+
+    private void setVendors(List<?> rows) {
+        switch (kind) {
+            case SPEAKER -> speakerField.getItems().setAll(rows.stream().map(Speaker.class::cast).toList());
+            case DJ -> djField.getItems().setAll(rows.stream().map(DJ.class::cast).toList());
+            case CATERING -> menuField.getItems().setAll(rows.stream().map(Food.class::cast).toList());
+        }
+    }
+
+    private void setup() {
+        Event event = selectedEvent.getValue();
+        if (event == null || saving || loading || !approveLeaving()) return;
+        var scene = selectedEvent.getScene();
+        var actor = navigation.currentUser();
+        int token = ++request;
+        setLoading(true);
+        navigation.manage(scene, () -> venues.list(actor), choices -> {
+            if (request != token || scene != selectedEvent.getScene()) return;
+            setLoading(false);
+            PlanningDialogs.setup(scene, navigation, events, event, choices).ifPresent(updated -> refresh());
+        }, error -> {
+            if (request != token) return;
+            setLoading(false);
+            feedback.setText(error);
+        });
     }
 
     private void wireTab(Button button, PlanningCategory tab) {
@@ -155,40 +208,100 @@ public final class PlanningController {
 
     private List<String> values(Object booking) {
         return switch (booking) {
-            case EventSpeaker row -> List.of(data.planning.speaker(row.speakerId()).name(), row.sessionTime().toString(),
+            case EventSpeaker row -> List.of(findSpeaker(row.speakerId()).name(), row.sessionTime().toString(),
                     row.topic(), Money.format(row.agreedFee()));
-            case EventDJ row -> List.of(data.planning.dj(row.djId()).fullName(), row.performanceStart().toString(),
+            case EventDJ row -> List.of(findDj(row.djId()).fullName(), row.performanceStart().toString(),
                     row.performanceEnd().toString(), Money.format(row.agreedCost()));
-            case EventFood row -> List.of(data.planning.food(row.foodId()).menuName(), row.servingTime().toString(),
-                    Integer.toString(row.servingsCount()), Money.format(row.agreedUnitCost()), row.specialNotes());
+            case EventFood row -> List.of(findFood(row.foodId()).menuName(), row.servingTime().toString(),
+                    Integer.toString(row.servingsCount()), Money.format(row.agreedUnitCost()), java.util.Objects.toString(row.specialNotes(), ""));
             default -> throw new IllegalArgumentException("Unknown booking type.");
         };
     }
 
+    private Speaker findSpeaker(int id) {
+        return speakerField.getItems().stream().filter(row -> row.speakerId() == id).findFirst().orElseThrow();
+    }
+
+    private DJ findDj(int id) {
+        return djField.getItems().stream().filter(row -> row.djId() == id).findFirst().orElseThrow();
+    }
+
+    private Food findFood(int id) {
+        return menuField.getItems().stream().filter(row -> row.foodId() == id).findFirst().orElseThrow();
+    }
+
     private void refresh() {
         Event event = selectedEvent.getValue();
-        List<?> rows = event == null ? List.of() : switch (kind) {
-            case SPEAKER -> data.planning.speakers(event).stream().sorted(Comparator.comparing(EventSpeaker::sessionTime)).toList();
-            case DJ -> data.planning.djs(event).stream().sorted(Comparator.comparing(EventDJ::performanceStart)).toList();
-            case CATERING -> data.planning.foods(event).stream().sorted(Comparator.comparing(EventFood::servingTime)).toList();
-        };
-        scheduleTable.getItems().setAll(rows);
-        vendorTotal.setText(event == null ? "—" : Money.format(data.planning.vendorTotal(event)));
-        planningContext.setText(event == null ? "" : EventDialogs.DATE.format(event.date()) + "  ·  " + event.startTime()
-                + "–" + event.endTime() + "  ·  " + data.planning.venueName(event));
-        progress.setText(event == null ? "" : "Progress: " + data.planning.progress(event));
+        int token = ++request;
+        clearSchedule();
+        if (event == null) {
+            setLoading(false);
+            return;
+        }
+        var scene = selectedEvent.getScene();
+        var actor = navigation.currentUser();
+        setLoading(true);
+        navigation.manage(scene, () -> {
+            List<?> rows = switch (kind) {
+                case SPEAKER -> speakers.list(actor, event.key());
+                case DJ -> djs.list(actor, event.key());
+                case CATERING -> foods.list(actor, event.key());
+            };
+            return new Snapshot(events.findDetails(actor, event.key()), rows, catalog(actor));
+        }, snapshot -> {
+            if (request != token || scene != selectedEvent.getScene()) return;
+            Event current = snapshot.details().row().event();
+            restoringEvent = true;
+            int index = selectedEvent.getItems().indexOf(event);
+            if (index >= 0) selectedEvent.getItems().set(index, current);
+            selectedEvent.setValue(current);
+            restoringEvent = false;
+            workspace.selectEvent(current);
+            setVendors(snapshot.vendors());
+            scheduleTable.getItems().setAll(snapshot.rows());
+            var bookings = snapshot.details().bookings();
+            vendorTotal.setText(Money.format(bookings.stream().map(EventDAO.Booking::cost)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add)));
+            planningContext.setText(EventDialogs.DATE.format(current.date()) + "  ·  " + current.startTime()
+                    + "–" + current.endTime() + "  ·  " + snapshot.details().row().venue());
+            progress.setText(bookings.isEmpty() ? "Progress: No bookings yet" : "Progress: Bookings recorded");
+            if (!current.isPlanning()) feedback.setText("Venue and vendor bookings are locked after Planning.");
+            setLoading(false);
+        }, error -> failLoad(token, error));
+    }
+
+    private void clearSchedule() {
+        scheduleTable.getItems().clear();
+        vendorTotal.setText("—");
+        planningContext.setText("");
+        progress.setText("");
+    }
+
+    private void failLoad(int token, String error) {
+        if (request != token) return;
+        clearSchedule();
+        setLoading(false);
+        addButton.setDisable(true);
+        eventSettings.setDisable(true);
+        feedback.setText(error);
+    }
+
+    private void setLoading(boolean value) {
+        loading = value;
         updateButtons();
     }
 
     private void updateButtons() {
         Event event = selectedEvent.getValue();
-        boolean locked = event == null || List.of("Cancelled", "Completed").contains(event.status())
-                || event.date().isBefore(LocalDate.now());
+        boolean locked = loading || saving || event == null || !event.isPlanning()
+                || event.date().isBefore(EventDAO.today());
         boolean noSelection = scheduleTable.getSelectionModel().getSelectedItem() == null;
         addButton.setDisable(locked);
         removeButton.setDisable(locked || noSelection);
         editSchedule.setDisable(locked || noSelection);
         eventSettings.setDisable(locked);
+        selectedEvent.setDisable(saving);
+        cancelEdit.setDisable(saving);
     }
 
     private void edit() {
@@ -197,23 +310,23 @@ public final class PlanningController {
         editing = selected;
         switch (selected) {
             case EventSpeaker row -> {
-                speakerField.setValue(data.planning.speaker(row.speakerId()));
+                speakerField.setValue(findSpeaker(row.speakerId()));
                 sessionTimeField.setText(row.sessionTime().toString());
                 topicField.setText(row.topic());
                 amount().setText(row.agreedFee().toPlainString());
             }
             case EventDJ row -> {
                 automaticCost = false;
-                djField.setValue(data.planning.dj(row.djId()));
+                djField.setValue(findDj(row.djId()));
                 performanceStartField.setText(row.performanceStart().toString());
                 performanceEndField.setText(row.performanceEnd().toString());
                 amount().setText(row.agreedCost().toPlainString());
             }
             case EventFood row -> {
-                menuField.setValue(data.planning.food(row.foodId()));
+                menuField.setValue(findFood(row.foodId()));
                 servingTimeField.setText(row.servingTime().toString());
                 servingsCountField.setText(Integer.toString(row.servingsCount()));
-                specialNotesField.setText(row.specialNotes());
+                specialNotesField.setText(java.util.Objects.toString(row.specialNotes(), ""));
                 amount().setText(row.agreedUnitCost().toPlainString());
             }
             default -> throw new IllegalArgumentException("Unknown booking type.");
@@ -225,6 +338,7 @@ public final class PlanningController {
     }
 
     private void save() {
+        if (saving || loading) return;
         if (vendorField().getValue() == null) {
             feedback.setText("Select a vendor.");
             return;
@@ -232,21 +346,38 @@ public final class PlanningController {
         try {
             Event event = selectedEvent.getValue();
             if (event == null) throw new IllegalArgumentException("Select an event.");
+            var actor = navigation.currentUser();
             BigDecimal agreed = SchemaValidation.money(amount().getText());
             LocalTime start = SchemaValidation.time(time().getText());
-            switch (kind) {
-                case SPEAKER -> data.planning.saveBooking(organizer, event, (EventSpeaker) editing,
-                        new EventSpeaker(event.key(), speakerField.getValue().speakerId(), start,
-                                SchemaValidation.required(topicField.getText(), "a speaker topic"), agreed));
-                case DJ -> data.planning.saveBooking(organizer, event, (EventDJ) editing,
-                        new EventDJ(event.key(), djField.getValue().djId(), start,
-                                SchemaValidation.time(performanceEndField.getText()), agreed));
-                case CATERING -> data.planning.saveBooking(organizer, event, (EventFood) editing,
-                        new EventFood(event.key(), menuField.getValue().foodId(), start,
-                                Integer.parseInt(servingsCountField.getText().strip()), agreed, specialNotesField.getText().strip()));
-            }
-            clearForm();
-            refresh();
+            Callable<Void> operation = switch (kind) {
+                case SPEAKER -> {
+                    var original = (EventSpeaker) editing;
+                    var draft = new EventSpeaker(event.key(), speakerField.getValue().speakerId(), start, topicField.getText(), agreed);
+                    yield () -> {
+                        if (original == null) speakers.create(actor, draft); else speakers.update(actor, original, draft);
+                        return null;
+                    };
+                }
+                case DJ -> {
+                    var original = (EventDJ) editing;
+                    var draft = new EventDJ(event.key(), djField.getValue().djId(), start,
+                            SchemaValidation.time(performanceEndField.getText()), agreed);
+                    yield () -> {
+                        if (original == null) djs.create(actor, draft); else djs.update(actor, original, draft);
+                        return null;
+                    };
+                }
+                case CATERING -> {
+                    var original = (EventFood) editing;
+                    var draft = new EventFood(event.key(), menuField.getValue().foodId(), start,
+                            Integer.parseInt(servingsCountField.getText().strip()), agreed, specialNotesField.getText());
+                    yield () -> {
+                        if (original == null) foods.create(actor, draft); else foods.update(actor, original, draft);
+                        return null;
+                    };
+                }
+            };
+            saveBooking(operation);
         } catch (NumberFormatException exception) {
             feedback.setText("Enter a valid number of servings.");
         } catch (IllegalArgumentException exception) {
@@ -255,25 +386,48 @@ public final class PlanningController {
     }
 
     private void remove() {
+        if (saving || loading) return;
         Object selected = scheduleTable.getSelectionModel().getSelectedItem();
         if (selected == null || !confirm("Remove Booking", "Remove this booking from the selected event?", "Remove Booking", "Cancel")) return;
         if (!approveLeaving()) return;
-        try {
-            Event event = selectedEvent.getValue();
+        var actor = navigation.currentUser();
+        saveBooking(() -> {
             switch (selected) {
-                case EventSpeaker row -> data.planning.removeBooking(organizer, event, row);
-                case EventDJ row -> data.planning.removeBooking(organizer, event, row);
-                case EventFood row -> data.planning.removeBooking(organizer, event, row);
+                case EventSpeaker row -> speakers.remove(actor, row);
+                case EventDJ row -> djs.remove(actor, row);
+                case EventFood row -> foods.remove(actor, row);
                 default -> throw new IllegalArgumentException("Unknown booking type.");
             }
+            return null;
+        });
+    }
+
+    private void saveBooking(Callable<Void> operation) {
+        saving = true;
+        setFormDisabled(true);
+        updateButtons();
+        navigation.manage(selectedEvent.getScene(), operation, ignored -> {
+            saving = false;
+            setFormDisabled(false);
             clearForm();
             refresh();
-        } catch (IllegalArgumentException exception) {
-            feedback.setText(exception.getMessage());
+        }, error -> {
+            saving = false;
+            setFormDisabled(false);
+            updateButtons();
+            feedback.setText(error);
+        });
+    }
+
+    private void setFormDisabled(boolean disabled) {
+        vendorField().setDisable(disabled);
+        for (TextField field : Arrays.asList(amount(), time(), topicField, performanceEndField, servingsCountField, specialNotesField)) {
+            if (field != null) field.setDisable(disabled);
         }
     }
 
     boolean approveLeaving() {
+        if (saving) return false;
         if (original.equals(formState())) return true;
         if (!confirm("Unsaved Booking Changes", "Discard unsaved changes to this booking?", "Discard Changes", "Continue Editing")) return false;
         clearForm();
@@ -307,7 +461,7 @@ public final class PlanningController {
         String suggested = "";
         if (dj != null) {
             try {
-                BigDecimal total = EventPlanning.suggestedDjCost(dj.hourlyRate(), SchemaValidation.time(time().getText()),
+                BigDecimal total = Money.suggestedDjCost(dj.hourlyRate(), SchemaValidation.time(time().getText()),
                         SchemaValidation.time(performanceEndField.getText()));
                 text += "  ·  Suggested total " + Money.format(total);
                 suggested = total.toPlainString();

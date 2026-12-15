@@ -12,7 +12,6 @@ import org.example.event.controller.manager.ManagerProfileController;
 import org.example.event.controller.shared.ManagementDialogs;
 import org.example.event.model.Role;
 import org.example.event.model.User;
-import org.example.event.util.ApplicationData;
 import org.example.event.util.Navigation;
 
 import java.io.IOException;
@@ -24,7 +23,6 @@ public final class AccountantWorkspace {
     private static final String PATH = "accountant/";
     private final Scene scene;
     private final User user;
-    private final ApplicationData data;
     private final Navigation navigation;
     private final Map<String, Button> buttons = new LinkedHashMap<>();
     private final ScrollPane content = new ScrollPane();
@@ -32,11 +30,11 @@ public final class AccountantWorkspace {
     private Node dashboard;
     private AccountantViews dashboardView;
     private Integer vendorEvent;
+    private AccountantViews activeFinance;
 
-    public AccountantWorkspace(Scene scene, User user, ApplicationData data, Navigation navigation) {
+    public AccountantWorkspace(Scene scene, User user, Navigation navigation) {
         this.scene = scene;
         this.user = user;
-        this.data = data;
         this.navigation = navigation;
     }
 
@@ -45,7 +43,8 @@ public final class AccountantWorkspace {
         FXMLLoader loader = new FXMLLoader(Navigation.resource(PATH + "AccountantDashboard.fxml"));
         shell = loader.load();
         dashboard = shell.getCenter();
-        dashboardView = new AccountantViews(loader, data);
+        dashboardView = new AccountantViews(loader);
+        dashboardView.connect(navigation, scene, () -> content.getContent() == dashboard);
         for (String route : new String[]{"dashboard", "budgets", "payments", "costs", "revenue", "profit", "profile"}) {
             Button button = dashboardView.get(route + "Nav");
             button.setOnAction(action -> open(route));
@@ -67,13 +66,14 @@ public final class AccountantWorkspace {
     }
 
     private void requireAccountant() {
-        var staff = data.staff(user.employeeKey());
-        if (user.role() != Role.ACCOUNTANT || staff == null || !staff.isActive() || staff.accountRole() != Role.ACCOUNTANT) {
+        if (navigation.currentUser() == null || navigation.currentUser().role() != Role.ACCOUNTANT) {
             throw new IllegalArgumentException("An active Accountant account is required.");
         }
     }
 
     private void open(String route) {
+        var pending = navigation.pendingPayment(user.employeeKey());
+        if (pending != null && !pending.uncertain()) return;
         try {
             showPage(route);
         } catch (IOException | RuntimeException failure) {
@@ -85,13 +85,13 @@ public final class AccountantWorkspace {
     private void showPage(String route) throws IOException {
         requireAccountant();
         Node page;
+        activeFinance = null;
         if (route.equals("dashboard")) {
-            dashboardView.dashboard(data.staff(user.employeeKey()).fullName());
             page = dashboard;
         } else if (route.equals("profile")) {
             FXMLLoader loader = new FXMLLoader(Navigation.resource("manager/MyProfile.fxml"));
             page = (Parent) loader.load();
-            loader.<ManagerProfileController>getController().configure(data, user, navigation::updateDisplayName);
+            loader.<ManagerProfileController>getController().configure(navigation, () -> {});
         } else {
             String file = switch (route) {
                 case "budgets" -> "EventBudgets";
@@ -107,10 +107,12 @@ public final class AccountantWorkspace {
             BorderPane layout = loader.load();
             page = layout.getCenter();
             layout.setCenter(null);
-            var view = new AccountantViews(loader, data);
+            var view = new AccountantViews(loader);
+            activeFinance = view;
+            view.connect(navigation, scene, () -> activeFinance == view);
             switch (route) {
                 case "budgets" -> view.budgets();
-                case "payments" -> view.payments(user.employeeKey());
+                case "payments" -> view.payments();
                 case "revenue" -> view.ticketRevenue();
                 case "profit" -> view.profit();
                 default -> view.vendorCosts(route, vendorEvent, key -> vendorEvent = key, this::open);
@@ -118,6 +120,7 @@ public final class AccountantWorkspace {
         }
         if (shell.getCenter() != content) shell.setCenter(content);
         content.setContent(page);
+        if (route.equals("dashboard")) dashboardView.dashboard();
         content.setVvalue(0);
         content.setHvalue(0);
         String active = switch (route) {

@@ -43,3 +43,10 @@ build/
 .env.*
 !.env.example
 *.log
+
+# Local verification and database credentials
+/src/test/
+pgpass.conf
+*.dump
+*.backup
+*.class

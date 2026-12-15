@@ -8,7 +8,7 @@ public record DJ(int djId, String fullName, String stageName, String phone, Stri
     public DJ {
         fullName = SchemaValidation.required(fullName, "a DJ name");
         stageName = SchemaValidation.required(stageName, "a stage name");
-        phone = SchemaValidation.required(phone, "a phone number");
+        phone = SchemaValidation.phone(phone);
         musicGenre = SchemaValidation.required(musicGenre, "a music genre");
         SchemaValidation.money(hourlyRate);
     }

@@ -1,6 +1,9 @@
 package org.example.event.controller.employee;
 
+import org.example.event.controller.employee.EmployeeWorkspace.View;
 import org.example.event.controller.shared.StatusBadgeCell;
+import org.example.event.dao.TicketDAO;
+import org.example.event.model.Ticket;
 
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -8,72 +11,92 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import org.example.event.util.ReportsData.EventChoice;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-import org.example.event.model.Ticket;
-
-import org.example.event.controller.employee.EmployeeWorkspace.View;
-
 public final class MySalesController {
-    private EmployeeWorkspace workspace;
-
-    Runnable configure(EmployeeWorkspace workspace, View view) {
-        this.workspace = workspace;
-        return configure(view);
+    private final TicketDAO dao = new TicketDAO();
+    private int request;
+    private TicketDAO.SalesSnapshot snapshot;
+    private record EventChoice(Integer key, String title) {
+        @Override public String toString() { return title; }
     }
 
-    private Runnable configure(View view) {
-        TableView<Ticket> table = view.get("salesTable");
-        workspace.columns(table, List.of(Ticket::barcode, workspace::eventName, Ticket::buyer, Ticket::type,
-                ticket -> workspace.money(ticket.price()), Ticket::payment, ticket -> workspace.TIME.format(ticket.soldAt()),
-                ticket -> ticket.checkedAt() == null ? "Not Yet" : "Checked In"));
+    Runnable configure(EmployeeWorkspace workspace, View view) {
+        TableView<TicketDAO.SaleRow> table = view.get("salesTable");
+        workspace.columns(table, List.of(row -> row.ticket().barcode(), TicketDAO.SaleRow::event,
+                row -> row.ticket().buyer(), row -> row.ticket().type(), row -> EmployeeWorkspace.money(row.ticket().price()),
+                row -> row.ticket().payment(), row -> EmployeeWorkspace.TIME.format(row.ticket().soldAt()),
+                row -> row.ticket().isAttended() ? "Checked In" : "Not Yet"));
         @SuppressWarnings("unchecked")
-        TableColumn<Ticket, String> checkStatus = (TableColumn<Ticket, String>) table.getColumns().getLast();
+        TableColumn<TicketDAO.SaleRow, String> checkStatus = (TableColumn<TicketDAO.SaleRow, String>) table.getColumns().getLast();
         checkStatus.setCellFactory(ignored -> new StatusBadgeCell<>());
-        table.setPlaceholder(new Label("No matching sales."));
+        var placeholder = new Label("No matching sales.");
+        table.setPlaceholder(placeholder);
         TextField search = view.get("salesSearch");
         ComboBox<EventChoice> event = view.get("salesFilter");
         ComboBox<String> date = view.get("salesDateFilter");
         EventChoice allEvents = new EventChoice(null, "All Events");
+        event.getItems().setAll(allEvents);
+        event.setValue(allEvents);
         date.setValue("All dates");
         Runnable update = () -> {
-            var sales = workspace.ownSales();
+            if (snapshot == null) {
+                table.getItems().clear();
+                for (String id : List.of("salesCountLabel", "totalTicketsSoldLabel", "totalSalesAmountLabel", "ticketsCheckedInLabel")) {
+                    view.text(id, "—");
+                }
+                return;
+            }
             String query = search.getText().strip().toLowerCase(Locale.ROOT);
-            EventChoice chosenEvent = event.getValue();
-            var matches = sales.stream().filter(ticket -> chosenEvent == null || chosenEvent.key() == null
-                    || chosenEvent.key().equals(ticket.eventKey())).filter(ticket -> matchesDate(ticket, date.getValue()))
-                    .filter(ticket -> List.of(ticket.barcode(), ticket.buyer(), workspace.eventName(ticket)).stream()
+            EventChoice chosen = event.getValue();
+            var matches = snapshot.rows().stream()
+                    .filter(row -> chosen == null || chosen.key() == null || chosen.key().equals(row.ticket().eventKey()))
+                    .filter(row -> matchesDate(row.ticket(), date.getValue(), snapshot.today()))
+                    .filter(row -> List.of(row.ticket().barcode(), row.ticket().buyer(), row.event()).stream()
                             .anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(query)))
-                    .sorted(Comparator.comparing(Ticket::soldAt).reversed()).toList();
+                    .toList();
             table.getItems().setAll(matches);
+            var summary = snapshot.summary();
             view.text("salesCountLabel", matches.size() + " matching tickets");
-            view.text("totalTicketsSoldLabel", sales.size());
-            view.text("totalSalesAmountLabel", workspace.money(sales.stream().map(Ticket::price).reduce(BigDecimal.ZERO, BigDecimal::add)));
-            view.text("ticketsCheckedInLabel", sales.stream().filter(ticket -> ticket.checkedAt() != null).count());
+            view.text("totalTicketsSoldLabel", summary.tickets());
+            view.text("totalSalesAmountLabel", EmployeeWorkspace.money(summary.amount()));
+            view.text("ticketsCheckedInLabel", summary.attended());
         };
         search.textProperty().addListener((observable, old, value) -> update.run());
         event.valueProperty().addListener((observable, old, value) -> update.run());
         date.valueProperty().addListener((observable, old, value) -> update.run());
         return () -> {
-            EventChoice previous = event.getValue();
-            event.getItems().setAll(allEvents);
-            var soldEventIds = workspace.ownSales().stream().map(Ticket::eventKey).collect(java.util.stream.Collectors.toSet());
-            event.getItems().addAll(workspace.data.events.stream().filter(row -> soldEventIds.contains(row.key()))
-                    .sorted(Comparator.comparing(org.example.event.model.Event::name))
-                    .map(row -> new EventChoice(row.key(), row.name())).toList());
-            event.setValue(event.getItems().contains(previous) ? previous : allEvents);
-            update.run();
+            int token = ++request;
+            var navigation = workspace.navigationContext;
+            var actor = navigation.currentUser();
+            placeholder.setText("Loading sales…");
+            navigation.manage(workspace.scene, () -> dao.salesSnapshot(actor), loaded -> {
+                if (token != request) return;
+                EventChoice previous = event.getValue();
+                snapshot = loaded;
+                placeholder.setText("No matching sales.");
+                event.getItems().setAll(allEvents);
+                event.getItems().addAll(loaded.rows().stream().map(row -> new EventChoice(row.ticket().eventKey(), row.event()))
+                        .distinct().sorted(Comparator.comparing(EventChoice::title)).toList());
+                event.setValue(event.getItems().contains(previous) ? previous : allEvents);
+                update.run();
+            }, error -> {
+                if (token != request) return;
+                snapshot = null;
+                event.getItems().setAll(allEvents);
+                event.setValue(allEvents);
+                placeholder.setText(error);
+                update.run();
+            });
         };
     }
 
-    private static boolean matchesDate(Ticket ticket, String range) {
-        LocalDate sold = ticket.soldAt().toLocalDate(), today = LocalDate.now();
+    private static boolean matchesDate(Ticket ticket, String range, LocalDate today) {
+        LocalDate sold = ticket.soldAt().toLocalDate();
         return switch (range == null ? "" : range) {
             case "Today" -> sold.equals(today);
             case "Last 7 days" -> !sold.isBefore(today.minusDays(6)) && !sold.isAfter(today);
@@ -81,5 +104,4 @@ public final class MySalesController {
             default -> true;
         };
     }
-
 }

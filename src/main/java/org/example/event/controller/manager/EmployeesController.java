@@ -1,8 +1,8 @@
 package org.example.event.controller.manager;
 
 import org.example.event.model.Role;
-import org.example.event.util.ApplicationData;
-import org.example.event.util.PasswordHashes;
+import org.example.event.util.Navigation;
+import org.example.event.dao.UserDAO;
 import javafx.scene.control.PasswordField;
 import org.example.event.model.Employee;
 import org.example.event.controller.shared.ManagementDialogs;
@@ -14,7 +14,6 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -51,8 +50,11 @@ public class EmployeesController {
     @FXML private TableColumn<Employee, Employee> actions;
     @FXML private Label totalCount, organizerCount, accountantCount, newCount;
 
-    private ObservableList<Employee> employees;
-    private ApplicationData data;
+    private final ObservableList<Employee> employees = FXCollections.observableArrayList();
+    private final UserDAO dao = new UserDAO();
+    private final Label placeholder = new Label();
+    private Navigation navigation;
+    private int loadRequest;
     private FilteredList<Employee> matches;
 
     @FXML
@@ -104,7 +106,7 @@ public class EmployeesController {
             lastName.setPrefWidth(lastName.getMinWidth() + extra * 0.25);
             email.setPrefWidth(email.getMinWidth() + extra * 0.5);
         });
-        Label placeholder = new Label("No matching employees found.");
+        placeholder.setText("No matching employees found.");
         placeholder.getStyleClass().add("management-empty");
         table.setPlaceholder(placeholder);
         roleFilter.getItems().setAll(ALL_ROLES);
@@ -114,9 +116,8 @@ public class EmployeesController {
         roleFilter.valueProperty().addListener((observable, before, after) -> filter());
     }
 
-    public void setEmployees(ObservableList<Employee> employees, ApplicationData data) {
-        this.data = data;
-        this.employees = employees;
+    public void configure(Navigation navigation) {
+        this.navigation = navigation;
         matches = new FilteredList<>(employees);
         SortedList<Employee> sorted = new SortedList<>(matches);
         sorted.comparatorProperty().bind(table.comparatorProperty());
@@ -124,6 +125,31 @@ public class EmployeesController {
         employees.addListener((ListChangeListener<Employee>) change -> updateCounts());
         filter();
         updateCounts();
+    }
+
+    public void reload() {
+        reload(null);
+    }
+
+    private void reload(Integer selectId) {
+        int request = ++loadRequest;
+        var actor = navigation.currentUser();
+        placeholder.setText("Loading employees…");
+        navigation.manage(table.getScene(), () -> dao.listStaff(actor), rows -> {
+            if (request != loadRequest) return;
+            placeholder.setText("No matching employees found.");
+            employees.setAll(rows);
+            if (selectId != null) {
+                table.getItems().stream().filter(employee -> selectId.equals(employee.key())).findFirst().ifPresent(employee -> {
+                    table.getSelectionModel().select(employee);
+                    table.scrollTo(employee);
+                });
+            }
+        }, error -> {
+            if (request != loadRequest) return;
+            placeholder.setText(error);
+            employees.clear();
+        });
     }
 
     private static <T> void bind(TableColumn<Employee, T> column, Function<Employee, T> getter) {
@@ -180,6 +206,10 @@ public class EmployeesController {
         TextField familyName = new TextField(existing == null ? "" : existing.lastName());
         TextField address = new TextField(existing == null ? "" : existing.email());
         TextField telephone = new TextField(existing == null ? "" : existing.phone());
+        org.example.event.util.SchemaValidation.limitText(givenName, 100);
+        org.example.event.util.SchemaValidation.limitText(familyName, 100);
+        org.example.event.util.SchemaValidation.limitText(address, 100);
+        org.example.event.util.SchemaValidation.restrictPhone(telephone);
         ComboBox<String> position = new ComboBox<>(FXCollections.observableArrayList(Employee.ROLES));
         position.setValue(existing == null ? null : existing.role());
         position.setPromptText("Select a role");
@@ -197,50 +227,19 @@ public class EmployeesController {
         if (existing == null) form.addRow(8, new Label("Initial password"), password);
         form.add(error, 0, 9, 2, 1);
         dialog.getDialogPane().setContent(form);
-        dialog.getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, event -> {
-            String message = validate(existing, givenName.getText().strip(),
-                    familyName.getText().strip(), address.getText().strip(), telephone.getText().strip(),
-                    position.getValue(), date.getValue(), accountStatus.getValue());
-            if (message.isEmpty() && existing == null && password.getLength() < 8) message = "Enter an initial password with at least 8 characters.";
-            if (!message.isEmpty()) {
-                error.setText(message);
-                event.consume();
+        ManagementDialogs.saveAsync(dialog, save, error, table.getScene(), navigation, () -> {
+            if (position.getValue() == null || date.getValue() == null || accountStatus.getValue() == null) {
+                throw new IllegalArgumentException("Choose a role, a hire date no later than today, and a status.");
             }
+            var employee = new Employee(existing == null ? null : existing.key(),
+                    givenName.getText(), familyName.getText(), address.getText(), telephone.getText(),
+                    Role.valueOf(position.getValue().toUpperCase(Locale.ROOT)), date.getValue(),
+                    Employee.ACTIVE.equals(accountStatus.getValue()), null);
+            var actor = navigation.currentUser();
+            String initialPassword = password.getText();
+            return () -> existing == null ? dao.createStaff(actor, employee, initialPassword) : dao.updateStaff(actor, employee);
         });
-        dialog.setResultConverter(button -> button == save
-                ? new Employee(existing == null ? org.example.event.util.DemoIds.next() : existing.key(),
-                        givenName.getText().strip(), familyName.getText().strip(),
-                        address.getText().strip(), telephone.getText().strip(),
-                        Role.valueOf(position.getValue().toUpperCase(Locale.ROOT)), date.getValue(),
-                        Employee.ACTIVE.equals(accountStatus.getValue()),
-                        existing == null ? PasswordHashes.hash(password.getText()) : existing.passwordHash())
-                : null);
-        dialog.showAndWait().ifPresent(employee -> {
-            try {
-                data.saveStaff(existing, employee);
-            } catch (IllegalArgumentException failure) {
-                ManagementDialogs.blocked(table.getScene().getWindow(), "Save Employee", failure.getMessage());
-                return;
-            }
-            int index = table.getItems().indexOf(employee);
-            if (index >= 0) {
-                table.getSelectionModel().select(index);
-                table.scrollTo(index);
-            }
-        });
-    }
-
-    private String validate(Employee existing, String givenName, String familyName,
-                            String address, String telephone, String position, LocalDate date, String accountStatus) {
-        String error = data.profileError(existing, givenName, familyName, address, telephone);
-        if (!error.isEmpty()) return error;
-        if (existing != null && !existing.role().equals(position) && data.planning.preventsRoleChange(existing)) {
-            return "This role is tied to existing events or ticket sales.";
-        }
-        if (position == null || date == null || date.isAfter(LocalDate.now()) || accountStatus == null) {
-            return "Choose a role, a hire date no later than today, and a status.";
-        }
-        return "";
+        dialog.showAndWait().ifPresent(employee -> reload(employee.key()));
     }
 
     private static void addRows(GridPane grid, List<? extends Region> controls) {
@@ -273,19 +272,20 @@ public class EmployeesController {
         boolean activating = Employee.INACTIVE.equals(employee.status());
         String action = activating ? "Reactivate" : "Deactivate";
         ButtonType apply = new ButtonType(action, ButtonBar.ButtonData.OK_DONE);
-        Dialog<ButtonType> dialog = ManagementDialogs.open(table.getScene().getWindow(), action + " Employee", apply, ButtonType.CANCEL);
+        Dialog<Employee> dialog = ManagementDialogs.open(table.getScene().getWindow(), action + " Employee", apply, ButtonType.CANCEL);
         Label message = new Label("Are you sure you want to " + action.toLowerCase(Locale.ROOT) + " " + employee.fullName() + "?");
         message.setWrapText(true);
         message.getStyleClass().add("client-delete-message");
-        dialog.getDialogPane().setContent(message);
+        Label feedback = new Label();
+        feedback.setWrapText(true);
+        feedback.getStyleClass().add("client-form-error");
+        dialog.getDialogPane().setContent(new javafx.scene.layout.VBox(8, message, feedback));
         ((Button) dialog.getDialogPane().lookupButton(apply)).setDefaultButton(false);
         ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
-        dialog.showAndWait().filter(apply::equals).ifPresent(button -> {
-            try {
-                data.setStaffActive(employee, activating);
-            } catch (IllegalArgumentException failure) {
-                ManagementDialogs.blocked(table.getScene().getWindow(), action + " Employee", failure.getMessage());
-            }
+        ManagementDialogs.saveAsync(dialog, apply, feedback, table.getScene(), navigation, () -> {
+            var actor = navigation.currentUser();
+            return () -> dao.setStaffActive(actor, employee, activating);
         });
+        dialog.showAndWait().ifPresent(updated -> reload());
     }
 }

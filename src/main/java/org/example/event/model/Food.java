@@ -10,7 +10,7 @@ public record Food(int foodId, String menuName, String category, BigDecimal cost
         menuName = SchemaValidation.required(menuName, "a food menu name");
         if (!CATEGORIES.contains(category == null ? "" : category)) throw new IllegalArgumentException("Choose a food category.");
         SchemaValidation.money(costPerPerson);
-        description = description == null ? "" : description.strip();
+        description = SchemaValidation.optional(description, "Description", 255);
     }
 
     public static final List<String> CATEGORIES = List.of("Breakfast", "Lunch", "Dinner", "Snacks");
