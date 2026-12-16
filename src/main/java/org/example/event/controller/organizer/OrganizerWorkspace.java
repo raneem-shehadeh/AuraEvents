@@ -26,6 +26,7 @@ public final class OrganizerWorkspace {
     private Integer selectedEvent;
     private PlanningCategory selectedCategory = PlanningCategory.SPEAKER;
     private PlanningController activePlanning;
+    private final PlanningPrice planningPrice = new PlanningPrice();
 
     public OrganizerWorkspace(Scene scene, Navigation navigation) {
         this.scene = scene;
@@ -111,6 +112,10 @@ public final class OrganizerWorkspace {
         };
         load("Event Planning", file, (PlanningController controller) ->
                 controller.configure(this, navigation, kind)).load(event);
+    }
+
+    PlanningPrice planningPrice() {
+        return planningPrice;
     }
 
     void selectEvent(Event event) {
