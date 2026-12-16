@@ -16,7 +16,7 @@ import java.util.List;
 public final class EventDAO {
     public record Row(Event event, String client, String venue, String organizer) {}
     public record Booking(String vendor, LocalTime time, BigDecimal cost) {}
-    public record Details(Row row, List<Booking> bookings) {}
+    public record Details(Row row, List<Booking> bookings, EventCosts costs, BigDecimal expenses) {}
     public record Choices(List<Client> clients, List<Venue> venues, List<Employee> organizers) {}
     public record CalendarData(List<Row> events, List<String> titles, List<String> venues) {}
 
@@ -98,7 +98,23 @@ public final class EventDAO {
                         bookings.add(new Booking(rows.getString("vendor"), rows.getObject("starts", LocalTime.class),
                                 rows.getBigDecimal("cost")));
                     }
-                    return new Details(event, bookings);
+                    try (var costsQuery = connection.prepareStatement("""
+                            SELECT e.client_paid_amount,e.agreed_venue_cost,
+                              COALESCE((SELECT SUM(agreed_fee) FROM aura_events.event_speaker WHERE event_id=e.event_id),0) speakers,
+                              COALESCE((SELECT SUM(agreed_cost) FROM aura_events.event_dj WHERE event_id=e.event_id),0) djs,
+                              COALESCE((SELECT SUM(servings_count*agreed_unit_cost) FROM aura_events.event_food WHERE event_id=e.event_id),0) food,
+                              f.total_expenses
+                            FROM aura_events.event e JOIN aura_events.vw_event_financial_summary f USING(event_id)
+                            WHERE e.event_id=?
+                            """)) {
+                        costsQuery.setInt(1,eventId);
+                        try (var costs = costsQuery.executeQuery()) {
+                            if (!costs.next()) throw stale();
+                            return new Details(event, bookings, new EventCosts(costs.getBigDecimal("client_paid_amount"),
+                                    costs.getBigDecimal("agreed_venue_cost"), costs.getBigDecimal("speakers"),
+                                    costs.getBigDecimal("djs"), costs.getBigDecimal("food")), costs.getBigDecimal("total_expenses"));
+                        }
+                    }
                 }
             }
         }
@@ -210,6 +226,49 @@ public final class EventDAO {
             }
             return current.withOrganizer(organizerId);
         }, Role.MANAGER);
+    }
+
+    public Event updateOrganizerEvent(User actor, Event original, Event draft) throws SQLException {
+        return write(actor, connection -> {
+            Event current = ownedEvent(connection, actor, original.key(), true);
+            if (!current.equals(original)) throw stale();
+            if (!current.key().equals(draft.key()) || !current.clientKey().equals(draft.clientKey())
+                    || !current.organizerId().equals(draft.organizerId()) || !current.status().equals(draft.status())
+                    || current.budget().compareTo(draft.budget()) != 0
+                    || current.clientPaidAmount().compareTo(draft.clientPaidAmount()) != 0
+                    || current.agreedVenueCost().compareTo(draft.agreedVenueCost()) != 0) {
+                throw new IllegalArgumentException("Organizer edits cannot change ownership, client, status, budget, payments, or agreed prices.");
+            }
+            validateSchedule(draft);
+            if (draft.date().isBefore(today())) throw new IllegalArgumentException("Choose a current or future event date.");
+            BigDecimal agreedCost = current.venueId() == draft.venueId() ? current.agreedVenueCost()
+                    : readVenuePrice(connection, draft.venueId());
+            try (var capacity = connection.prepareStatement("""
+                    SELECT capacity >= (SELECT count(*) FROM aura_events.ticket WHERE event_id=?)
+                    FROM aura_events.venue WHERE venue_id=? FOR NO KEY UPDATE
+                    """)) {
+                capacity.setInt(1,current.key());
+                capacity.setInt(2,draft.venueId());
+                try (var rows = capacity.executeQuery()) {
+                    if (!rows.next() || !rows.getBoolean(1))
+                        throw new IllegalArgumentException("This venue cannot accommodate all sold tickets.");
+                }
+            }
+            try (var statement = connection.prepareStatement("""
+                    UPDATE aura_events.event SET title=?,event_date=?,start_time=?,end_time=?,venue_id=?,agreed_venue_cost=?
+                    WHERE event_id=?
+                    """)) {
+                statement.setString(1,SchemaValidation.required(draft.name(),"Event title"));
+                statement.setObject(2,draft.date());
+                statement.setObject(3,draft.startTime());
+                statement.setObject(4,draft.endTime());
+                statement.setInt(5,draft.venueId());
+                statement.setBigDecimal(6,agreedCost);
+                statement.setInt(7,current.key());
+                requireOne(statement);
+            }
+            return currentEvent(connection,current.key());
+        },Role.ORGANIZER);
     }
 
     public Event updatePlanningVenue(User actor, Event original, int venueId) throws SQLException {
@@ -361,8 +420,7 @@ public final class EventDAO {
     private static String visibility(User actor) {
         return switch (actor.role()) {
             case ORGANIZER -> "e.organizer_id=?";
-            case EMPLOYEE -> "e.status='Confirmed' AND e.event_date+e.end_time > (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Gaza')";
-            case MANAGER -> "TRUE";
+            case MANAGER, EMPLOYEE -> "TRUE";
             case ACCOUNTANT -> throw new IllegalArgumentException("Your role does not allow this operation.");
         };
     }

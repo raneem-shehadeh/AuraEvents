@@ -54,8 +54,8 @@ public final class SchemaValidation {
 
     public static String phone(String value) {
         String phone = value == null ? "" : value.strip();
-        if (!phone.matches("\\+?[0-9 ()-]+") || !phone.replaceAll("[^0-9]", "").matches("[0-9]{7,15}"))
-            throw new IllegalArgumentException("Enter a phone number with 7 to 15 digits.");
+        if (!phone.matches("\\+?[0-9 ()-]+") || !phone.replaceAll("[^0-9]", "").matches("[0-9]{7,10}"))
+            throw new IllegalArgumentException("Enter a phone number with 7 to 10 digits.");
         return phone;
     }
 
@@ -79,7 +79,7 @@ public final class SchemaValidation {
     public static void restrictPhone(TextField field) {
         field.setTextFormatter(new TextFormatter<>(change -> {
             String value = change.getControlNewText();
-            return value.matches("\\+?[0-9 ()-]*") && value.replaceAll("[^0-9]", "").length() <= 15 ? change : null;
+            return value.matches("\\+?[0-9 ()-]*") && value.replaceAll("[^0-9]", "").length() <= 10 ? change : null;
         }));
     }
 

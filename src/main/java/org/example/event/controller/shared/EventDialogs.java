@@ -39,6 +39,7 @@ public final class EventDialogs {
                                        LocalDate initialDate, EventDAO.Choices choices) {
         ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         Dialog<Event> dialog = ManagementDialogs.open(scene.getWindow(), existing == null ? "Add Event" : "Edit Event", save, ButtonType.CANCEL);
+        boolean organizerEdit = existing != null && navigation.currentUser().role() == org.example.event.model.Role.ORGANIZER;
         Integer id = existing == null ? null : existing.key();
         var clients = choices.clients();
         var venues = choices.venues();
@@ -54,7 +55,10 @@ public final class EventDialogs {
         if (existing != null) venues.stream().filter(row -> row.venueId() == existing.venueId()).findFirst().ifPresent(venue::setValue);
         ComboBox<Employee> organizer = choices(employees.stream().filter(row -> Employee.ACTIVE.equals(row.status())
                 && Employee.ORGANIZER.equals(row.role())).toList(), Employee::fullName);
-        if (existing != null) organizer.setValue(employee(employees, existing.organizerId()));
+        if (existing != null) {
+            if (organizerEdit) organizer.getItems().setAll(navigation.profile());
+            organizer.setValue(organizerEdit ? navigation.profile() : employee(employees, existing.organizerId()));
+        }
         TextField start = new TextField(existing == null ? "" : existing.startTime().toString());
         TextField end = new TextField(existing == null ? "" : existing.endTime().toString());
         start.setPromptText("HH:mm");
@@ -66,6 +70,24 @@ public final class EventDialogs {
             venue.setDisable(true);
             venue.setTooltip(new javafx.scene.control.Tooltip("Venue and agreed price are locked after Planning."));
         }
+        if (organizerEdit) {
+            client.setDisable(true);
+            organizer.setDisable(true);
+            status.setDisable(true);
+            budget.setDisable(true);
+            if (!existing.isPlanning() || existing.date().isBefore(org.example.event.dao.EventDAO.today())) {
+                name.setDisable(true);
+                date.setDisable(true);
+                venue.setDisable(true);
+                start.setDisable(true);
+                end.setDisable(true);
+            }
+        }
+        name.setId("editEventName");
+        venue.setId("editEventVenue");
+        budget.setId("editEventBudget");
+        status.setId("editEventStatus");
+        organizer.setId("editEventOrganizer");
         Label error = new Label();
         error.setWrapText(true);
         error.getStyleClass().add("client-form-error");
@@ -85,13 +107,18 @@ public final class EventDialogs {
             }
             Event draft = new Event(id, name.getText(), date.getValue(), status.getValue(), client.getValue().key(),
                     venue.getValue().venueId(), organizer.getValue().key(), SchemaValidation.money(budget.getText()),
-                    existing != null && existing.venueId() == venue.getValue().venueId()
+                    organizerEdit || existing != null && existing.venueId() == venue.getValue().venueId()
                             ? existing.agreedVenueCost() : venue.getValue().rentalCost(),
                     existing == null ? BigDecimal.ZERO : existing.clientPaidAmount(),
                     SchemaValidation.time(start.getText()), SchemaValidation.time(end.getText()));
             var actor = navigation.currentUser();
-            return () -> existing == null ? dao.create(actor, draft) : dao.updateManagerEvent(actor, existing, draft);
+            return () -> existing == null ? dao.create(actor, draft)
+                    : organizerEdit ? dao.updateOrganizerEvent(actor, existing, draft) : dao.updateManagerEvent(actor, existing, draft);
         });
+        if (organizerEdit && (!existing.isPlanning() || existing.date().isBefore(org.example.event.dao.EventDAO.today()))) {
+            // The DAO rejects these updates, so do not offer a Save that can only fail.
+            dialog.getDialogPane().lookupButton(save).setDisable(true);
+        }
         return dialog.showAndWait();
     }
 

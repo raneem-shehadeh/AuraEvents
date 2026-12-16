@@ -138,6 +138,9 @@ public final class ManagerWorkspace {
             financeController = loader.getController();
             financeController.configure(navigation, scene,
                     () -> activeButton != null && "Finance".equals(activeButton.getText()));
+        } else if (section.equals("Reports")) {
+            ReportsController controller = loader.getController();
+            controller.configure(navigation);
         } else if (section.equals("My Profile")) {
             ManagerProfileController controller = loader.getController();
             controller.configure(navigation, () -> dashboardController.showManager(navigation.currentUser()));

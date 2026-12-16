@@ -27,7 +27,7 @@ public final class PlanningController {
             agreedCostField, servingsCountField, servingTimeField, agreedUnitCostField, specialNotesField;
     @FXML private Button addButton, removeButton, editSchedule, eventSettings, speakersTab, djsTab, cateringTab;
     @FXML private TableView<Object> scheduleTable;
-    @FXML private Label feedback, vendorTotal, progress, planningContext, djEstimate;
+    @FXML private Label feedback, vendorTotal, costBreakdown, approvedBudget, progress, planningContext, djEstimate;
     @FXML private Button cancelEdit, directoryShortcut;
 
     private OrganizerWorkspace workspace;
@@ -260,8 +260,11 @@ public final class PlanningController {
             setVendors(snapshot.vendors());
             scheduleTable.getItems().setAll(snapshot.rows());
             var bookings = snapshot.details().bookings();
-            vendorTotal.setText(Money.format(bookings.stream().map(EventDAO.Booking::cost)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add)));
+            var costs = snapshot.details().costs();
+            vendorTotal.setText(Money.format(snapshot.details().expenses()));
+            costBreakdown.setText("Venue " + Money.format(costs.venue()) + "  ·  Speakers " + Money.format(costs.speaker())
+                    + "  ·  DJs " + Money.format(costs.dj()) + "  ·  Catering " + Money.format(costs.food()));
+            approvedBudget.setText("Approved event budget: " + Money.format(current.budget()));
             planningContext.setText(EventDialogs.DATE.format(current.date()) + "  ·  " + current.startTime()
                     + "–" + current.endTime() + "  ·  " + snapshot.details().row().venue());
             progress.setText(bookings.isEmpty() ? "Progress: No bookings yet" : "Progress: Bookings recorded");
@@ -273,6 +276,8 @@ public final class PlanningController {
     private void clearSchedule() {
         scheduleTable.getItems().clear();
         vendorTotal.setText("—");
+        costBreakdown.setText("");
+        approvedBudget.setText("");
         planningContext.setText("");
         progress.setText("");
     }

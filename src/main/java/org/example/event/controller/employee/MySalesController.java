@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -20,6 +21,7 @@ import java.util.Locale;
 public final class MySalesController {
     private final TicketDAO dao = new TicketDAO();
     private int request;
+    private boolean loadingTicket;
     private TicketDAO.SalesSnapshot snapshot;
     private record EventChoice(Integer key, String title) {
         @Override public String toString() { return title; }
@@ -36,6 +38,37 @@ public final class MySalesController {
         checkStatus.setCellFactory(ignored -> new StatusBadgeCell<>());
         var placeholder = new Label("No matching sales.");
         table.setPlaceholder(placeholder);
+        var viewTicket = view.button("viewSoldTicket");
+        var feedback = view.<Label>get("salesTicketFeedback");
+        feedback.visibleProperty().bind(feedback.textProperty().isNotEmpty());
+        feedback.visibleProperty().addListener((observable, previous, visible) ->
+                AnchorPane.setTopAnchor(table, visible ? 332.0 : 304.0));
+        var selection = table.getSelectionModel().selectedItemProperty();
+        viewTicket.setDisable(true);
+        selection.addListener((observable, old, selected) -> viewTicket.setDisable(loadingTicket || selected == null));
+        viewTicket.setOnAction(action -> {
+            var selected = selection.get();
+            if (selected == null || viewTicket.isDisabled()) return;
+            loadingTicket = true;
+            viewTicket.setDisable(true);
+            feedback.setText("");
+            viewTicket.setText("Loading ticket…");
+            var navigation = workspace.navigationContext;
+            var actor = navigation.currentUser();
+            navigation.manage(workspace.scene, () -> new org.example.event.util.ElectronicTickets()
+                    .generate(actor, selected.ticket().ticketId()), document -> {
+                loadingTicket = false;
+                viewTicket.setDisable(selection.get() == null);
+                viewTicket.setText("View Ticket");
+                feedback.setText("");
+                if (workspace.showing(view)) TicketDocuments.show(workspace.scene.getWindow(), document);
+            }, error -> {
+                loadingTicket = false;
+                viewTicket.setDisable(selection.get() == null);
+                viewTicket.setText("View Ticket");
+                feedback.setText(error);
+            });
+        });
         TextField search = view.get("salesSearch");
         ComboBox<EventChoice> event = view.get("salesFilter");
         ComboBox<String> date = view.get("salesDateFilter");
