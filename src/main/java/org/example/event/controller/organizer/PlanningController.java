@@ -29,6 +29,8 @@ public final class PlanningController {
     @FXML private TableView<Object> scheduleTable;
     @FXML private Label feedback, vendorTotal, costBreakdown, approvedBudget, progress, planningContext, djEstimate;
     @FXML private Button cancelEdit, directoryShortcut;
+    @FXML private TextField organizationFeeField;
+    @FXML private Label suggestedClientPrice;
 
     private OrganizerWorkspace workspace;
     private Navigation navigation;
@@ -47,6 +49,7 @@ public final class PlanningController {
     private boolean updatingForm;
     private boolean restoringEvent;
     private boolean automaticCost;
+    private BigDecimal actualExpenses;
     private FormState original;
     private record FormState(Object vendor, List<String> fields) {}
 
@@ -104,6 +107,10 @@ public final class PlanningController {
         empty.getStyleClass().add("management-empty");
         scheduleTable.setPlaceholder(empty);
         SchemaValidation.restrictMoney(amount());
+        SchemaValidation.restrictMoney(organizationFeeField);
+        organizationFeeField.setText("0");
+        organizationFeeField.setDisable(true);
+        organizationFeeField.textProperty().addListener((obs, before, after) -> updateSuggestedPrice());
         if (topicField != null) SchemaValidation.limitText(topicField, 100);
         if (specialNotesField != null) SchemaValidation.limitText(specialNotesField, 255);
         if (servingsCountField != null) SchemaValidation.restrict(servingsCountField, "[0-9]{0,10}");
@@ -261,10 +268,13 @@ public final class PlanningController {
             scheduleTable.getItems().setAll(snapshot.rows());
             var bookings = snapshot.details().bookings();
             var costs = snapshot.details().costs();
-            vendorTotal.setText(Money.format(snapshot.details().expenses()));
+            organizationFeeField.setText(workspace.planningPrice().fee(current.key()).toPlainString());
+            actualExpenses = snapshot.details().expenses();
+            vendorTotal.setText(Money.format(actualExpenses));
+            updateSuggestedPrice();
             costBreakdown.setText("Venue " + Money.format(costs.venue()) + "  ·  Speakers " + Money.format(costs.speaker())
                     + "  ·  DJs " + Money.format(costs.dj()) + "  ·  Catering " + Money.format(costs.food()));
-            approvedBudget.setText("Approved event budget: " + Money.format(current.budget()));
+            approvedBudget.setText("Approved Budget: " + Money.format(current.budget()));
             planningContext.setText(EventDialogs.DATE.format(current.date()) + "  ·  " + current.startTime()
                     + "–" + current.endTime() + "  ·  " + snapshot.details().row().venue());
             progress.setText(bookings.isEmpty() ? "Progress: No bookings yet" : "Progress: Bookings recorded");
@@ -273,7 +283,22 @@ public final class PlanningController {
         }, error -> failLoad(token, error));
     }
 
+    private void updateSuggestedPrice() {
+        Event event = selectedEvent.getValue();
+        if (event == null || actualExpenses == null) {
+            suggestedClientPrice.setText("—");
+            return;
+        }
+        PlanningPrice pricing = workspace.planningPrice();
+        pricing.setFee(event.key(), organizationFeeField.getText());
+        suggestedClientPrice.setText(Money.format(pricing.suggestedPrice(event.key(), actualExpenses)));
+    }
+
     private void clearSchedule() {
+        actualExpenses = null;
+        organizationFeeField.setDisable(true);
+        organizationFeeField.setText("0");
+        suggestedClientPrice.setText("—");
         scheduleTable.getItems().clear();
         vendorTotal.setText("—");
         costBreakdown.setText("");
@@ -305,6 +330,7 @@ public final class PlanningController {
         removeButton.setDisable(locked || noSelection);
         editSchedule.setDisable(locked || noSelection);
         eventSettings.setDisable(locked);
+        organizationFeeField.setDisable(locked || actualExpenses == null);
         selectedEvent.setDisable(saving);
         cancelEdit.setDisable(saving);
     }
