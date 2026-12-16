@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <mxfile host="app.diagrams.net">
   <diagram name="UML - A3 Landscape" id="RvikoodE5c8T2_-5Cmhi">
     <mxGraphModel dx="2044" dy="1128" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#FFFFFF" math="0" shadow="0">
@@ -187,7 +187,7 @@
         <mxCell id="6mdImpq8FLP5A6s42GxN-58" connectable="0" parent="6mdImpq8FLP5A6s42GxN-53" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="venue_id" vertex="1">
           <mxGeometry height="21" width="292" x="14" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="6mdImpq8FLP5A6s42GxN-59" connectable="0" parent="6mdImpq8FLP5A6s42GxN-53" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="name" vertex="1">
+        <mxCell id="6mdImpq8FLP5A6s42GxN-59" connectable="0" parent="6mdImpq8FLP5A6s42GxN-53" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="venue_name" vertex="1">
           <mxGeometry height="21" width="292" x="14" y="91" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-60" connectable="0" parent="6mdImpq8FLP5A6s42GxN-53" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="city" vertex="1">
@@ -276,7 +276,7 @@
         <mxCell id="6mdImpq8FLP5A6s42GxN-84" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="activateEmployee" vertex="1">
           <mxGeometry height="21" width="292" x="14" y="317" as="geometry" />
         </mxCell>
-        <mxCell id="6mdImpq8FLP5A6s42GxN-85" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="deactivateEmployee" vertex="1">
+        <mxCell id="6mdImpq8FLP5A6s42GxN-85" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="deactivateEmployee&lt;br&gt;deleteEmployee (domain)" vertex="1">
           <mxGeometry height="21" width="292" x="14" y="338" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-86" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="reviewOperationalReports" vertex="1">
@@ -285,7 +285,7 @@
         <mxCell id="6mdImpq8FLP5A6s42GxN-87" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="reviewFinancialReports" vertex="1">
           <mxGeometry height="21" width="292" x="14" y="380" as="geometry" />
         </mxCell>
-        <mxCell id="6mdImpq8FLP5A6s42GxN-70" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="USER" vertex="1">
+        <mxCell id="6mdImpq8FLP5A6s42GxN-70" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="USER (Domain-Level UML)" vertex="1">
           <mxGeometry height="42" width="296" x="12" as="geometry" />
         </mxCell>
         <object label="" tooltip="EVENT_SPEAKER | Word p. 4; R6; BR-06, BR-07" id="6mdImpq8FLP5A6s42GxN-109">

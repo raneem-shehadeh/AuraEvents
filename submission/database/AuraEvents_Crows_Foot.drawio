@@ -42,7 +42,7 @@
         <mxCell id="zkfFHV4jXpPFQw0GAbJ--15" parent="zkfFHV4jXpPFQw0GAbJ--13" style="line;html=1;strokeWidth=1;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
           <mxGeometry height="8" width="160" y="48" as="geometry" />
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-23" parent="zkfFHV4jXpPFQw0GAbJ--13" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="name" vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-23" parent="zkfFHV4jXpPFQw0GAbJ--13" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="venue_name" vertex="1">
           <mxGeometry height="22" width="160" y="56" as="geometry" />
         </mxCell>
         <mxCell id="6S-5_pV8jTPH_fvwoASF-24" parent="zkfFHV4jXpPFQw0GAbJ--13" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="city" vertex="1">
@@ -74,13 +74,13 @@
         <mxCell id="zkfFHV4jXpPFQw0GAbJ--25" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK client_id" vertex="1">
           <mxGeometry height="21" width="190" y="81" as="geometry" />
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-6" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK venue_id " vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-6" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK,UQ1 venue_id " vertex="1">
           <mxGeometry height="21" width="190" y="102" as="geometry" />
         </mxCell>
         <mxCell id="6S-5_pV8jTPH_fvwoASF-8" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK organizer_id" vertex="1">
           <mxGeometry height="21" width="190" y="123" as="geometry" />
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-12" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="UQ event_date" vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-12" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="UQ1 event_date" vertex="1">
           <mxGeometry height="21" width="190" y="144" as="geometry" />
         </mxCell>
         <mxCell id="6S-5_pV8jTPH_fvwoASF-14" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="start_time" vertex="1">
@@ -114,7 +114,7 @@
             <mxPoint x="530" y="290" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-112" connectable="0" parent="6S-5_pV8jTPH_fvwoASF-28" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Text" vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-112" connectable="0" parent="6S-5_pV8jTPH_fvwoASF-28" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="" vertex="1">
           <mxGeometry relative="1" x="0.8642" y="3" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -401,7 +401,7 @@
             <mxPoint x="580" y="190" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-114" connectable="0" parent="6S-5_pV8jTPH_fvwoASF-113" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Text" vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-114" connectable="0" parent="6S-5_pV8jTPH_fvwoASF-113" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="" vertex="1">
           <mxGeometry relative="1" x="0.82" y="3" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
