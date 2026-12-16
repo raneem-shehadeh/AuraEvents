@@ -26,6 +26,8 @@ public final class OrganizerWorkspace {
     private Integer selectedEvent;
     private PlanningCategory selectedCategory = PlanningCategory.SPEAKER;
     private PlanningController activePlanning;
+    private record CachedPage(Parent page, Object controller) {}
+    private final java.util.Map<String, CachedPage> pages = new java.util.HashMap<>();
     private final PlanningPrice planningPrice = new PlanningPrice();
 
     public OrganizerWorkspace(Scene scene, Navigation navigation) {
@@ -132,12 +134,20 @@ public final class OrganizerWorkspace {
         load("Vendor Directory", file, (CatalogController controller) -> controller.configureVendors(this, navigation, kind)).reload();
     }
 
+    @SuppressWarnings("unchecked")
     private <T> T load(String section, String file, java.util.function.Consumer<T> configure) {
         try {
-            var loader = new FXMLLoader(Navigation.resource("organizer/" + file + ".fxml"));
-            Parent page = loader.load();
-            T controller = loader.getController();
-            configure.accept(controller);
+            CachedPage cached = pages.get(file);
+            if (cached == null) {
+                var loader = new FXMLLoader(Navigation.resource("organizer/" + file + ".fxml"));
+                Parent page = loader.load();
+                T controller = loader.getController();
+                configure.accept(controller);
+                cached = new CachedPage(page, controller);
+                pages.put(file, cached);
+            }
+            Parent page = cached.page();
+            T controller = (T) cached.controller();
             activePlanning = controller instanceof PlanningController planning ? planning : null;
             content.setContent(page);
             content.setHvalue(0);

@@ -77,6 +77,46 @@ public final class UserDAO {
         return writeStaff(actor, staff, null, active);
     }
 
+    public void deleteStaff(User actor, Employee staff) throws SQLException {
+        if (staff == null) throw new IllegalArgumentException("Select an employee to delete.");
+        try (var connection = DatabaseConnection.open()) {
+            connection.setAutoCommit(false);
+            try {
+                verifyCurrent(connection, actor, Role.MANAGER);
+                Employee current = lockStaff(connection, actor, staff.key());
+                int id = current.key();
+                if (id >= 1234567890 && id <= 1234567893) {
+                    throw new IllegalArgumentException("Official accounts cannot be deleted.");
+                }
+                if (hasReferences(connection, id)) {
+                    throw new IllegalArgumentException(
+                            "This employee has historical event or ticket records and cannot be deleted. Deactivate the account instead.");
+                }
+                try (var statement = connection.prepareStatement(
+                        "DELETE FROM aura_events.\"user\" WHERE user_id = ?")) {
+                    statement.setInt(1, id);
+                    statement.executeUpdate();
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException error) {
+                connection.rollback();
+                throw error;
+            }
+        }
+    }
+
+    private static boolean hasReferences(Connection connection, int userId) throws SQLException {
+        String sql = "SELECT 1 FROM aura_events.event WHERE organizer_id = ? "
+                + "UNION ALL SELECT 1 FROM aura_events.ticket WHERE sold_by_user_id = ? LIMIT 1";
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, userId);
+            statement.setInt(2, userId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next();
+            }
+        }
+    }
+
     private Employee writeStaff(User actor, Employee staff, String password, Boolean active) throws SQLException {
         boolean create = password != null;
         try (var connection = DatabaseConnection.open()) {
