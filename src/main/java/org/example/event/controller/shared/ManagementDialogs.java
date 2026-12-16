@@ -1,6 +1,8 @@
 package org.example.event.controller.shared;
 
 import org.example.event.util.Navigation;
+import javafx.event.ActionEvent;
+import javafx.scene.Scene;
 
 
 import javafx.scene.control.ButtonType;
@@ -13,6 +15,8 @@ import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
+import java.util.concurrent.Callable;
+import java.util.function.Supplier;
 
 public final class ManagementDialogs {
     public static <T> Dialog<T> open(Window ownerWindow, String title, ButtonType primary, ButtonType... secondary) {
@@ -59,6 +63,39 @@ public final class ManagementDialogs {
         values.setHgrow(Priority.ALWAYS);
         grid.getColumnConstraints().setAll(new ColumnConstraints(100), values);
         return grid;
+    }
+
+    public static <T> void saveAsync(Dialog<T> dialog, ButtonType primary, Label feedback,
+                                     Scene scene, Navigation navigation, Supplier<Callable<T>> prepare) {
+        var pane = dialog.getDialogPane();
+        var save = pane.lookupButton(primary);
+        dialog.setResultConverter(button -> null);
+        save.addEventFilter(ActionEvent.ACTION, event -> {
+            event.consume();
+            if (save.isDisabled()) return;
+            Callable<T> operation;
+            try {
+                operation = prepare.get();
+            } catch (IllegalArgumentException invalid) {
+                feedback.setText(invalid.getMessage());
+                return;
+            }
+            feedback.setText("");
+            pane.getButtonTypes().forEach(button -> pane.lookupButton(button).setDisable(true));
+            dialog.setOnCloseRequest(close -> {
+                if (save.isDisabled()) close.consume();
+            });
+            Runnable enable = () -> pane.getButtonTypes().forEach(button -> pane.lookupButton(button).setDisable(false));
+            navigation.manage(scene, operation, value -> {
+                enable.run();
+                dialog.setResult(value);
+                dialog.close();
+            }, error -> {
+                enable.run();
+                feedback.setText(error);
+                if (navigation.currentUser() == null) dialog.close();
+            });
+        });
     }
 
     public static Label value(String text) {

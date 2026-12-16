@@ -1,14 +1,12 @@
 package org.example.event.controller.manager;
 
 import org.example.event.util.Navigation;
+import org.example.event.dao.EventDAO;
+import org.example.event.controller.shared.ManagementDialogs;
 
-import org.example.event.model.Client;
-import org.example.event.model.Employee;
 import org.example.event.controller.shared.EventDialogs;
 import org.example.event.model.Event;
 
-import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -17,7 +15,6 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.RowConstraints;
@@ -50,22 +47,14 @@ public class CalendarController {
     @FXML private ComboBox<String> statusFilter;
     @FXML private GridPane calendarGrid;
 
-    private ObservableList<Event> events;
-    private List<Client> clients;
-    private List<Employee> employees;
+    private final EventDAO dao = new EventDAO();
+    private Navigation navigation;
+    private List<EventDAO.Row> events = List.of();
+    private String loadMessage = "";
+    private int loadRequest;
 
-    private List<org.example.event.model.Venue> venues = List.of();
-    private org.example.event.util.EventPlanning planning;
-
-    public void setPlanning(org.example.event.util.EventPlanning planning, List<org.example.event.model.Venue> venues) {
-        this.planning = planning;
-        this.venues = venues;
-    }
-
-    public void setEvents(ObservableList<Event> events, List<Client> clients, List<Employee> employees) {
-        this.events = events;
-        this.clients = clients;
-        this.employees = employees;
+    public void configure(Navigation navigation) {
+        this.navigation = navigation;
         monthPicker.setConverter(new StringConverter<>() {
             @Override
             public String toString(YearMonth month) {
@@ -78,23 +67,53 @@ public class CalendarController {
             }
         });
         venueFilter.getItems().setAll(ALL_VENUES);
-        venueFilter.getItems().addAll(venues.stream().map(venue -> venue.name()).sorted().toList());
         venueFilter.setValue(ALL_VENUES);
         statusFilter.getItems().setAll(ALL_STATUS);
         statusFilter.getItems().addAll(STATUSES);
         statusFilter.setValue(ALL_STATUS);
-        refreshEventFilter();
-        showMonth(YearMonth.now());
+        eventFilter.getItems().setAll(ALL_EVENTS);
+        eventFilter.setValue(ALL_EVENTS);
+        showMonth(YearMonth.from(EventDAO.today()));
 
-        monthPicker.valueProperty().addListener((observable, oldValue, value) -> renderMonth());
+        monthPicker.valueProperty().addListener((observable, oldValue, value) -> reload());
         for (var filter : List.of(eventFilter, venueFilter, statusFilter)) {
             filter.valueProperty().addListener((observable, oldValue, value) -> renderMonth());
         }
-        events.addListener((ListChangeListener<Event>) change -> {
-            refreshEventFilter();
+        renderMonth();
+    }
+
+    public void reload() {
+        YearMonth month = monthPicker.getValue();
+        var scene = calendarGrid.getScene();
+        if (month == null || scene == null) return;
+        int request = ++loadRequest;
+        var actor = navigation.currentUser();
+        events = List.of();
+        loadMessage = "Loading events…";
+        renderMonth();
+        LocalDate from = gridStart(month);
+        LocalDate end = from.plusWeeks(gridWeeks(month));
+        navigation.manage(scene, () -> dao.listCalendar(actor, from, end), data -> {
+            if (request != loadRequest) return;
+            events = data.events();
+            loadMessage = "";
+            replaceChoices(eventFilter, ALL_EVENTS, data.titles());
+            replaceChoices(venueFilter, ALL_VENUES, data.venues());
+            renderMonth();
+        }, error -> {
+            if (request != loadRequest) return;
+            events = List.of();
+            loadMessage = error;
             renderMonth();
         });
-        renderMonth();
+    }
+
+    public static LocalDate gridStart(YearMonth month) {
+        return month.atDay(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+    }
+
+    public static int gridWeeks(YearMonth month) {
+        return ((month.atDay(1).getDayOfWeek().getValue() % 7) + month.lengthOfMonth() + 6) / 7;
     }
 
     @FXML
@@ -114,11 +133,11 @@ public class CalendarController {
         monthPicker.setValue(month);
     }
 
-    private void refreshEventFilter() {
-        String selected = eventFilter.getValue();
-        eventFilter.getItems().setAll(ALL_EVENTS);
-        eventFilter.getItems().addAll(events.stream().map(Event::name).distinct().sorted().toList());
-        eventFilter.setValue(eventFilter.getItems().contains(selected) ? selected : ALL_EVENTS);
+    private static void replaceChoices(ComboBox<String> filter, String all, List<String> choices) {
+        String selected = filter.getValue();
+        filter.getItems().setAll(all);
+        filter.getItems().addAll(choices);
+        filter.setValue(filter.getItems().contains(selected) ? selected : all);
     }
 
     private void renderMonth() {
@@ -126,18 +145,17 @@ public class CalendarController {
         if (month == null) {
             return;
         }
-        LocalDate today = LocalDate.now();
-        LocalDate first = month.atDay(1);
-        LocalDate sunday = first.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
-        int offset = first.getDayOfWeek().getValue() % 7;
-        int weeks = (offset + month.lengthOfMonth() + 6) / 7;
+        LocalDate today = EventDAO.today();
+        LocalDate sunday = gridStart(month);
+        int weeks = gridWeeks(month);
         calendarGrid.getChildren().removeIf(node -> GridPane.getRowIndex(node) != null && GridPane.getRowIndex(node) > 0);
         calendarGrid.getRowConstraints().remove(1, calendarGrid.getRowConstraints().size());
 
         var visibleEvents = events.stream()
-                .filter(event -> matches(eventFilter.getValue(), ALL_EVENTS, event.name()))
-                .filter(event -> matches(venueFilter.getValue(), ALL_VENUES, planning.venueName(event)))
-                .filter(event -> matches(statusFilter.getValue(), ALL_STATUS, event.status()))
+                .filter(event -> matches(eventFilter.getValue(), ALL_EVENTS, event.event().name()))
+                .filter(event -> matches(venueFilter.getValue(), ALL_VENUES, event.venue()))
+                .filter(event -> matches(statusFilter.getValue(), ALL_STATUS, event.event().status()))
+                .map(EventDAO.Row::event)
                 .toList();
         for (int week = 0; week < weeks; week++) {
             calendarGrid.getRowConstraints().add(new RowConstraints(46, 75, Double.MAX_VALUE, Priority.ALWAYS, null, true));
@@ -157,6 +175,12 @@ public class CalendarController {
                     number.setAccessibleText("Today, " + DATE.format(date));
                 }
                 day.getChildren().add(number);
+                if (week == 0 && weekday == 0 && !loadMessage.isEmpty()) {
+                    Label feedback = new Label(loadMessage);
+                    feedback.setWrapText(true);
+                    feedback.getStyleClass().add("client-form-error");
+                    day.getChildren().add(feedback);
+                }
                 var onDate = visibleEvents.stream().filter(event -> event.date().equals(date)).toList();
                 if (!onDate.isEmpty()) {
                     day.getChildren().add(eventButton(onDate.getFirst()));
@@ -206,20 +230,37 @@ public class CalendarController {
     }
 
     private void showEvent(Event event) {
-        EventDialogs.showDetails(calendarGrid.getScene().getWindow(), event, clients, employees, planning, true);
+        var scene = calendarGrid.getScene();
+        var actor = navigation.currentUser();
+        navigation.manage(scene, () -> dao.findDetails(actor, event.key()), details -> {
+            if (scene == calendarGrid.getScene()) EventDialogs.showDetails(scene.getWindow(), details, true);
+        }, error -> feedback(scene, "Event Details", error));
     }
 
     @FXML
     private void addEvent() {
         YearMonth month = monthPicker.getValue();
-        LocalDate initialDate = month.equals(YearMonth.now()) ? LocalDate.now() : month.atDay(1);
-        EventDialogs.edit(calendarGrid.getScene().getWindow(), null, initialDate, events, clients, employees,
-                venues, planning).ifPresent(event -> {
-            eventFilter.setValue(ALL_EVENTS);
-            venueFilter.setValue(ALL_VENUES);
-            statusFilter.setValue(ALL_STATUS);
-            showMonth(YearMonth.from(event.date()));
-        });
+        LocalDate today = EventDAO.today();
+        LocalDate initial = month.equals(YearMonth.from(today)) ? today : month.atDay(1);
+        var scene = calendarGrid.getScene();
+        var actor = navigation.currentUser();
+        navigation.manage(scene, () -> dao.formChoices(actor), choices -> {
+            if (scene != calendarGrid.getScene()) return;
+            EventDialogs.edit(scene, navigation, dao, null, initial, choices).ifPresent(event -> {
+                eventFilter.setValue(ALL_EVENTS);
+                venueFilter.setValue(ALL_VENUES);
+                statusFilter.setValue(ALL_STATUS);
+                YearMonth createdMonth = YearMonth.from(event.date());
+                if (monthPicker.getValue().equals(createdMonth)) reload();
+                else showMonth(createdMonth);
+            });
+        }, error -> feedback(scene, "Add Event", error));
+    }
+
+    private void feedback(javafx.scene.Scene scene, String title, String error) {
+        if (navigation.currentUser() != null && scene == calendarGrid.getScene()) {
+            ManagementDialogs.blocked(scene.getWindow(), title, error);
+        }
     }
 
     private <T> Dialog<T> dialog(String title, ButtonType primary, ButtonType... secondary) {
@@ -246,17 +287,6 @@ public class CalendarController {
             dialog.setY(owner.getY() + (owner.getHeight() - dialog.getHeight()) / 2);
         });
         return dialog;
-    }
-
-    private static GridPane fields() {
-        GridPane grid = new GridPane();
-        grid.getStyleClass().add("client-fields");
-        grid.setHgap(12);
-        grid.setVgap(6);
-        ColumnConstraints values = new ColumnConstraints();
-        values.setHgrow(Priority.ALWAYS);
-        grid.getColumnConstraints().setAll(new ColumnConstraints(82), values);
-        return grid;
     }
 
 }

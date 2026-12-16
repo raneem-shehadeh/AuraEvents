@@ -1,0 +1,350 @@
+<!-- Created with Jaspersoft Studio version 7.1.1.final using JasperReports Library version 7.1.1-e809d955  -->
+<jasperReport name="TicketSalesAttendanceReport" language="java" dpi="72" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d65c83d4-aeb8-4e10-b944-01d34cf043af" summaryWithPageHeaderAndFooter="true">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="DetailRow" mode="Opaque" backcolor="#FFFFFF">
+		<conditionalStyle backcolor="#FCF5F7">
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<parameter name="REPORT_LOGO" class="java.net.URL"/>
+	<parameter name="EVENT_ID" class="java.lang.Integer"/>
+	<parameter name="EVENT_STATUS" class="java.lang.String"/>
+	<parameter name="TICKET_TYPE" class="java.lang.String"/>
+	<parameter name="SALE_DATE_FROM" class="java.sql.Date"/>
+	<parameter name="SALE_DATE_TO" class="java.sql.Date"/>
+	<query language="SQL"><![CDATA[SELECT
+    e.title,
+    COUNT(t.ticket_id) AS total_tickets_sold,
+    SUM(CASE t.ticket_type WHEN 'Regular' THEN 1 ELSE 0 END) AS regular_tickets,
+    SUM(CASE t.ticket_type WHEN 'VIP' THEN 1 ELSE 0 END) AS vip_tickets,
+    SUM(CASE t.ticket_type WHEN 'Student' THEN 1 ELSE 0 END) AS student_tickets,
+    COALESCE(SUM(t.price), 0) AS ticket_revenue,
+    COUNT(a.ticket_id) AS checked_in_tickets,
+    COALESCE(1.0 * COUNT(a.ticket_id)
+        / NULLIF(COUNT(t.ticket_id), 0), 0) AS attendance_rate
+FROM aura_events.event e
+LEFT JOIN aura_events.ticket t ON e.event_id = t.event_id
+    AND (CAST($P{TICKET_TYPE} AS text) IS NULL OR t.ticket_type = $P{TICKET_TYPE})
+    AND (CAST($P{SALE_DATE_FROM} AS date) IS NULL OR t.sale_timestamp >= $P{SALE_DATE_FROM})
+    AND (CAST($P{SALE_DATE_TO} AS date) IS NULL OR t.sale_timestamp < CAST($P{SALE_DATE_TO} AS date) + 1)
+LEFT JOIN aura_events.vw_ticket_attendance a
+    ON t.ticket_id = a.ticket_id AND a.is_attended = TRUE
+WHERE (CAST($P{EVENT_ID} AS integer) IS NULL OR e.event_id = $P{EVENT_ID})
+  AND (CAST($P{EVENT_STATUS} AS text) IS NULL OR e.status = $P{EVENT_STATUS})
+GROUP BY e.event_id, e.title
+ORDER BY e.event_id]]></query>
+	<field name="title" class="java.lang.String"/>
+	<field name="total_tickets_sold" class="java.lang.Long"/>
+	<field name="regular_tickets" class="java.lang.Long"/>
+	<field name="vip_tickets" class="java.lang.Long"/>
+	<field name="student_tickets" class="java.lang.Long"/>
+	<field name="ticket_revenue" class="java.math.BigDecimal"/>
+	<field name="checked_in_tickets" class="java.lang.Long"/>
+	<field name="attendance_rate" class="java.math.BigDecimal"/>
+	<variable name="Total_total_tickets_sold" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{total_tickets_sold}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="Total_regular_tickets" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{regular_tickets}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="Total_vip_tickets" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{vip_tickets}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="Total_student_tickets" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{student_tickets}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="Total_ticket_revenue" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{ticket_revenue}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_checked_in_tickets" calculation="Sum" class="java.lang.Long">
+		<expression><![CDATA[$F{checked_in_tickets}]]></expression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="260" splitType="Stretch">
+		<element kind="image" uuid="1da55842-09f0-45a0-9c93-a99a5eb37e31" x="188" y="5" width="180" height="140" hImageAlign="Center" vImageAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<expression><![CDATA[$P{REPORT_LOGO}]]></expression>
+		</element>
+		<element kind="line" uuid="7734300c-5b20-41e6-8755-486a6ba300eb" x="105" y="155" width="345" height="1">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineColor="#D4AF37"/>
+		</element>
+		<element kind="staticText" uuid="1e8b6cb1-e790-44fd-a2a9-590219bed3cb" key="report-title" x="0" y="155" width="555" height="40" forecolor="#7D3F49" markup="none" fontName="DejaVu Serif" fontSize="23.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4"/>
+			<text><![CDATA[Ticket Sales & Attendance Report]]></text>
+		</element>
+		<element kind="rectangle" uuid="9a782e26-ffa1-4f6b-93a0-f486bdca845c" key="metadata-strip" x="20" y="208" width="515" height="34" backcolor="#F5E5E8" mode="Opaque" radius="17">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.0" lineColor="#FFFFFF"/>
+		</element>
+		<element kind="line" uuid="ec8e79a3-0f03-4156-a405-c78248360454" key="metadata-divider" x="277" y="215" width="1" height="20" forecolor="#D4AF37">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.65" lineColor="#C59C51"/>
+		</element>
+		<element kind="textField" uuid="d9281cce-5068-43d8-8552-9bbe620be56f" x="45" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<expression><![CDATA["Report Date: " + new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="0ff109c3-cd19-4336-86fa-dee83236f087" x="290" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" evaluationTime="Report" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<expression><![CDATA["Total Events: " + $V{REPORT_COUNT}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<pageHeader splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageHeader>
+	<columnHeader height="42" splitType="Stretch">
+		<element kind="staticText" uuid="916832a0-b622-4da4-83fb-549434714c14" key="header-title" x="0" y="0" width="111" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Event Name]]></text>
+		</element>
+		<element kind="staticText" uuid="71dd4854-1349-4712-9347-f53fd4a42fc5" key="header-total_tickets_sold" x="111" y="0" width="61" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Total
+Tickets Sold]]></text>
+		</element>
+		<element kind="staticText" uuid="18043ad9-1cc0-4aa0-b2a5-f9871c068ce0" key="header-regular_tickets" x="172" y="0" width="58" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Regular
+Tickets]]></text>
+		</element>
+		<element kind="staticText" uuid="53a4f100-b86a-44fe-8de2-b2a9c247eb7a" key="header-vip_tickets" x="230" y="0" width="48" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[VIP
+Tickets]]></text>
+		</element>
+		<element kind="staticText" uuid="58704bec-8d9a-45b6-aadc-cd7b0172e5ac" key="header-student_tickets" x="278" y="0" width="58" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Student
+Tickets]]></text>
+		</element>
+		<element kind="staticText" uuid="1209b642-fd97-4538-81c2-413bdec6fa18" key="header-ticket_revenue" x="336" y="0" width="82" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Ticket
+Revenue]]></text>
+		</element>
+		<element kind="staticText" uuid="2e19bc67-95b4-4252-b256-e367f1b61c0f" key="header-checked_in_tickets" x="418" y="0" width="68" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Checked-In
+Tickets]]></text>
+		</element>
+		<element kind="staticText" uuid="1c531a82-eeee-438e-975b-fdc233877443" key="header-attendance_rate" x="486" y="0" width="69" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Attendance
+Rate]]></text>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnHeader>
+	<detail>
+		<band height="35" splitType="Prevent">
+			<element kind="textField" uuid="1c850629-a2b7-4f24-ba96-b3a92a2062c5" key="detail-title" textAdjust="StretchHeight" x="0" y="0" width="111" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Serif" fontSize="10.0" bold="true" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{title}]]></expression>
+			</element>
+			<element kind="textField" uuid="0cf7ee8b-3981-41be-a611-93ce49374e30" key="detail-total_tickets_sold" x="111" y="0" width="61" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{total_tickets_sold}]]></expression>
+			</element>
+			<element kind="textField" uuid="dbcd7d7a-ed62-4408-9f13-1e163e184102" key="detail-regular_tickets" x="172" y="0" width="58" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{regular_tickets}]]></expression>
+			</element>
+			<element kind="textField" uuid="8a355505-b494-4f70-aaf1-a103196d7c00" key="detail-vip_tickets" x="230" y="0" width="48" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{vip_tickets}]]></expression>
+			</element>
+			<element kind="textField" uuid="1c30762a-312a-4fef-b4bc-9fe043285572" key="detail-student_tickets" x="278" y="0" width="58" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{student_tickets}]]></expression>
+			</element>
+			<element kind="textField" uuid="61239da4-cf57-4cf1-8ed6-d11b7c0d1920" key="detail-ticket_revenue" x="336" y="0" width="82" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{ticket_revenue}]]></expression>
+			</element>
+			<element kind="textField" uuid="057e394d-38cd-44f7-8bd2-3eb640de8dcc" key="detail-checked_in_tickets" x="418" y="0" width="68" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="#,##0" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{checked_in_tickets}]]></expression>
+			</element>
+			<element kind="textField" uuid="1fa301c7-99fe-4fb7-b1e2-cf35fbcf1f61" key="detail-attendance_rate" x="486" y="0" width="69" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="0.00%" bold="false" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{attendance_rate}]]></expression>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<columnFooter splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnFooter>
+	<pageFooter height="42" splitType="Stretch">
+		<element kind="line" uuid="08642246-5cdb-4ca2-80bb-8295607984c0" key="footer-rule" x="0" y="4" width="555" height="1" forecolor="#D4AF37">
+			<pen lineWidth="0.75" lineColor="#D4AF37"/>
+		</element>
+		<element kind="textField" uuid="94c76d08-20f3-4cc9-a156-c7a181282e24" key="footer-current-page" x="215" y="9" width="78" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Page " + $V{PAGE_NUMBER} + " of"]]></expression>
+		</element>
+		<element kind="textField" uuid="ec19a7da-3e1f-4e94-a81b-877a7c8c8a20" key="footer-total-pages" x="296" y="9" width="44" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" evaluationTime="Report" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[$V{PAGE_NUMBER}.toString()]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
+	<summary height="42" splitType="Prevent">
+		<element kind="staticText" uuid="6e6b535c-1b5f-4b2b-bc97-dbc4408dda41" key="totals-label" x="0" y="0" width="111" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Totals]]></text>
+		</element>
+		<element kind="textField" uuid="45228a4c-8370-4b3d-8bb2-6f0145ab0156" key="total-total_tickets_sold" x="111" y="0" width="61" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_total_tickets_sold}]]></expression>
+		</element>
+		<element kind="textField" uuid="20f9fcba-75a7-4439-aaf1-db4e98492cf3" key="total-regular_tickets" x="172" y="0" width="58" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_regular_tickets}]]></expression>
+		</element>
+		<element kind="textField" uuid="89778b19-0b3a-4a8c-ba87-a27bd2b812f5" key="total-vip_tickets" x="230" y="0" width="48" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_vip_tickets}]]></expression>
+		</element>
+		<element kind="textField" uuid="37cc64c1-1e35-4c0e-9895-b34d0dc46634" key="total-student_tickets" x="278" y="0" width="58" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_student_tickets}]]></expression>
+		</element>
+		<element kind="textField" uuid="4de1eecd-3bdf-43e1-acba-9f888613be18" key="total-ticket_revenue" x="336" y="0" width="82" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_ticket_revenue}]]></expression>
+		</element>
+		<element kind="textField" uuid="1de6b1ac-ef67-45cc-bab5-e91bc41860ce" key="total-checked_in_tickets" x="418" y="0" width="68" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="#,##0" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_checked_in_tickets}]]></expression>
+		</element>
+		<element kind="textField" uuid="5805f091-199b-4d64-b1d4-5a60b5d5a5c5" key="total-attendance_rate" x="486" y="0" width="69" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="0.00%" bold="true" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_total_tickets_sold} == null || $V{Total_total_tickets_sold}.longValue() == 0L ? java.math.BigDecimal.ZERO : java.math.BigDecimal.valueOf($V{Total_checked_in_tickets}.longValue()).divide(java.math.BigDecimal.valueOf($V{Total_total_tickets_sold}.longValue()), 10, java.math.RoundingMode.HALF_UP)]]></expression>
+		</element>
+		<element kind="line" uuid="19901755-aec1-4470-b9c6-dadcc681a729" key="totals-top-rule" x="0" y="0" width="555" height="1" forecolor="#C59C51">
+			<pen lineWidth="1.0" lineColor="#C59C51"/>
+		</element>
+	</summary>
+	<noData height="794" splitType="Prevent">
+		<element kind="image" uuid="cc7cde92-ab0a-4dcd-9385-68f4149c58ae" x="188" y="5" width="180" height="140" hImageAlign="Center" vImageAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<expression><![CDATA[$P{REPORT_LOGO}]]></expression>
+		</element>
+		<element kind="line" uuid="9cdcc2b7-724e-4bba-a2ed-2de1e2391670" x="105" y="155" width="345" height="1">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineColor="#D4AF37"/>
+		</element>
+		<element kind="staticText" uuid="ab3eb997-afaf-4ef0-b67d-239fa47fdbdf" key="empty-report-title" x="0" y="155" width="555" height="40" forecolor="#7D3F49" markup="none" fontName="DejaVu Serif" fontSize="23.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4"/>
+			<text><![CDATA[Ticket Sales & Attendance Report]]></text>
+		</element>
+		<element kind="rectangle" uuid="f60cc4a0-06c9-4d92-9573-5421093cfb00" key="empty-metadata-strip" x="20" y="208" width="515" height="34" backcolor="#F5E5E8" mode="Opaque" radius="17">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.0" lineColor="#FFFFFF"/>
+		</element>
+		<element kind="line" uuid="f00becab-5667-44d5-8061-b37054688cac" key="empty-metadata-divider" x="277" y="215" width="1" height="20" forecolor="#D4AF37">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.65" lineColor="#C59C51"/>
+		</element>
+		<element kind="textField" uuid="66f422be-7704-43a8-9994-f1a198f575ae" x="45" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<expression><![CDATA["Report Date: " + new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="7eb01ff9-f0d0-47e2-bb39-f4d2f42e0406" x="290" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<expression><![CDATA["Total Events: 0"]]></expression>
+		</element>
+		<element kind="staticText" uuid="52a953b0-08cc-4aae-acc4-d40ceb16fe46" key="no-data-message" x="0" y="300" width="555" height="45" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No data available]]></text>
+		</element>
+		<element kind="line" uuid="f7f7b0c7-b859-4ea3-add7-2001f5dc9706" key="empty-footer-rule" x="0" y="764" width="555" height="1" forecolor="#D4AF37">
+			<pen lineWidth="0.75" lineColor="#D4AF37"/>
+		</element>
+		<element kind="textField" uuid="bcebc68c-ea9b-4a30-a10c-9b2ea513f510" key="empty-footer-current-page" x="215" y="769" width="78" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Page 1 of"]]></expression>
+		</element>
+		<element kind="textField" uuid="c7f351e2-a073-4ee1-b4d7-0c8b0123722b" key="empty-footer-total-pages" x="296" y="769" width="44" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA["1"]]></expression>
+		</element>
+	</noData>
+</jasperReport>

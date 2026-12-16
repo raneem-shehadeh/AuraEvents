@@ -2,15 +2,20 @@ package org.example.event.controller.manager;
 
 import org.example.event.controller.shared.DashboardEventsModal;
 import org.example.event.model.User;
+import org.example.event.dao.DashboardDAO;
+import org.example.event.dao.EventDAO;
+import org.example.event.util.Navigation;
+import org.example.event.controller.shared.FinanceTable;
+import javafx.scene.control.Button;
+import javafx.scene.Scene;
+
+import java.util.function.BooleanSupplier;
 import org.example.event.model.Event;
 import org.example.event.util.FinancialData;
-import org.example.event.util.ApplicationData;
 import org.example.event.controller.shared.StatusBadgeCell;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.PieChart;
@@ -46,11 +51,15 @@ public class ManagerDashboardController {
     @FXML private PieChart bookingChart;
     @FXML private BarChart<String, Number> financeChart;
 
-    private ObservableList<Event> events;
+    @FXML private Button viewAllEventsButton;
+
+    private final DashboardDAO dao = new DashboardDAO();
+    private List<Event> upcoming = List.of();
+    private int request;
 
     @FXML
     private void initialize() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = EventDAO.today();
         dashboardDate.setText(HEADER_DATE.format(today));
 
         eventName.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().name()));
@@ -66,50 +75,62 @@ public class ManagerDashboardController {
         eventStatus.setCellFactory(column -> new StatusBadgeCell<>());
         upcomingEvents.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-        for (String status : List.of("Confirmed / Completed", "Cancelled", "Pending")) {
-            bookingChart.getData().add(new PieChart.Data(status, 0));
-        }
+        bookingChart.setAnimated(false);
         financeChart.setAnimated(false);
+        unavailable("Loading dashboard…");
     }
 
-    void refreshFinances(ApplicationData data) {
-        var monthly = FinancialData.months(FinancialData.summaries(data));
-        YearMonth current = YearMonth.now();
+    void reload(Navigation navigation, Scene scene, BooleanSupplier active) {
+        User actor = navigation.currentUser();
+        showManager(actor);
+        int token = ++request;
+        unavailable("Loading dashboard…");
+        navigation.manage(scene, () -> dao.loadManagerDashboard(actor), data -> {
+            if (token != request || !active.getAsBoolean()) return;
+            render(data);
+        }, error -> {
+            if (token == request && active.getAsBoolean()) unavailable(error);
+        });
+    }
+
+    private void render(DashboardDAO.Manager data) {
+        var today = data.today();
+        dashboardDate.setText(HEADER_DATE.format(today));
+        employeesCountLabel.setText(Long.toString(data.activeStaff()));
+        pendingCount.setText(Long.toString(data.events().stream().filter(event -> event.status().equals("Planning")).count()));
+        upcoming = data.events().stream().filter(event -> !event.date().isBefore(today) && !event.status().equals("Cancelled"))
+                .sorted(Comparator.comparing(Event::date)).toList();
+        upcomingCount.setText(Integer.toString(upcoming.size()));
+        upcomingEvents.getItems().setAll(upcoming.stream().limit(PREVIEW_LIMIT).toList());
+        FinanceTable.empty(upcomingEvents, "No upcoming events.");
+        viewAllEventsButton.setDisable(false);
+        YearMonth current = YearMonth.from(today);
+        var counts = bookingCounts(data.events(), current);
+        bookingTotal.setText(counts.stream().mapToLong(Long::longValue).sum() + " Bookings");
+        setBookingCounts(counts);
+        var monthly = FinancialData.persistedMonths(data.finance());
         List<FinancialData.Month> recent = new ArrayList<>();
         for (int offset = 2; offset >= 0; offset--) {
             YearMonth month = current.minusMonths(offset);
             recent.add(monthly.stream().filter(row -> row.month().equals(month)).findFirst()
-                    .orElseGet(() -> new FinancialData.Month(month, FinancialData.totals(List.of()))));
+                    .orElseGet(() -> new FinancialData.Month(month, FinancialData.persistedTotals(List.of()))));
         }
         FinanceController.setMonthly(financeChart, recent, MONTH);
     }
 
-    public void setEvents(ObservableList<Event> events) {
-        this.events = events;
-        refreshEventSummary();
-        events.addListener((ListChangeListener<Event>) change -> refreshEventSummary());
+    private void unavailable(String message) {
+        upcoming = List.of();
+        for (Label label : List.of(employeesCountLabel, pendingCount, upcomingCount, bookingTotal)) label.setText("—");
+        viewAllEventsButton.setDisable(true);
+        upcomingEvents.getItems().clear();
+        FinanceTable.empty(upcomingEvents, message);
+        bookingChart.getData().clear();
+        financeChart.getData().clear();
     }
 
-    public void showEmployeeCount(int count) {
-        employeesCountLabel.setText(Integer.toString(count));
-    }
-
-    private List<Event> upcoming() {
-        LocalDate today = LocalDate.now();
-        return events.stream().filter(event -> !event.date().isBefore(today) && !event.status().equals("Cancelled"))
-                .sorted(Comparator.comparing(Event::date)).toList();
-    }
-
-    private void refreshEventSummary() {
-        var upcoming = upcoming();
-        List<Long> counts = bookingCounts(events, YearMonth.now());
-        bookingTotal.setText(counts.stream().mapToLong(Long::longValue).sum() + " Bookings");
-        for (int i = 0; i < counts.size(); i++) {
-            bookingChart.getData().get(i).setPieValue(counts.get(i));
-        }
-        pendingCount.setText(Long.toString(events.stream().filter(event -> event.status().equals("Planning")).count()));
-        upcomingCount.setText(Integer.toString(upcoming.size()));
-        upcomingEvents.getItems().setAll(upcoming.stream().limit(PREVIEW_LIMIT).toList());
+    private void setBookingCounts(List<Long> counts) {
+        bookingChart.getData().setAll(new PieChart.Data("Confirmed / Completed", counts.get(0)),
+                new PieChart.Data("Cancelled", counts.get(1)), new PieChart.Data("Pending", counts.get(2)));
     }
 
     static List<Long> bookingCounts(List<Event> events, YearMonth month) {
@@ -134,7 +155,8 @@ public class ManagerDashboardController {
         table.getColumns().add(copyEventColumn(eventName, 275));
         table.getColumns().add(copyEventColumn(eventDate, 145));
         table.getColumns().add(copyEventColumn(eventStatus, 160));
-        table.getItems().setAll(upcoming());
+        table.getItems().setAll(upcoming);
+        FinanceTable.empty(table, "No upcoming events.");
         DashboardEventsModal.show(upcomingEvents.getScene().getWindow(), "Upcoming Events", table, 650);
     }
 

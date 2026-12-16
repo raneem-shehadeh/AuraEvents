@@ -1,34 +1,26 @@
 package org.example.event.controller.employee;
 
-import org.example.event.util.ApplicationData;
 import org.example.event.util.Navigation;
-import org.example.event.model.User;
 import org.example.event.util.Money;
 import org.example.event.controller.shared.EventsController;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
-import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -37,8 +29,6 @@ import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.example.event.model.Ticket;
-import org.example.event.model.Event;
 
 public final class EmployeeWorkspace {
     private static final Logger LOGGER = Logger.getLogger(EmployeeWorkspace.class.getName());
@@ -50,19 +40,18 @@ public final class EmployeeWorkspace {
             "Check-In", "CheckIn", "My Sales", "MySales", "Events", "Events", "My Profile", "MyProfile");
 
     final Scene scene;
-    final ApplicationData data;
-    final Integer employeeKey;
-    private final Navigation navigationContext;
+    final int employeeKey;
+    final Navigation navigationContext;
     private final ScrollPane content = new ScrollPane();
     private final Map<String, View> views = new HashMap<>();
     private final Map<String, Button> navigation = new HashMap<>();
     private Button active;
+    private boolean ticketWritePending;
 
-    public EmployeeWorkspace(Scene scene, User employee, ApplicationData data, Navigation navigationContext) {
+    public EmployeeWorkspace(Scene scene, Navigation navigationContext) {
         this.scene = scene;
-        this.employeeKey = employee.employeeKey();
+        this.employeeKey = navigationContext.currentUser().employeeKey();
         this.navigationContext = navigationContext;
-        this.data = data;
     }
 
     public void show() throws IOException {
@@ -72,6 +61,7 @@ public final class EmployeeWorkspace {
                 String section = button.getText();
                 navigation.put(section, button);
                 button.setOnAction(action -> {
+                    if (ticketWritePending) return;
                     try {
                         if (section.equals("Log Out")) {
                             navigationContext.logout(scene);
@@ -95,11 +85,17 @@ public final class EmployeeWorkspace {
     }
 
     void openSection(String section) {
+        if (ticketWritePending) return;
         try {
             navigate(section);
         } catch (IOException exception) {
             LOGGER.log(Level.SEVERE, "Could not open " + section, exception);
         }
+    }
+
+    void setTicketWritePending(boolean pending) {
+        ticketWritePending = pending;
+        navigation.values().forEach(button -> button.setDisable(pending));
     }
 
     private void navigate(String section) throws IOException {
@@ -126,65 +122,21 @@ public final class EmployeeWorkspace {
         active = navigation.get(section);
         active.pseudoClassStateChanged(ACTIVE, true);
         active.setAccessibleHelp("Current section");
-        view.refresh.run();
         content.setContent(view.root);
+        view.refresh.run();
         content.setHvalue(0);
         content.setVvalue(0);
     }
 
-    List<Event> upcoming() {
-        LocalDateTime now = LocalDateTime.now();
-        return data.events.stream().filter(event -> ApplicationData.canSell(event, now))
-                .sorted(Comparator.comparing(Event::date).thenComparing(Event::startTime)).toList();
-    }
-
-    List<Ticket> ownSales() {
-        return data.salesBy(employeeKey);
-    }
-
-    List<Ticket> eventTickets(Event event) {
-        return event == null ? List.of() : data.tickets.stream().filter(ticket -> event.key().equals(ticket.eventKey())).toList();
-    }
-
-    String eventName(Ticket ticket) {
-        return data.events.stream().filter(event -> event.key().equals(ticket.eventKey()))
-                .findFirst().map(Event::name).orElse("—");
-    }
-
-    Ticket findTicket(String barcode) {
-        return data.tickets.stream().filter(ticket -> ticket.barcode().equalsIgnoreCase(barcode.strip())).findFirst().orElse(null);
-    }
-
-    String eventTime(Event event) {
-        return event == null ? "—" : event.startTime() + " – " + event.endTime();
-    }
+    boolean showing(View view) { return content.getContent() == view.root; }
 
     private Runnable events(EventsController controller) {
-        ObservableList<Event> rows = FXCollections.observableArrayList(upcoming());
-        controller.setManagerPlanning(data.planning);
-        controller.setReadOnlyEvents(rows, data.clients, data.staff(employeeKey));
-        return () -> rows.setAll(upcoming());
-    }
-
-    static boolean validPhone(String number) {
-        return number.matches("\\+?[0-9(). -]+") && number.replaceAll("[^0-9]", "").matches("[0-9]{7,15}");
+        controller.configure(navigationContext, null);
+        return () -> controller.reload(null);
     }
 
     static String money(BigDecimal price) {
         return Money.format(price);
-    }
-
-    static void eventNames(ComboBox<Event> combo) {
-        combo.setConverter(new StringConverter<>() {
-            @Override public String toString(Event event) { return event == null ? "" : event.name(); }
-            @Override public Event fromString(String value) { return null; }
-        });
-    }
-
-    static void selectEvents(ComboBox<Event> combo, List<Event> events) {
-        Event previous = combo.getValue();
-        combo.getItems().setAll(events);
-        combo.setValue(events.contains(previous) ? previous : events.isEmpty() ? null : events.getFirst());
     }
 
     static <T> void columns(TableView<T> table, List<Function<T, String>> getters) {

@@ -5,20 +5,24 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import org.example.event.model.Venue;
+import org.example.event.dao.VenueDAO;
+import org.example.event.dao.SpeakerDAO;
+import org.example.event.dao.DjDAO;
+import org.example.event.dao.FoodDAO;
+import org.example.event.model.User;
+import org.example.event.util.Navigation;
 import org.example.event.model.Speaker;
 import org.example.event.model.DJ;
 import org.example.event.model.Food;
 import org.example.event.util.SchemaValidation;
-import org.example.event.util.ApplicationData;
 import org.example.event.util.Money;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.ToIntFunction;
 import java.util.function.BiFunction;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -31,47 +35,70 @@ public final class CatalogController {
     @FXML private TextField citySearch, vendorSearch;
     @FXML private Button addVenueButton, addVendorButton, resetSearch, speakersTab, djsTab, foodmenusTab;
 
-    void configureVenues(ApplicationData data) {
-        configure(venuesTable, citySearch, addVenueButton, "Venue", () -> List.copyOf(data.venues), VENUE_FIELDS,
+    private Runnable reload;
+    private int loadRequest;
+
+    void configureVenues(Navigation navigation) {
+        var dao = new VenueDAO();
+        configure(venuesTable, citySearch, addVenueButton, "Venue", navigation, VENUE_FIELDS,
                 venue -> List.of(venue.name(), venue.city(), venue.address(), Integer.toString(venue.capacity()),
-                        venue.rentalCost().toPlainString()), 4, this::venue, data::saveVenue);
+                        venue.rentalCost().toPlainString()), 4, this::venue, dao::list,
+                (actor, old, draft) -> old == null ? dao.create(actor, draft) : dao.update(actor, draft));
     }
 
-    void configureVendors(OrganizerWorkspace workspace, ApplicationData data, PlanningCategory kind) {
+    void reload() {
+        reload.run();
+    }
+
+    void configureVendors(OrganizerWorkspace workspace, Navigation navigation, PlanningCategory kind) {
         wireTab(workspace, speakersTab, PlanningCategory.SPEAKER, kind);
         wireTab(workspace, djsTab, PlanningCategory.DJ, kind);
         wireTab(workspace, foodmenusTab, PlanningCategory.CATERING, kind);
         switch (kind) {
-            case SPEAKER -> configure(directoryTable(), vendorSearch, addVendorButton, "Speaker", () -> List.copyOf(data.speakers),
-                    List.of("Name", "Specialty", "Phone", "Email", "Organization"),
-                    row -> List.of(row.name(), row.specialty(), row.phone(), row.email(), row.organization()), -1,
-                    (old, fields) -> new Speaker(old == null ? nextId(data.speakers, Speaker::speakerId) : old.speakerId(),
-                            fields.get(0), SchemaValidation.required(fields.get(1), "a specialty"), phone(fields.get(2)),
-                            email(fields.get(3)), fields.get(4)),
-                    data::saveSpeaker);
-            case DJ -> configure(directoryTable(), vendorSearch, addVendorButton, "DJ", () -> List.copyOf(data.djs),
-                    List.of("Full Name", "Stage Name", "Phone", "Music Genre", "Default Hourly Rate"),
-                    row -> List.of(row.fullName(), row.stageName(), row.phone(), row.musicGenre(), row.hourlyRate().toPlainString()), 4,
-                    (old, fields) -> new DJ(old == null ? nextId(data.djs, DJ::djId) : old.djId(), fields.get(0),
-                            SchemaValidation.required(fields.get(1), "a stage name"), phone(fields.get(2)),
-                            SchemaValidation.required(fields.get(3), "a music genre"), SchemaValidation.money(fields.get(4))),
-                    data::saveDJ);
-            case CATERING -> configure(directoryTable(), vendorSearch, addVendorButton, "Food Menu", () -> List.copyOf(data.foods),
-                    List.of("Menu Name", "Category", "Default Cost per Person", "Description"),
-                    row -> List.of(row.menuName(), row.category(), row.costPerPerson().toPlainString(), row.description()), 2,
-                    (old, fields) -> {
-                        if (!Food.CATEGORIES.contains(fields.get(1))) throw new IllegalArgumentException("Choose a food category.");
-                        return new Food(old == null ? nextId(data.foods, Food::foodId) : old.foodId(), fields.get(0),
-                                fields.get(1), SchemaValidation.money(fields.get(2)), fields.get(3));
-                    }, data::saveFood);
+            case SPEAKER -> {
+                var dao = new SpeakerDAO();
+                configure(this.<Speaker>directoryTable(), vendorSearch, addVendorButton, "Speaker", navigation,
+                        List.of("Name", "Specialty", "Phone", "Email", "Organization"),
+                        row -> List.of(row.name(), row.specialty(), row.phone(), row.email(),
+                                java.util.Objects.toString(row.organization(), "")), -1,
+                        (old, fields) -> new Speaker(old == null ? 0 : old.speakerId(), fields.get(0), fields.get(1),
+                                fields.get(2), fields.get(3), fields.get(4)),
+                        dao::list, (actor, old, draft) -> old == null ? dao.create(actor, draft) : dao.update(actor, old, draft));
+            }
+            case DJ -> {
+                var dao = new DjDAO();
+                configure(this.<DJ>directoryTable(), vendorSearch, addVendorButton, "DJ", navigation,
+                        List.of("Full Name", "Stage Name", "Phone", "Music Genre", "Default Hourly Rate"),
+                        row -> List.of(row.fullName(), row.stageName(), row.phone(), row.musicGenre(),
+                                row.hourlyRate().toPlainString()), 4,
+                        (old, fields) -> new DJ(old == null ? 0 : old.djId(), fields.get(0), fields.get(1), fields.get(2),
+                                fields.get(3), SchemaValidation.money(fields.get(4))),
+                        dao::list, (actor, old, draft) -> old == null ? dao.create(actor, draft) : dao.update(actor, old, draft));
+            }
+            case CATERING -> {
+                var dao = new FoodDAO();
+                configure(this.<Food>directoryTable(), vendorSearch, addVendorButton, "Food Menu", navigation,
+                        List.of("Menu Name", "Category", "Default Cost per Person", "Description"),
+                        row -> List.of(row.menuName(), row.category(), row.costPerPerson().toPlainString(),
+                                java.util.Objects.toString(row.description(), "")), 2,
+                        (old, fields) -> new Food(old == null ? 0 : old.foodId(), fields.get(0), fields.get(1),
+                                SchemaValidation.money(fields.get(2)), fields.get(3)),
+                        dao::list, (actor, old, draft) -> old == null ? dao.create(actor, draft) : dao.update(actor, old, draft));
+            }
         }
     }
 
     @SuppressWarnings("unchecked")
     private <T> TableView<T> directoryTable() { return (TableView<T>) vendorsTable; }
 
-    private static <T> int nextId(List<T> rows, ToIntFunction<T> id) {
-        return rows.stream().mapToInt(id).max().orElse(0) + 1;
+    @FunctionalInterface
+    private interface LoadRows<T> {
+        List<T> load(User actor) throws SQLException;
+    }
+
+    @FunctionalInterface
+    private interface SaveRow<T> {
+        T save(User actor, T old, T draft) throws SQLException;
     }
 
     private void wireTab(OrganizerWorkspace workspace, Button button, PlanningCategory tab, PlanningCategory active) {
@@ -81,13 +108,14 @@ public final class CatalogController {
         button.setOnAction(action -> { if (tab != active) workspace.vendors(tab); });
     }
 
-    private <T> void configure(TableView<T> table, TextField search, Button add, String title, Supplier<List<T>> source,
+    private <T> void configure(TableView<T> table, TextField search, Button add, String title, Navigation navigation,
                                List<String> labels, Function<T, List<String>> fields, int amount,
-                               BiFunction<T, List<String>, T> factory, BiConsumer<T, T> save) {
+                               BiFunction<T, List<String>, T> factory, LoadRows<T> load, SaveRow<T> save) {
+        var records = new ArrayList<T>();
         search.setPromptText("Search " + title.toLowerCase(Locale.ROOT) + " records…");
         Runnable refresh = () -> {
             String needle = search.getText().strip().toLowerCase(Locale.ROOT);
-            table.getItems().setAll(source.get().stream().filter(row -> fields.apply(row).stream()
+            table.getItems().setAll(records.stream().filter(row -> fields.apply(row).stream()
                     .anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(needle))).toList());
             table.sort();
         };
@@ -117,22 +145,25 @@ public final class CatalogController {
                     category.setValue(current.get(i).isBlank() ? null : current.get(i));
                     inputs.add(category);
                 } else {
-                    inputs.add(new TextField(current.get(i)));
+                    TextField field = new TextField(current.get(i));
+                    String label = labels.get(i);
+                    if (i == amount) SchemaValidation.restrictMoney(field);
+                    else if (label.equals("Phone")) SchemaValidation.restrictPhone(field);
+                    else if (label.equals("Capacity")) SchemaValidation.restrict(field, "[0-9]{0,6}");
+                    else SchemaValidation.limitText(field, label.equals("Address") || label.equals("Description") ? 255 : 100);
+                    inputs.add(field);
                 }
             }
             if (old instanceof Venue) ((TextField) inputs.getFirst()).setEditable(false);
-            OrganizerDialogs.edit(table.getScene().getWindow(), (old == null ? "Add " : "Edit ") + title, labels, inputs, () -> {
-                List<String> values = inputs.stream().map(field -> field instanceof TextField text ? text.getText().strip()
-                        : java.util.Objects.toString(((ComboBox<?>) field).getValue(), "")).toList();
-                if (values.getFirst().isEmpty()) throw new IllegalArgumentException("Enter a name.");
-                if (source.get().stream().anyMatch(row -> row != old
-                        && fields.apply(row).getFirst().equalsIgnoreCase(values.getFirst()))) {
-                    throw new IllegalArgumentException("A record with that name already exists.");
-                }
-                T updated = factory.apply(old, values);
-                save.accept(old, updated);
-                return updated;
-            }).ifPresent(value -> refresh.run());
+            String editorTitle = (old == null ? "Add " : "Edit ") + title;
+            Supplier<List<String>> values = () -> inputs.stream()
+                    .map(field -> field instanceof TextField text ? text.getText().strip()
+                            : java.util.Objects.toString(((ComboBox<?>) field).getValue(), "")).toList();
+            OrganizerDialogs.editAsync(table.getScene(), editorTitle, labels, inputs, navigation, () -> {
+                var draft = factory.apply(old, values.get());
+                var actor = navigation.currentUser();
+                return () -> save.save(actor, old, draft);
+            }).ifPresent(saved -> reload());
         };
         @SuppressWarnings("unchecked")
         TableColumn<T, T> actions = (TableColumn<T, T>) table.getColumns().getLast();
@@ -161,6 +192,23 @@ public final class CatalogController {
         add.setOnAction(action -> edit.accept(null));
         search.textProperty().addListener((obs, previous, value) -> refresh.run());
         resetSearch.setOnAction(action -> search.clear());
+        reload = () -> {
+            int request = ++loadRequest;
+            var actor = navigation.currentUser();
+            empty.setText("Loading records…");
+            navigation.manage(table.getScene(), () -> load.load(actor), rows -> {
+                if (request != loadRequest) return;
+                records.clear();
+                records.addAll(rows);
+                empty.setText("No matching records found.");
+                refresh.run();
+            }, error -> {
+                if (request != loadRequest) return;
+                records.clear();
+                empty.setText(error);
+                refresh.run();
+            });
+        };
         refresh.run();
     }
 
@@ -173,17 +221,7 @@ public final class CatalogController {
     private Venue venue(Venue old, List<String> values) {
         if (values.get(1).isEmpty() || values.get(2).isEmpty()) throw new IllegalArgumentException("Enter a city and address.");
         if (!values.get(3).matches("[1-9][0-9]{0,5}")) throw new IllegalArgumentException("Enter a positive capacity.");
-        return new Venue(old == null ? org.example.event.util.DemoIds.next() : old.venueId(), values.getFirst(), values.get(1), values.get(2), Integer.parseInt(values.get(3)), price(values.get(4)));
-    }
-
-    private static String phone(String value) {
-        if (!value.matches("\\+?[0-9 ()-]{7,20}")) throw new IllegalArgumentException("Enter a valid phone number.");
-        return value;
-    }
-
-    private static String email(String value) {
-        if (!value.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) throw new IllegalArgumentException("Enter a valid email address.");
-        return value;
+        return new Venue(old == null ? 0 : old.venueId(), values.getFirst(), values.get(1), values.get(2), Integer.parseInt(values.get(3)), price(values.get(4)));
     }
 
     private static BigDecimal price(String text) { return SchemaValidation.money(text); }

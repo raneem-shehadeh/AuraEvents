@@ -1,16 +1,10 @@
 package org.example.event.controller.manager;
 
-import org.example.event.util.ApplicationData;
-import org.example.event.model.Client;
-import org.example.event.model.Employee;
 import org.example.event.controller.shared.EventsController;
 import org.example.event.model.User;
 import org.example.event.util.Navigation;
-import org.example.event.model.Event;
 
 import javafx.css.PseudoClass;
-import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -40,34 +34,20 @@ public final class ManagerWorkspace {
             "My Profile", "MyProfile.fxml");
 
     private final Scene scene;
-    private final ObservableList<Event> events;
     private final Navigation navigation;
-    private final ApplicationData data;
-    private final User manager;
     private final ManagerDashboardController dashboardController;
-    private final ObservableList<Client> clients;
-    private final ObservableList<Employee> employees;
     private final ScrollPane content = new ScrollPane();
     private final Map<String, Parent> pages = new HashMap<>();
     private FinanceController financeController;
-    private ReportsController reportsController;
     private Button activeButton;
 
-    public ManagerWorkspace(Scene scene, User manager, ApplicationData data, Navigation navigation) throws IOException {
+    public ManagerWorkspace(Scene scene, User manager, Navigation navigation) throws IOException {
         this.scene = scene;
         this.navigation = navigation;
-        this.data = data;
-        this.manager = manager;
-        clients = data.clients;
-        employees = data.employees;
-        events = data.events;
         FXMLLoader dashboard = new FXMLLoader(Navigation.resource("manager/" + VIEWS.get("Dashboard")));
         pages.put("Dashboard", dashboard.load());
         ManagerDashboardController controller = dashboardController = dashboard.getController();
         controller.showManager(manager);
-        controller.showEmployeeCount((int) employees.stream().filter(user -> user.isActive() && user.accountRole() != org.example.event.model.Role.MANAGER).count());
-        employees.addListener((ListChangeListener<Employee>) change -> controller.showEmployeeCount((int) employees.stream().filter(user -> user.isActive() && user.accountRole() != org.example.event.model.Role.MANAGER).count()));
-        controller.setEvents(events);
     }
 
     public void show() throws IOException {
@@ -102,6 +82,11 @@ public final class ManagerWorkspace {
         }
     }
 
+    private ClientsController clientsController;
+    private EmployeesController employeesController;
+    private EventsController eventsController;
+    private CalendarController calendarController;
+
     private void navigate(Button button) {
         String section = button.getText();
         Parent page = pages.get(section);
@@ -122,10 +107,14 @@ public final class ManagerWorkspace {
         activeButton = button;
         activeButton.pseudoClassStateChanged(ACTIVE, true);
         activeButton.setAccessibleHelp("Current section");
-        if (section.equals("Dashboard")) dashboardController.refreshFinances(data);
-        if (section.equals("Finance") && financeController != null) financeController.refresh();
-        if (section.equals("Reports") && reportsController != null) reportsController.refreshEventChoices();
         content.setContent(page);
+        if (section.equals("Dashboard")) dashboardController.reload(navigation, scene,
+                () -> activeButton != null && "Dashboard".equals(activeButton.getText()));
+        if (section.equals("Finance") && financeController != null) financeController.reload();
+        if (section.equals("Clients") && clientsController != null) clientsController.reload();
+        if (section.equals("Employees") && employeesController != null) employeesController.reload();
+        if (section.equals("Events") && eventsController != null) eventsController.reload(null);
+        if (section.equals("Calendar") && calendarController != null) calendarController.reload();
         content.setHvalue(0);
         content.setVvalue(0);
     }
@@ -134,28 +123,27 @@ public final class ManagerWorkspace {
         FXMLLoader loader = new FXMLLoader(Navigation.resource("manager/" + resource));
         Parent page = loader.load();
         if (section.equals("Calendar")) {
-            CalendarController controller = loader.getController();
-            controller.setPlanning(data.planning, data.venues);
-            controller.setEvents(events, clients, employees);
+            calendarController = loader.getController();
+            calendarController.configure(navigation);
         } else if (section.equals("Employees")) {
-            EmployeesController controller = loader.getController();
-            controller.setEmployees(employees, data);
+            employeesController = loader.getController();
+            employeesController.configure(navigation);
         } else if (section.equals("Events")) {
-            EventsController controller = loader.getController();
-            controller.setManagerPlanning(data.planning, data.venues);
-            controller.setEvents(events, clients, employees);
+            eventsController = loader.getController();
+            eventsController.configure(navigation, null);
         } else if (section.equals("Clients")) {
-            ClientsController controller = loader.getController();
-            controller.setData(data);
+            clientsController = loader.getController();
+            clientsController.configure(navigation);
         } else if (section.equals("Finance")) {
             financeController = loader.getController();
-            financeController.configure(data);
+            financeController.configure(navigation, scene,
+                    () -> activeButton != null && "Finance".equals(activeButton.getText()));
         } else if (section.equals("Reports")) {
-            reportsController = loader.getController();
-            reportsController.configure(data);
+            ReportsController controller = loader.getController();
+            controller.configure(navigation);
         } else if (section.equals("My Profile")) {
             ManagerProfileController controller = loader.getController();
-            controller.configure(data, manager, name -> dashboardController.showManager(navigation.updateDisplayName(name)));
+            controller.configure(navigation, () -> dashboardController.showManager(navigation.currentUser()));
         }
         return page;
     }

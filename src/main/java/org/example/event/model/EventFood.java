@@ -10,7 +10,7 @@ public record EventFood(Integer eventKey, int foodId, LocalTime servingTime, int
         if (eventKey == null || foodId < 1 || servingTime == null) throw new IllegalArgumentException("Select an event, food menu, and serving time.");
         if (servingsCount < 1) throw new IllegalArgumentException("Servings must be positive.");
         SchemaValidation.money(agreedUnitCost);
-        specialNotes = specialNotes == null ? "" : specialNotes.strip();
+        specialNotes = SchemaValidation.optional(specialNotes, "Special notes", 255);
     }
 
     public BigDecimal totalCost() { return agreedUnitCost.multiply(BigDecimal.valueOf(servingsCount)); }

@@ -16,16 +16,12 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
-import java.io.IOException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class LoginController {
     private Navigation navigation;
 
     public void setNavigation(Navigation navigation) { this.navigation = navigation; }
 
-    private static final Logger LOGGER = Logger.getLogger(LoginController.class.getName());
     private static final Rectangle2D MARBLE = new Rectangle2D(0, 0, 1000, 935);
     private static final String HIDDEN_PASSWORD_ICON =
             "M3 3l18 18-1.4 1.4-3.2-3.2A11.8 11.8 0 0 1 12 20C7 20 2.7 16.9 1 12"
@@ -103,28 +99,30 @@ public class LoginController {
         passwordToggle.setAccessibleText(showPassword ? "Hide password" : "Show password");
     }
 
+    private boolean signingIn;
+
+    public void showMessage(String message) {
+        loginError.setText(message);
+    }
+
     @FXML
     private void login() {
+        if (signingIn) return;
         String enteredId = userId.getText();
         String enteredPassword = password.getText();
         if (enteredId.isEmpty() || enteredPassword.isBlank()) {
             loginError.setText("Enter your ID and password.");
             return;
         }
-
-        try {
-            if (!navigation.signIn(userId.getScene(), enteredId, enteredPassword)) {
-                password.clear();
-                (passwordToggle.isSelected() ? visiblePassword : password).requestFocus();
-                loginError.setText("Invalid ID or password.");
-                return;
-            }
+        signingIn = true;
+        loginError.setText("");
+        navigation.signIn(userId.getScene(), enteredId, enteredPassword, error -> {
+            signingIn = false;
             password.clear();
-            loginError.setText("");
-        } catch (IOException exception) {
-            LOGGER.log(Level.SEVERE, "Could not open the dashboard.", exception);
-            loginError.setText("Could not open the dashboard.");
-        }
+            if (!error.isEmpty()) {
+                (passwordToggle.isSelected() ? visiblePassword : password).requestFocus();
+            }
+            loginError.setText(error);
+        });
     }
-
 }

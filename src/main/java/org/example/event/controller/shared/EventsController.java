@@ -1,7 +1,10 @@
 package org.example.event.controller.shared;
 
-import org.example.event.model.Client;
 import org.example.event.model.Employee;
+import org.example.event.model.Role;
+import org.example.event.dao.EventDAO;
+import org.example.event.util.Navigation;
+import javafx.collections.FXCollections;
 import org.example.event.model.Event;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -46,45 +49,30 @@ public class EventsController {
     @FXML private TableColumn<Event, Event> eventActionsColumn;
     @FXML private Label totalEvents, upcomingEvents, completedEvents, pendingEvents;
 
-    private ObservableList<Event> events;
-    private List<Client> clients;
-    private List<Employee> employees;
-    private boolean readOnly;
-    private java.util.function.Consumer<Event> planEvent;
+    private final ObservableList<Event> events = FXCollections.observableArrayList();
+    private java.util.Map<Integer, EventDAO.Row> records = java.util.Map.of();
+    private final EventDAO dao = new EventDAO();
+    private final Label placeholder = new Label("No matching events found.");
+    private Navigation navigation;
     private Runnable createEvent;
-    private org.example.event.util.EventPlanning planning;
-    private List<org.example.event.model.Venue> venues = List.of();
+    private java.util.function.Consumer<Event> openPlanning;
+    private Role role;
+    private int request;
 
-    public void setOrganizerActions(Runnable createEvent, java.util.function.Consumer<Event> planEvent) {
-        readOnly = true;
-        this.createEvent = createEvent;
-        this.planEvent = planEvent;
+    public void configure(Navigation navigation, Runnable organizerCreate) {
+        configure(navigation, organizerCreate, null);
     }
 
-    public void setManagerPlanning(org.example.event.util.EventPlanning planning, List<org.example.event.model.Venue> venues) {
-        this.venues = venues;
-        setManagerPlanning(planning);
-    }
-
-    public void setManagerPlanning(org.example.event.util.EventPlanning planning) {
-        this.planning = planning;
-    }
-
-    public void setReadOnlyEvents(ObservableList<Event> events, ObservableList<Client> clients,
-                           Employee employee) {
-        readOnly = true;
-        setEvents(events, clients, List.of(employee));
-    }
-
-    public void setEvents(ObservableList<Event> events, ObservableList<Client> clients, List<Employee> employees) {
-        this.events = events;
-        this.clients = clients;
-        this.employees = employees;
+    public void configure(Navigation navigation, Runnable organizerCreate, java.util.function.Consumer<Event> openPlanning) {
+        this.openPlanning = openPlanning;
+        this.navigation = navigation;
+        this.createEvent = organizerCreate;
+        role = navigation.currentUser().role();
         bind(eventIdColumn, Event::id);
         bind(eventNameColumn, Event::name);
-        bind(eventClientColumn, event -> EventDialogs.clientName(clients, event.clientKey()));
+        bind(eventClientColumn, event -> clientName(event));
         bind(eventTimeColumn, event -> event.startTime() + " – " + event.endTime());
-        bind(eventVenueColumn, event -> planning == null ? "" : planning.venueName(event));
+        bind(eventVenueColumn, event -> venueName(event));
         bind(eventStatusColumn, Event::status);
         bind(eventDateColumn, Event::date);
         bind(eventBudgetColumn, Event::budget);
@@ -104,21 +92,18 @@ public class EventsController {
                     details);
 
             {
-                if (!readOnly) {
-                    menu.getItems().addAll(edit, delete);
-                    if (planning != null) {
-                        MenuItem assign = new MenuItem("Assign Organizer");
-                        assign.setOnAction(action -> assignOrganizer(getItem()));
-                        menu.getItems().add(2, assign);
-                    }
-                }
-                if (planEvent != null) {
+                if (role == Role.MANAGER) {
+                    MenuItem assign = new MenuItem("Assign Organizer");
+                    assign.setOnAction(action -> assignOrganizer(getItem()));
+                    menu.getItems().addAll(edit, assign, delete);
+                } else if (role == Role.ORGANIZER && openPlanning != null) {
+                    menu.getItems().add(edit);
                     MenuItem plan = new MenuItem("Event Planning");
-                    plan.setOnAction(action -> planEvent.accept(getItem()));
+                    plan.setOnAction(action -> { if (getItem() != null) openPlanning.accept(getItem()); });
                     menu.getItems().add(plan);
                 }
                 menu.getStyleClass().add("client-actions");
-                details.setOnAction(action -> EventDialogs.showDetails(eventTable.getScene().getWindow(), getItem(), clients, employees, planning, !readOnly || planEvent != null));
+                details.setOnAction(action -> showDetails(getItem()));
                 edit.setOnAction(action -> showEditor(getItem()));
                 delete.setOnAction(action -> confirmDelete(getItem()));
             }
@@ -144,9 +129,8 @@ public class EventsController {
             eventClientColumn.setPrefWidth(eventClientColumn.getMinWidth() + extra * 0.3);
             eventVenueColumn.setPrefWidth(eventVenueColumn.getMinWidth() + extra * 0.3);
         });
-        Label empty = new Label("No matching events found.");
-        empty.getStyleClass().add("management-empty");
-        eventTable.setPlaceholder(empty);
+        placeholder.getStyleClass().add("management-empty");
+        eventTable.setPlaceholder(placeholder);
         eventStatusFilter.getItems().setAll(ALL_STATUS);
         eventStatusFilter.getItems().addAll(Event.STATUSES);
         eventStatusFilter.setValue(ALL_STATUS);
@@ -168,12 +152,57 @@ public class EventsController {
             refreshSummary(events);
             refreshTable();
         });
-        clients.addListener((ListChangeListener<Client>) change -> {
-            refreshTable();
-            eventTable.refresh();
-        });
         refreshSummary(events);
         refreshTable();
+    }
+
+    public void reload(Integer selectedId) {
+        int token = ++request;
+        var actor = navigation.currentUser();
+        var scene = eventTable.getScene();
+        placeholder.setText("Loading events…");
+        navigation.manage(scene, () -> dao.list(actor), rows -> {
+            if (token != request) return;
+            records = rows.stream().collect(java.util.stream.Collectors.toMap(row -> row.event().key(), Function.identity()));
+            placeholder.setText("No matching events found.");
+            events.setAll(rows.stream().map(EventDAO.Row::event).toList());
+            if (selectedId != null) {
+                eventTable.getItems().stream().filter(event -> selectedId.equals(event.key())).findFirst().ifPresent(event -> {
+                    eventTable.getSelectionModel().select(event);
+                    eventTable.scrollTo(event);
+                });
+            }
+        }, error -> {
+            if (token != request) return;
+            events.clear();
+            records = java.util.Map.of();
+            placeholder.setText(error);
+        });
+    }
+
+    private String clientName(Event event) {
+        var row = records.get(event.key());
+        return row == null ? "" : row.client();
+    }
+
+    private String venueName(Event event) {
+        var row = records.get(event.key());
+        return row == null ? "" : row.venue();
+    }
+
+    private void showDetails(Event event) {
+        if (event == null) return;
+        var scene = eventTable.getScene();
+        var actor = navigation.currentUser();
+        navigation.manage(scene, () -> dao.findDetails(actor, event.key()), details -> {
+            if (scene == eventTable.getScene()) EventDialogs.showDetails(scene.getWindow(), details, role != Role.EMPLOYEE);
+        }, error -> feedback(scene, "Event Details", error));
+    }
+
+    private void feedback(javafx.scene.Scene scene, String title, String error) {
+        if (navigation.currentUser() != null && scene == eventTable.getScene()) {
+            ManagementDialogs.blocked(scene.getWindow(), title, error);
+        }
     }
 
     private static <T> TableCell<Event, T> textCell(Function<T, String> formatter) {
@@ -207,7 +236,7 @@ public class EventsController {
         YearMonth selection = eventMonthFilter.getValue();
         eventMonthFilter.getItems().setAll(events.stream().map(event -> YearMonth.from(event.date())).distinct().sorted().toList());
         eventMonthFilter.setValue(eventMonthFilter.getItems().contains(selection) ? selection : null);
-        LocalDate today = LocalDate.now();
+        LocalDate today = EventDAO.today();
         totalEvents.setText(Integer.toString(events.size()));
         upcomingEvents.setText(Long.toString(events.stream().filter(e -> !e.date().isBefore(today) && !e.status().equals("Cancelled")).count()));
         completedEvents.setText(Long.toString(events.stream().filter(e -> e.status().equals("Completed")).count()));
@@ -225,7 +254,7 @@ public class EventsController {
         YearMonth month = eventMonthFilter.getValue();
         var results = events.stream().filter(event -> (status == null || status.equals(ALL_STATUS) || status.equals(event.status()))
                 && (month == null || month.equals(YearMonth.from(event.date())))
-                && List.of(event.name(), event.id(), EventDialogs.clientName(clients, event.clientKey()), planning == null ? "" : planning.venueName(event))
+                && List.of(event.name(), event.id(), clientName(event), venueName(event))
                 .stream().anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(query)));
         var comparator = eventTable.getComparator();
         eventTable.getItems().setAll((comparator == null ? results : results.sorted(comparator)).toList());
@@ -243,63 +272,75 @@ public class EventsController {
     }
 
     private void showEditor(Event existing) {
-        if (readOnly) {
-            return;
-        }
-        LocalDate today = LocalDate.now();
+        if (role != Role.MANAGER && (role != Role.ORGANIZER || existing == null)) return;
+        LocalDate today = EventDAO.today();
         YearMonth month = eventMonthFilter.getValue();
         LocalDate initialDate = month == null || month.equals(YearMonth.from(today)) ? today : month.atDay(1);
-        EventDialogs.edit(eventTable.getScene().getWindow(), existing, initialDate, events, clients, employees, venues, planning).ifPresent(event -> {
-            int row = eventTable.getItems().indexOf(event);
-            if (row >= 0) {
-                eventTable.getSelectionModel().select(row);
-                eventTable.scrollTo(row);
+        var scene = eventTable.getScene();
+        var actor = navigation.currentUser();
+        navigation.manage(scene, () -> dao.formChoices(actor), choices -> {
+            if (scene == eventTable.getScene()) {
+                EventDialogs.edit(scene, navigation, dao, existing, initialDate, choices).ifPresent(event -> reload(event.key()));
             }
-        });
+        }, error -> feedback(scene, "Event", error));
     }
 
     private void assignOrganizer(Event event) {
-        ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
-        Dialog<Boolean> dialog = ManagementDialogs.open(eventTable.getScene().getWindow(), "Assign Organizer", save, ButtonType.CANCEL);
-        ComboBox<String> choice = new ComboBox<>();
-        List<Employee> organizers = employees.stream().filter(employee -> Employee.ACTIVE.equals(employee.status())
-                && Employee.ORGANIZER.equals(employee.role())).toList();
-        organizers.forEach(employee -> choice.getItems().add(employee.fullName() + " · " + employee.id()));
-        choice.getSelectionModel().select(0);
-        for (int i = 0; i < organizers.size(); i++) {
-            if (organizers.get(i).key().equals(planning.organizerKey(event))) choice.getSelectionModel().select(i);
-        }
-        choice.getStyleClass().add("dashboard-picker");
-        var form = ManagementDialogs.fields();
-        form.addRow(0, new Label("Organizer"), choice);
-        dialog.getDialogPane().setContent(form);
-        dialog.setResultConverter(button -> button == save);
-        if (dialog.showAndWait().orElse(false)) {
-            int selected = choice.getSelectionModel().getSelectedIndex();
-            if (selected >= 0) planning.assign(event, organizers.get(selected));
-            eventTable.refresh();
-        }
+        if (event == null) return;
+        var scene = eventTable.getScene();
+        var actor = navigation.currentUser();
+        navigation.manage(scene, () -> dao.formChoices(actor), choices -> {
+            if (scene != eventTable.getScene()) return;
+            var organizers = choices.organizers();
+            ButtonType save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+            Dialog<Event> dialog = ManagementDialogs.open(scene.getWindow(), "Assign Organizer", save, ButtonType.CANCEL);
+            ComboBox<String> choice = new ComboBox<>();
+            organizers.forEach(employee -> choice.getItems().add(employee.fullName() + " · " + employee.id()));
+            choice.getSelectionModel().select(0);
+            for (int i = 0; i < organizers.size(); i++) {
+                if (organizers.get(i).key().equals(event.organizerId())) choice.getSelectionModel().select(i);
+            }
+            choice.getStyleClass().add("dashboard-picker");
+            var form = ManagementDialogs.fields();
+            var error = new Label();
+            error.getStyleClass().add("client-form-error");
+            error.setWrapText(true);
+            form.addRow(0, new Label("Organizer"), choice);
+            form.add(error, 0, 1, 2, 1);
+            dialog.getDialogPane().setContent(form);
+            ManagementDialogs.saveAsync(dialog, save, error, scene, navigation, () -> {
+                int selected = choice.getSelectionModel().getSelectedIndex();
+                if (selected < 0) throw new IllegalArgumentException("Select an active organizer.");
+                Employee organizer = organizers.get(selected);
+                return () -> dao.assignOrganizer(actor, event, organizer.key());
+            });
+            dialog.showAndWait().ifPresent(updated -> reload(updated.key()));
+        }, error -> feedback(scene, "Assign Organizer", error));
     }
 
     private void confirmDelete(Event event) {
-        if (readOnly) {
-            return;
-        }
-        ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
-        if (planning != null && planning.hasDependencies(event)) {
-            ManagementDialogs.blocked(eventTable.getScene().getWindow(), "Delete Event",
-                    "This event has tickets or vendor bookings. You can cancel it to preserve its history.");
-            return;
-        }
-        Dialog<ButtonType> dialog = ManagementDialogs.open(eventTable.getScene().getWindow(), "Delete Event", delete, ButtonType.CANCEL);
-        Label message = new Label("Are you sure you want to delete " + event.name() + "?");
-        message.setWrapText(true);
-        message.getStyleClass().add("client-delete-message");
-        dialog.getDialogPane().setContent(message);
-        ((Button) dialog.getDialogPane().lookupButton(delete)).setDefaultButton(false);
-        ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
-        dialog.showAndWait().filter(delete::equals).ifPresent(button -> {
-            planning.deleteEvent(event);
-        });
+        if (event == null || role != Role.MANAGER) return;
+        var scene = eventTable.getScene();
+        var actor = navigation.currentUser();
+        navigation.manage(scene, () -> dao.checkDependencies(actor, event), blocked -> {
+            if (scene != eventTable.getScene()) return;
+            if (blocked) {
+                feedback(scene, "Delete Event", EventDAO.deletionMessage(event));
+                return;
+            }
+            ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
+            Dialog<Event> dialog = ManagementDialogs.open(scene.getWindow(), "Delete Event", delete, ButtonType.CANCEL);
+            Label message = new Label("Are you sure you want to delete " + event.name() + "?");
+            message.setWrapText(true);
+            message.getStyleClass().add("client-delete-message");
+            Label error = new Label();
+            error.getStyleClass().add("client-form-error");
+            error.setWrapText(true);
+            dialog.getDialogPane().setContent(new javafx.scene.layout.VBox(8, message, error));
+            ((Button) dialog.getDialogPane().lookupButton(delete)).setDefaultButton(false);
+            ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
+            ManagementDialogs.saveAsync(dialog, delete, error, scene, navigation, () -> () -> dao.delete(actor, event));
+            dialog.showAndWait().ifPresent(deleted -> reload(null));
+        }, error -> feedback(scene, "Delete Event", error));
     }
 }

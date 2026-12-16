@@ -1,0 +1,361 @@
+<!-- Created with Jaspersoft Studio version 7.1.1.final using JasperReports Library version 7.1.1-e809d955  -->
+<jasperReport name="EventFinancialReport.jrxml " language="java" dpi="72" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f34483fc-3296-41e5-a68c-54860b96b432" summaryWithPageHeaderAndFooter="true">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="DetailRow" mode="Opaque" backcolor="#FFFFFF">
+		<conditionalStyle backcolor="#FCF5F7">
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="ProfitRow" style="DetailRow" forecolor="#573B40">
+		<conditionalStyle forecolor="#2F6245" backcolor="#EDF4EE">
+			<conditionExpression><![CDATA[$F{net_profit} != null && $F{net_profit}.signum() > 0]]></conditionExpression>
+		</conditionalStyle>
+		<conditionalStyle forecolor="#B91C1C" backcolor="#FBE9EC">
+			<conditionExpression><![CDATA[$F{net_profit} != null && $F{net_profit}.signum() < 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<style name="ProfitTotal" mode="Opaque" backcolor="#F5E5E8" forecolor="#573B40">
+		<conditionalStyle forecolor="#2F6245">
+			<conditionExpression><![CDATA[$V{Total_net_profit}.signum() > 0]]></conditionExpression>
+		</conditionalStyle>
+		<conditionalStyle forecolor="#B91C1C">
+			<conditionExpression><![CDATA[$V{Total_net_profit}.signum() < 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<parameter name="REPORT_LOGO" class="java.net.URL"/>
+	<parameter name="EVENT_ID" class="java.lang.Integer"/>
+	<parameter name="EVENT_STATUS" class="java.lang.String"/>
+	<parameter name="DATE_FROM" class="java.sql.Date"/>
+	<parameter name="DATE_TO" class="java.sql.Date"/>
+	<query language="SQL"><![CDATA[
+SELECT f.title, f.budget, f.client_paid_amount, f.remaining_balance,
+       f.ticket_revenue, f.total_expenses, f.net_profit
+FROM aura_events.vw_event_financial_summary f
+JOIN aura_events.event e ON e.event_id = f.event_id
+WHERE (CAST($P{EVENT_ID} AS integer) IS NULL OR e.event_id = $P{EVENT_ID})
+  AND (CAST($P{EVENT_STATUS} AS text) IS NULL OR e.status = $P{EVENT_STATUS})
+  AND (CAST($P{DATE_FROM} AS date) IS NULL OR e.event_date >= $P{DATE_FROM})
+  AND (CAST($P{DATE_TO} AS date) IS NULL OR e.event_date <= $P{DATE_TO})
+ORDER BY f.event_id]]></query>
+	<field name="title" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="title"/>
+		<property name="com.jaspersoft.studio.field.label" value="title"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<field name="budget" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="budget"/>
+		<property name="com.jaspersoft.studio.field.label" value="budget"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<field name="client_paid_amount" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="client_paid_amount"/>
+		<property name="com.jaspersoft.studio.field.label" value="client_paid_amount"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<field name="remaining_balance" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="remaining_balance"/>
+		<property name="com.jaspersoft.studio.field.label" value="remaining_balance"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<field name="ticket_revenue" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ticket_revenue"/>
+		<property name="com.jaspersoft.studio.field.label" value="ticket_revenue"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<field name="total_expenses" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="total_expenses"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_expenses"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<field name="net_profit" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="net_profit"/>
+		<property name="com.jaspersoft.studio.field.label" value="net_profit"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="vw_event_financial_summary"/>
+	</field>
+	<variable name="Total_budget" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{budget}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_client_paid_amount" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{client_paid_amount}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_remaining_balance" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{remaining_balance}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_ticket_revenue" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{ticket_revenue}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_total_expenses" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{total_expenses}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="Total_net_profit" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{net_profit}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="260" splitType="Stretch">
+		<element kind="image" uuid="1f26e1ca-fc43-4dcf-8661-cd1fc2704500" x="188" y="5" width="180" height="140" hImageAlign="Center" vImageAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<expression><![CDATA[$P{REPORT_LOGO}]]></expression>
+		</element>
+		<element kind="line" uuid="4e062f00-27dd-499f-a912-62fa855f6203" x="105" y="155" width="345" height="1">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineColor="#D4AF37"/>
+		</element>
+		<element kind="staticText" uuid="6dc3d586-fccd-4c15-af65-d885726c2d56" key="report-title" x="0" y="155" width="555" height="40" forecolor="#7D3F49" markup="none" fontName="DejaVu Serif" fontSize="30.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4"/>
+			<text><![CDATA[Event Financial Report]]></text>
+		</element>
+		<element kind="rectangle" uuid="d1481639-cf62-438b-89dc-09698baadb2d" key="metadata-strip" x="20" y="208" width="515" height="34" backcolor="#F5E5E8" mode="Opaque" radius="17">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.0" lineColor="#FFFFFF"/>
+		</element>
+		<element kind="line" uuid="f52e16a6-0f18-4993-ab0e-3e023bfc4f0c" key="metadata-divider" x="277" y="215" width="1" height="20" forecolor="#D4AF37">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.65" lineColor="#C59C51"/>
+		</element>
+		<element kind="textField" uuid="5126f270-e224-4c3a-87aa-815f16f94c65" x="45" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<expression><![CDATA["Report Date: " + new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="7b35e402-605c-4c15-833d-4bc5adca55c9" x="290" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" evaluationTime="Report" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<expression><![CDATA["Total Events: " + $V{REPORT_COUNT}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<pageHeader splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageHeader>
+	<columnHeader height="42" splitType="Stretch">
+		<element kind="staticText" uuid="a02df346-6c89-464c-9b99-ee0f89b170a0" key="header-title" x="0" y="0" width="119" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Event Name]]></text>
+		</element>
+		<element kind="staticText" uuid="80ec4d2e-b422-4689-80d5-e90bd16dc57b" key="header-budget" x="119" y="0" width="65" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Budget]]></text>
+		</element>
+		<element kind="staticText" uuid="e251243c-5049-4b7e-8ddd-61ac40f0d3b1" key="header-client_paid_amount" x="184" y="0" width="75" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Client
+Paid Amount]]></text>
+		</element>
+		<element kind="staticText" uuid="f8d2713f-b444-4cad-8b49-409c186004c5" key="header-remaining_balance" x="259" y="0" width="79" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Remaining
+Balance]]></text>
+		</element>
+		<element kind="staticText" uuid="f4ff93df-be93-4779-804a-16bb73d03420" key="header-ticket_revenue" x="338" y="0" width="68" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Ticket
+Revenue]]></text>
+		</element>
+		<element kind="staticText" uuid="e48f5bed-7dba-42f0-980b-f3de17ad725c" key="header-total_expenses" x="406" y="0" width="75" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Total
+Expenses]]></text>
+		</element>
+		<element kind="staticText" uuid="2167cbda-fa8e-4b2d-8d3f-120d2ed40484" key="header-net_profit" x="481" y="0" width="74" height="42" forecolor="#7D3F49" backcolor="#F0D1DA" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Net
+Profit]]></text>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnHeader>
+	<detail>
+		<band height="35" splitType="Prevent">
+			<element kind="textField" uuid="aaaaad93-af01-483a-b9b7-885dcf3d25eb" key="detail-title" textAdjust="StretchHeight" x="0" y="0" width="119" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Serif" fontSize="10.0" bold="true" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{title}]]></expression>
+			</element>
+			<element kind="textField" uuid="1d6d4baf-20d9-4156-b2cc-8f665d571dc5" key="detail-budget" x="119" y="0" width="65" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="false" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{budget}]]></expression>
+			</element>
+			<element kind="textField" uuid="b6c93d64-0e22-41ff-bdf0-131c66a0c995" key="detail-client_paid_amount" x="184" y="0" width="75" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="false" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{client_paid_amount}]]></expression>
+			</element>
+			<element kind="textField" uuid="ae6dfeac-9cfd-4691-ac3e-010f65436251" key="detail-remaining_balance" x="259" y="0" width="79" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="false" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{remaining_balance}]]></expression>
+			</element>
+			<element kind="textField" uuid="e66b3f1f-1bf8-4155-ba83-75fbf42ecae2" key="detail-ticket_revenue" x="338" y="0" width="68" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="false" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{ticket_revenue}]]></expression>
+			</element>
+			<element kind="textField" uuid="3739b906-1300-46b0-acc0-f9f8c4384a21" key="detail-total_expenses" x="406" y="0" width="75" height="35" forecolor="#573B40" style="DetailRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="false" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{total_expenses}]]></expression>
+			</element>
+			<element kind="textField" uuid="3084d32e-0961-43b5-bd9a-163b87d71f23" key="detail-net_profit" x="481" y="0" width="74" height="35" style="ProfitRow" stretchType="ContainerHeight" fontName="DejaVu Sans" fontSize="9.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+					<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+				</box>
+				<expression><![CDATA[$F{net_profit}]]></expression>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<columnFooter splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnFooter>
+	<pageFooter height="42" splitType="Stretch">
+		<element kind="line" uuid="5870637a-dbf5-4eef-9f2d-9d2e690cd3bc" key="footer-rule" x="0" y="4" width="555" height="1" forecolor="#D4AF37">
+			<pen lineWidth="0.75" lineColor="#D4AF37"/>
+		</element>
+		<element kind="textField" uuid="208c8167-403e-4441-ac7b-2e2494733cd6" key="footer-current-page" x="215" y="9" width="78" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Page " + $V{PAGE_NUMBER} + " of"]]></expression>
+		</element>
+		<element kind="textField" uuid="22b271b9-880f-4da3-9aba-5ecfdf3b6aea" key="footer-total-pages" x="296" y="9" width="44" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" evaluationTime="Report" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[$V{PAGE_NUMBER}.toString()]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
+	<summary height="42" splitType="Prevent">
+		<element kind="staticText" uuid="84aa0a80-7d24-499c-82d3-982ee9cd6408" key="totals-label" x="0" y="0" width="119" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Serif" fontSize="10.0" bold="true" hTextAlign="Left" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<text><![CDATA[Totals]]></text>
+		</element>
+		<element kind="textField" uuid="c50f7ac0-645b-4573-8650-755b5c866dc7" key="total-budget" x="119" y="0" width="65" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_budget}]]></expression>
+		</element>
+		<element kind="textField" uuid="d8fe8ee3-2dcd-4775-b17f-69daa1190003" key="total-client_paid_amount" x="184" y="0" width="75" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_client_paid_amount}]]></expression>
+		</element>
+		<element kind="textField" uuid="e0923850-66bd-4aca-9c2e-3de00c9bb15a" key="total-remaining_balance" x="259" y="0" width="79" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_remaining_balance}]]></expression>
+		</element>
+		<element kind="textField" uuid="bed5b532-e00e-4b35-9126-02567e6b4d48" key="total-ticket_revenue" x="338" y="0" width="68" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_ticket_revenue}]]></expression>
+		</element>
+		<element kind="textField" uuid="40d5d018-35c0-46c0-919a-377a8a975d9c" key="total-total_expenses" x="406" y="0" width="75" height="36" forecolor="#7D3F49" backcolor="#F5E5E8" mode="Opaque" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_total_expenses}]]></expression>
+		</element>
+		<element kind="textField" uuid="c5d45fcd-23b8-4319-aed7-efcd97885703" key="total-net_profit" x="481" y="0" width="74" height="36" style="ProfitTotal" fontName="DejaVu Sans" fontSize="8.0" pattern="'₪'#,##0.00;-'₪'#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+			<box topPadding="1" leftPadding="2" bottomPadding="1" rightPadding="2">
+				<pen lineWidth="0.35" lineColor="#DDCDD1"/>
+			</box>
+			<expression><![CDATA[$V{Total_net_profit}]]></expression>
+		</element>
+		<element kind="line" uuid="86ab3f52-d128-4c1d-a141-8c37acdeb6c3" key="totals-top-rule" x="0" y="0" width="555" height="1" forecolor="#C59C51">
+			<pen lineWidth="1.0" lineColor="#C59C51"/>
+		</element>
+	</summary>
+	<noData height="794" splitType="Prevent">
+		<element kind="image" uuid="d10fc4f3-4d8b-49df-acfa-170024b19987" x="188" y="5" width="180" height="140" hImageAlign="Center" vImageAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<expression><![CDATA[$P{REPORT_LOGO}]]></expression>
+		</element>
+		<element kind="line" uuid="116d8e21-1a31-46f3-89f2-177305296c5c" x="105" y="155" width="345" height="1">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<pen lineColor="#D4AF37"/>
+		</element>
+		<element kind="staticText" uuid="2a972e9b-fbdc-4cea-b6f1-cb2144237c59" key="empty-report-title" x="0" y="155" width="555" height="40" forecolor="#7D3F49" markup="none" fontName="DejaVu Serif" fontSize="30.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box topPadding="1" leftPadding="4" bottomPadding="1" rightPadding="4"/>
+			<text><![CDATA[Event Financial Report]]></text>
+		</element>
+		<element kind="rectangle" uuid="ecdb335c-b987-4405-95ba-a0746a02c674" key="empty-metadata-strip" x="20" y="208" width="515" height="34" backcolor="#F5E5E8" mode="Opaque" radius="17">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.0" lineColor="#FFFFFF"/>
+		</element>
+		<element kind="line" uuid="d3f806e6-2439-4875-bc18-3bd4429bbf98" key="empty-metadata-divider" x="277" y="215" width="1" height="20" forecolor="#D4AF37">
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<pen lineWidth="0.65" lineColor="#C59C51"/>
+		</element>
+		<element kind="textField" uuid="61cbd4ea-62e7-4205-81f6-de200437910b" x="45" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<expression><![CDATA["Report Date: " + new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="3ecd39b5-798f-41a0-bc8f-3b4372108bd5" x="290" y="210" width="220" height="30" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<expression><![CDATA["Total Events: 0"]]></expression>
+		</element>
+		<element kind="staticText" uuid="98c4e283-5e4f-4495-a2a1-c424b9805595" key="no-data-message" x="0" y="300" width="555" height="45" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No data available]]></text>
+		</element>
+		<element kind="line" uuid="3436c43c-c2ed-4953-96bb-04d27dda8a27" key="empty-footer-rule" x="0" y="764" width="555" height="1" forecolor="#D4AF37">
+			<pen lineWidth="0.75" lineColor="#D4AF37"/>
+		</element>
+		<element kind="textField" uuid="ff1d139d-b6ca-40a7-bf1a-41b0edb560a9" key="empty-footer-current-page" x="215" y="769" width="78" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Page 1 of"]]></expression>
+		</element>
+		<element kind="textField" uuid="09848fed-1df0-46ba-a1d1-9592d6f1004a" key="empty-footer-total-pages" x="296" y="769" width="44" height="24" forecolor="#7D3F49" fontName="DejaVu Serif" fontSize="9.0" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA["1"]]></expression>
+		</element>
+	</noData>
+</jasperReport>

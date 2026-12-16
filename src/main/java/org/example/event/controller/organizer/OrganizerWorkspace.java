@@ -1,6 +1,7 @@
 package org.example.event.controller.organizer;
 
-import javafx.collections.FXCollections;
+import org.example.event.dao.EventDAO;
+import org.example.event.controller.shared.ManagementDialogs;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -12,8 +13,6 @@ import javafx.scene.layout.BorderPane;
 import org.example.event.controller.manager.ClientsController;
 import org.example.event.controller.shared.EventsController;
 import org.example.event.model.Event;
-import org.example.event.model.User;
-import org.example.event.util.ApplicationData;
 import org.example.event.util.Navigation;
 
 import java.io.IOException;
@@ -22,18 +21,17 @@ public final class OrganizerWorkspace {
     private static final PseudoClass ACTIVE = PseudoClass.getPseudoClass("active");
     private final Scene scene;
     private final Navigation navigation;
-    private final ApplicationData data;
-    private final User user;
     private final ScrollPane content = new ScrollPane();
     private AnchorPane sidebar;
     private Integer selectedEvent;
     private PlanningCategory selectedCategory = PlanningCategory.SPEAKER;
     private PlanningController activePlanning;
+    private record CachedPage(Parent page, Object controller) {}
+    private final java.util.Map<String, CachedPage> pages = new java.util.HashMap<>();
+    private final PlanningPrice planningPrice = new PlanningPrice();
 
-    public OrganizerWorkspace(Scene scene, User user, ApplicationData data, Navigation navigation) {
+    public OrganizerWorkspace(Scene scene, Navigation navigation) {
         this.scene = scene;
-        this.user = user;
-        this.data = data;
         this.navigation = navigation;
     }
 
@@ -66,18 +64,13 @@ public final class OrganizerWorkspace {
 
     void open(String section) {
         switch (section) {
-            case "Dashboard" -> load(section, "OrganizerDashboard", (OrganizerDashboardController controller) ->
-                    controller.configure(this, data, user.employeeKey()));
-            case "Events" -> load(section, "Events", (EventsController controller) -> {
-                controller.setOrganizerActions(() -> createEvent(true), event -> planning(PlanningCategory.SPEAKER, event.key()));
-                controller.setManagerPlanning(data.planning);
-                controller.setEvents(FXCollections.observableArrayList(data.planning.assigned(user.employeeKey())),
-                        data.clients, data.employees);
-            });
+            case "Dashboard" -> load(section, "OrganizerDashboard", (OrganizerDashboardController controller) -> {})
+                    .reload(this, navigation, scene);
+            case "Events" -> openEvents(null);
             case "Clients" -> clients(false);
-            case "Venues" -> load(section, "Venues", (CatalogController controller) -> controller.configureVenues(data));
+            case "Venues" -> load(section, "Venues", (CatalogController controller) -> controller.configureVenues(navigation)).reload();
             case "My Profile" -> load(section, "MyProfile", (OrganizerProfileController controller) ->
-                    controller.configure(data, user, navigation::updateDisplayName));
+                    controller.configure(navigation, () -> {}));
             default -> throw new IllegalArgumentException("Unknown Organizer section: " + section);
         }
     }
@@ -85,15 +78,28 @@ public final class OrganizerWorkspace {
     void clients(boolean add) {
         ClientsController controller = load("Clients", "Clients", (ClientsController page) -> {
             page.restrictToOrganizer();
-            page.setData(data);
+            page.configure(navigation);
         });
+        controller.reload();
         if (add) controller.addClient();
     }
 
-    void createEvent(boolean fromEvents) {
-        PlanningDialogs.create(scene.getWindow(), data, user.employeeKey()).ifPresent(event -> {
-            if (fromEvents) open("Events");
-            else planning(PlanningCategory.SPEAKER, event.key());
+    private void openEvents(Integer selectedId) {
+        load("Events", "Events", (EventsController controller) -> controller.configure(navigation, this::createEvent, event -> planning(PlanningCategory.SPEAKER, event.key())))
+                .reload(selectedId);
+    }
+
+    void createEvent() {
+        var dao = new EventDAO();
+        var actor = navigation.currentUser();
+        var page = content.getContent();
+        navigation.manage(scene, () -> dao.formChoices(actor), choices -> {
+            if (page != content.getContent()) return;
+            PlanningDialogs.create(scene, navigation, dao, choices).ifPresent(event -> planning(PlanningCategory.SPEAKER, event.key()));
+        }, error -> {
+            if (navigation.currentUser() != null && page == content.getContent()) {
+                ManagementDialogs.blocked(scene.getWindow(), "New Planning Event", error);
+            }
         });
     }
 
@@ -107,7 +113,11 @@ public final class OrganizerWorkspace {
             case CATERING -> "EventPlanningCatering";
         };
         load("Event Planning", file, (PlanningController controller) ->
-                controller.configure(this, data, user.employeeKey(), kind, event));
+                controller.configure(this, navigation, kind)).load(event);
+    }
+
+    PlanningPrice planningPrice() {
+        return planningPrice;
     }
 
     void selectEvent(Event event) {
@@ -121,15 +131,23 @@ public final class OrganizerWorkspace {
             case DJ -> "VendorsDJs";
             case CATERING -> "VendorsFoodMenus";
         };
-        load("Vendor Directory", file, (CatalogController controller) -> controller.configureVendors(this, data, kind));
+        load("Vendor Directory", file, (CatalogController controller) -> controller.configureVendors(this, navigation, kind)).reload();
     }
 
+    @SuppressWarnings("unchecked")
     private <T> T load(String section, String file, java.util.function.Consumer<T> configure) {
         try {
-            var loader = new FXMLLoader(Navigation.resource("organizer/" + file + ".fxml"));
-            Parent page = loader.load();
-            T controller = loader.getController();
-            configure.accept(controller);
+            CachedPage cached = pages.get(file);
+            if (cached == null) {
+                var loader = new FXMLLoader(Navigation.resource("organizer/" + file + ".fxml"));
+                Parent page = loader.load();
+                T controller = loader.getController();
+                configure.accept(controller);
+                cached = new CachedPage(page, controller);
+                pages.put(file, cached);
+            }
+            Parent page = cached.page();
+            T controller = (T) cached.controller();
             activePlanning = controller instanceof PlanningController planning ? planning : null;
             content.setContent(page);
             content.setHvalue(0);

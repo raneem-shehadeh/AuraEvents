@@ -2,6 +2,9 @@ package org.example.event.controller.organizer;
 
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
+import javafx.scene.Scene;
+import org.example.event.util.Navigation;
+import java.util.concurrent.Callable;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
@@ -18,6 +21,30 @@ final class OrganizerDialogs {
                                 Supplier<T> saveAction) {
         var save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         Dialog<T> dialog = ManagementDialogs.open(owner, title, save, ButtonType.CANCEL);
+        var error = editorContent(dialog, labels, inputs);
+        dialog.setResultConverter(button -> null);
+        dialog.getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, action -> {
+            action.consume();
+            try {
+                dialog.setResult(saveAction.get());
+                dialog.close();
+            } catch (IllegalArgumentException exception) {
+                error.setText(exception.getMessage());
+            }
+        });
+        return dialog.showAndWait();
+    }
+
+    static <T> Optional<T> editAsync(Scene scene, String title, List<String> labels, List<? extends Node> inputs,
+                                     Navigation navigation, Supplier<Callable<T>> prepare) {
+        var save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        Dialog<T> dialog = ManagementDialogs.open(scene.getWindow(), title, save, ButtonType.CANCEL);
+        var error = editorContent(dialog, labels, inputs);
+        ManagementDialogs.saveAsync(dialog, save, error, scene, navigation, prepare);
+        return dialog.showAndWait();
+    }
+
+    private static Label editorContent(Dialog<?> dialog, List<String> labels, List<? extends Node> inputs) {
         GridPane form = ManagementDialogs.fields();
         form.getStyleClass().add("client-edit-form");
         for (int i = 0; i < labels.size(); i++) {
@@ -32,17 +59,7 @@ final class OrganizerDialogs {
         error.setWrapText(true);
         form.add(error, 0, inputs.size(), 2, 1);
         dialog.getDialogPane().setContent(form);
-        dialog.setResultConverter(button -> null);
-        dialog.getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, action -> {
-            action.consume();
-            try {
-                dialog.setResult(saveAction.get());
-                dialog.close();
-            } catch (IllegalArgumentException exception) {
-                error.setText(exception.getMessage());
-            }
-        });
-        return dialog.showAndWait();
+        return error;
     }
 
     static void details(Window owner, String title, List<String> labels, List<String> values) {

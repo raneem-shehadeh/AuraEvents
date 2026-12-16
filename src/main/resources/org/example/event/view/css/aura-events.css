@@ -819,3 +819,58 @@
     -fx-padding: 0 8 0 10;
 }
 #unpaidStatus.event-status-badge { -fx-background-radius: 30; -fx-padding: 3 9; -fx-font-weight: bold; }
+
+/* Manager report cards and preview */
+.report-card { -fx-padding: 17; }
+.report-card-icon-box {
+    -fx-background-color: #f4e2e6;
+    -fx-background-radius: 9;
+    -fx-min-width: 39;
+    -fx-min-height: 39;
+    -fx-max-width: 39;
+    -fx-max-height: 39;
+}
+.report-card-icon { -fx-fill: transparent; -fx-stroke: #7d3f49; -fx-stroke-width: 1.5; }
+.report-card-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #7d3f49; }
+.report-card-description { -fx-text-fill: #573b40; }
+.report-coming-soon { -fx-text-fill: #7d3f49; -fx-font-size: 11px; }
+.report-preview-scroll { -fx-background-color: #f4e2e6; }
+.report-preview-scroll > .viewport { -fx-background-color: #f4e2e6; }
+.report-filter-choice {
+    -fx-background-color: #fffaf9;
+    -fx-background-radius: 7;
+    -fx-border-color: #e8cdd3;
+    -fx-border-radius: 7;
+}
+.report-filter-choice:focused { -fx-border-color: #9b5b67; }
+
+.events-table .event-status-has-events,
+.client-fields > .event-status-has-events {
+    -fx-background-color: #e6f2e9;
+    -fx-text-fill: #2f6245;
+}
+
+.events-table .event-status-no-events,
+.client-fields > .event-status-no-events {
+    -fx-background-color: #ecebef;
+    -fx-text-fill: #5a5660;
+}
+
+.password-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: #d8c6cb;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 8;
+    -fx-cursor: hand;
+}
+.password-toggle-btn:hover {
+    -fx-background-color: #f6e4e9;
+}
+.password-toggle-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #7d3f49;
+    -fx-stroke-width: 1.6;
+    -fx-scale-x: 0.72;
+    -fx-scale-y: 0.72;
+}
