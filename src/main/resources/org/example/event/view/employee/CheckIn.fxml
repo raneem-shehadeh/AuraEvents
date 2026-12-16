@@ -10,7 +10,7 @@
          <SVGPath content="M2 3 V21 M5 3 V21 M9 3 V21 M14 3 V21 M17 3 V21 M22 3 V21" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          <Label text="Scan Ticket" styleClass="dashboard-section-title" />
       </HBox>
-      <Label text="Ticket Barcode" layoutX="23" layoutY="70" styleClass="finance-field-label" />
+      <Label text="Scan the ticket QR Code or enter its ticket code." layoutX="23" layoutY="70" styleClass="finance-field-label" />
       <TextField fx:id="barcode" promptText="Scan or type barcode" layoutX="22" layoutY="96" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="22" prefHeight="39" styleClass="dashboard-picker,internal-field" />
       <Button fx:id="searchButton" text="Search Ticket" layoutX="22" layoutY="154" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="22" prefHeight="45" styleClass="dashboard-action" />
    </AnchorPane>
@@ -25,72 +25,72 @@
       </HBox>
       <Button fx:id="confirmButton" text="Confirm Check-In" layoutX="22" layoutY="188" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="22" prefHeight="45" styleClass="dashboard-action" />
    </AnchorPane>
-   <AnchorPane layoutY="77" prefWidth="${(checkPane.width - 70) / 2}" prefHeight="497" AnchorPane.rightAnchor="25" styleClass="dashboard-card">
+   <AnchorPane layoutY="77" prefWidth="${(checkPane.width - 70) / 2}" prefHeight="497" minWidth="0" AnchorPane.rightAnchor="25" styleClass="dashboard-card">
       <HBox layoutX="15" layoutY="14" AnchorPane.leftAnchor="15" AnchorPane.rightAnchor="15" prefHeight="40" alignment="CENTER_LEFT" spacing="14" styleClass="internal-section-band">
          <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 11 V17 M12 7 V8" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          <Label text="Ticket Information" styleClass="dashboard-section-title" />
       </HBox>
-      <HBox layoutX="28" layoutY="74" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="74" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M2 3 V21 M5 3 V21 M9 3 V21 M14 3 V21 M17 3 V21 M22 3 V21" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Barcode" prefWidth="158" styleClass="finance-field-label" />
+         <Label text="Barcode" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
          <Label text="—" fx:id="ticketBarcodeLabel" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="113" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="113" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M3 5 H21 V21 H3 Z M3 10 H21 M7 2 V7 M17 2 V7" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Event" prefWidth="158" styleClass="finance-field-label" />
-         <Label text="—" fx:id="eventTitleLabel" styleClass="internal-detail" />
+         <Label text="Event" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
+         <Label text="—" fx:id="eventTitleLabel" minWidth="0" maxHeight="38" wrapText="true" HBox.hgrow="ALWAYS" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="152" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="152" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M16 7 A4 4 0 1 1 8 7 A4 4 0 1 1 16 7 Z M3 21 Q3 10 12 12 Q21 10 21 21" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Buyer Name" prefWidth="158" styleClass="finance-field-label" />
-         <Label text="—" fx:id="buyerNameLabel" styleClass="internal-detail" />
+         <Label text="Buyer Name" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
+         <Label text="—" fx:id="buyerNameLabel" minWidth="0" maxHeight="38" wrapText="true" HBox.hgrow="ALWAYS" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="191" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="191" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M2 5 H22 V9 Q17 12 22 15 V19 H2 V15 Q7 12 2 9 Z" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Ticket Type" prefWidth="158" styleClass="finance-field-label" />
+         <Label text="Ticket Type" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
          <Label text="—" fx:id="ticketTypeLabel" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="230" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="230" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M3 5 H21 V21 H3 Z M3 10 H21 M7 2 V7 M17 2 V7" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Event Date" prefWidth="158" styleClass="finance-field-label" />
+         <Label text="Event Date" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
          <Label text="—" fx:id="eventDateLabel" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="269" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="269" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 5 V12 L17 15" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Time" prefWidth="158" styleClass="finance-field-label" />
+         <Label text="Time" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
          <Label text="—" fx:id="eventTimeLabel" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="308" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="308" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M12 22 Q4 13 4 9 A8 8 0 1 1 20 9 Q20 13 12 22 Z M15 9 A3 3 0 1 1 9 9 A3 3 0 1 1 15 9" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Venue" prefWidth="158" styleClass="finance-field-label" />
-         <Label text="—" fx:id="venueLabel" styleClass="internal-detail" />
+         <Label text="Venue" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
+         <Label text="—" fx:id="venueLabel" minWidth="0" maxHeight="38" wrapText="true" HBox.hgrow="ALWAYS" styleClass="internal-detail" />
       </HBox>
-      <HBox layoutX="28" layoutY="347" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="347" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M6 12 L10 16 L18 8" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Check-In Status" prefWidth="158" styleClass="finance-field-label" />
+         <Label text="Check-In Status" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
          <Label text="—" fx:id="checkInStatusLabel" styleClass="event-status-badge" />
       </HBox>
-      <HBox layoutX="28" layoutY="386" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
+      <HBox AnchorPane.leftAnchor="28" AnchorPane.rightAnchor="16" layoutY="386" prefHeight="38" alignment="CENTER_LEFT" fillHeight="false" spacing="14">
          <StackPane prefWidth="27" prefHeight="32">
             <SVGPath content="M12 2 A10 10 0 1 1 11.99 2 Z M12 5 V12 L17 15" fill="TRANSPARENT" stroke="#7d3f49" strokeWidth="1.8" strokeLineJoin="ROUND" strokeLineCap="ROUND" scaleX="1" scaleY="1" />
          </StackPane>
-         <Label text="Check-In Time" prefWidth="158" styleClass="finance-field-label" />
+         <Label text="Check-In Time" prefWidth="105" minWidth="105" styleClass="finance-field-label" />
          <Label text="—" fx:id="checkInTimeLabel" styleClass="internal-detail" />
       </HBox>
    </AnchorPane>

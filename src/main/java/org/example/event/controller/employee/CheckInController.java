@@ -85,6 +85,8 @@ public final class CheckInController {
                         found.start(), found.end(), false);
                 display.run();
                 view.text("scanResult", "Checked In");
+                barcode.requestFocus();
+                barcode.selectAll();
             }, error -> {
                 barcode.setDisable(false);
                 lookup.setDisable(false);
@@ -95,6 +97,14 @@ public final class CheckInController {
                 if (navigation.currentUser() != null && "Ticket already checked in.".equals(error)) search.run();
             });
         });
-        return search;
+        return () -> {
+            search.run();
+            javafx.application.Platform.runLater(() -> {
+                if (workspace.showing(view) && !barcode.isDisabled()) {
+                    barcode.requestFocus();
+                    barcode.selectAll();
+                }
+            });
+        };
     }
 }

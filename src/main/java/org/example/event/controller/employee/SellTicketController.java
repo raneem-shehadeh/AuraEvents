@@ -153,6 +153,9 @@ public final class SellTicketController {
                 }
                 controls.run();
                 reload.run();
+                if (result.confirmed() != null && workspace.showing(view)) {
+                    TicketDocuments.saleSaved(workspace, result.confirmed(), event::requestFocus);
+                }
             }, error -> {
                 workspace.setTicketWritePending(false);
                 sell.setDisable(false);

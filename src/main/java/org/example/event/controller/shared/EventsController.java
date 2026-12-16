@@ -97,6 +97,7 @@ public class EventsController {
                     assign.setOnAction(action -> assignOrganizer(getItem()));
                     menu.getItems().addAll(edit, assign, delete);
                 } else if (role == Role.ORGANIZER && openPlanning != null) {
+                    menu.getItems().add(edit);
                     MenuItem plan = new MenuItem("Event Planning");
                     plan.setOnAction(action -> { if (getItem() != null) openPlanning.accept(getItem()); });
                     menu.getItems().add(plan);
@@ -271,7 +272,7 @@ public class EventsController {
     }
 
     private void showEditor(Event existing) {
-        if (role != Role.MANAGER) return;
+        if (role != Role.MANAGER && (role != Role.ORGANIZER || existing == null)) return;
         LocalDate today = EventDAO.today();
         YearMonth month = eventMonthFilter.getValue();
         LocalDate initialDate = month == null || month.equals(YearMonth.from(today)) ? today : month.atDay(1);

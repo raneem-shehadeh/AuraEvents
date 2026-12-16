@@ -263,6 +263,40 @@ public final class TicketDAO {
         }
     }
 
+    public record TicketDetails(String barcode, String buyer, String type, BigDecimal price, String payment,
+                                LocalDateTime soldAt, LocalDateTime checkedAt, String event, LocalDate date,
+                                LocalTime start, LocalTime end, String venue, String address, String admissionStatus) {}
+
+    public TicketDetails ownTicketDetails(User actor, int ticketId) throws SQLException {
+        try (var connection = read(actor);
+             var statement = connection.prepareStatement("""
+                     SELECT t.ticket_barcode, t.buyer_name, t.ticket_type, t.price, t.payment_method,
+                            t.sale_timestamp, t.check_in_time, e.title, e.event_date, e.start_time, e.end_time,
+                            v.venue_name, v.address,
+                            CASE WHEN e.status <> 'Confirmed' THEN e.status
+                                 WHEN e.event_date + e.end_time <= %s THEN 'Event ended'
+                                 ELSE 'Confirmed'
+                            END AS admission_status
+                     FROM aura_events.ticket t
+                     JOIN aura_events.event e ON e.event_id = t.event_id
+                     JOIN aura_events.venue v ON v.venue_id = e.venue_id
+                     WHERE t.ticket_id = ? AND t.sold_by_user_id = ?
+                     """.formatted(CLOCK))) {
+            statement.setInt(1, ticketId);
+            statement.setInt(2, actor.employeeKey());
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) throw new IllegalArgumentException("This ticket is unavailable in your sales.");
+                return new TicketDetails(rows.getString("ticket_barcode"), rows.getString("buyer_name"),
+                        rows.getString("ticket_type"), rows.getBigDecimal("price"), rows.getString("payment_method"),
+                        rows.getObject("sale_timestamp", LocalDateTime.class),
+                        rows.getObject("check_in_time", LocalDateTime.class), rows.getString("title"),
+                        rows.getObject("event_date", LocalDate.class), rows.getObject("start_time", LocalTime.class),
+                        rows.getObject("end_time", LocalTime.class), rows.getString("venue_name"), rows.getString("address"),
+                        rows.getString("admission_status"));
+            }
+        }
+    }
+
     public List<SaleRow> listOwnSales(User actor) throws SQLException {
         try (var connection = read(actor)) { return ownRows(connection, actor.employeeKey()); }
     }

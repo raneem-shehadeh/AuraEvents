@@ -1,6 +1,6 @@
 # Aura Events
 
-Aura Events is a JavaFX desktop application for event planning, staff and client management, ticket sales, attendance, and finance. Its Manager, Organizer, Employee, and Accountant workspaces use MVC and plain JDBC. PostgreSQL stores all business records and application accounts. The Manager Reports page is reserved for future JasperReports work.
+Aura Events is a JavaFX desktop application for event planning, staff and client management, ticket sales, attendance, and finance. Its Manager, Organizer, Employee, and Accountant workspaces use MVC and plain JDBC. PostgreSQL stores all business records and application accounts. The Manager Reports page generates filterable Event Financial and Ticket Sales & Attendance reports with preview, PDF export, and printing. All six Manager reports are available with optional filters.
 
 ## Prerequisites
 
@@ -74,6 +74,6 @@ In IntelliJ, open the folder containing `pom.xml`, load the Maven project, and s
 - **Permission denied**. Run the role script on the target database using its owner and confirm that `DB_USER` names that role.
 - **JavaFX dependency error**. Reload the Maven project and confirm both the project SDK and Maven runner use JDK 21.
 
-Use `.\mvnw.cmd clean verify` for the local regression suite. Keep credentials and local Run Configurations private.
+If you have the private local test suite and its POM, run `.\mvnw.cmd -f pom.local-tests.xml clean verify`. Keep credentials and local Run Configurations private.
 
 License — [MIT](LICENSE).

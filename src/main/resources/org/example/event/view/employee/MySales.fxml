@@ -50,8 +50,10 @@
          </items>
       </ComboBox>
    </AnchorPane>
-   <Label fx:id="salesCountLabel" layoutY="276" AnchorPane.rightAnchor="26" text="—" styleClass="dashboard-caption" />
+   <Label fx:id="salesCountLabel" layoutY="276" AnchorPane.rightAnchor="157" text="—" styleClass="dashboard-caption" />
    <Label layoutX="22" layoutY="275" text="Sold Tickets" styleClass="dashboard-section-title" />
+   <Button fx:id="viewSoldTicket" text="View Ticket" layoutY="270" prefHeight="29" prefWidth="119" AnchorPane.rightAnchor="26" styleClass="client-dialog-primary" />
+   <Label fx:id="salesTicketFeedback" layoutY="306" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="26" visible="false" styleClass="client-form-error" />
    <TableView fx:id="salesTable" layoutX="22" layoutY="304" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="26" prefHeight="271" AnchorPane.topAnchor="304" styleClass="events-table,management-table" AnchorPane.bottomAnchor="22">
       <fx:define></fx:define>
       <columnResizePolicy>
