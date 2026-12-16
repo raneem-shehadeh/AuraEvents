@@ -349,7 +349,7 @@ $$;
 CREATE FUNCTION aura_events.valid_phone(value text) RETURNS boolean
 LANGUAGE sql IMMUTABLE STRICT AS $$
     SELECT value = aura_events.clean_text(value) AND value ~ '^[+]?[0-9 ()-]+$'
-       AND char_length(regexp_replace(value, '[^0-9]', '', 'g')) BETWEEN 7 AND 15
+       AND char_length(regexp_replace(value, '[^0-9]', '', 'g')) BETWEEN 7 AND 10
 $$;
 
 CREATE FUNCTION aura_events.normal_barcode(value text) RETURNS text
