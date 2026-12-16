@@ -46,7 +46,7 @@ public final class SchemaValidation {
     }
 
     public static String email(String value) {
-        String email = required(value, "Email");
+        String email = required(value, "Email").toLowerCase(java.util.Locale.ROOT);
         if (!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))
             throw new IllegalArgumentException("Enter a valid email address.");
         return email;

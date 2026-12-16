@@ -77,14 +77,16 @@ public class EmployeesController {
         actions.setCellFactory(ignored -> new TableCell<>() {
             private final MenuItem details = new MenuItem("View Details");
             private final MenuItem edit = new MenuItem("Edit");
-            private final MenuItem delete = new MenuItem("Delete");
-            private final MenuButton menu = new MenuButton("Actions", null, details, edit, delete);
+            private final MenuItem delete = new MenuItem("Deactivate");
+            private final MenuItem permanentDelete = new MenuItem("Delete");
+            private final MenuButton menu = new MenuButton("Actions", null, details, edit, delete, permanentDelete);
 
             {
                 menu.getStyleClass().add("client-actions");
                 details.setOnAction(event -> showDetails(getItem()));
                 edit.setOnAction(event -> showEditor(getItem()));
                 delete.setOnAction(event -> confirmDelete(getItem()));
+                permanentDelete.setOnAction(event -> confirmPermanentDelete(getItem()));
             }
 
             @Override
@@ -202,6 +204,30 @@ public class EmployeesController {
         TextField employeeId = new TextField(existing == null ? "Generated on save" : existing.id());
         employeeId.setEditable(false);
         PasswordField password = new PasswordField();
+        TextField visiblePassword = new TextField();
+        visiblePassword.textProperty().bindBidirectional(password.textProperty());
+        visiblePassword.setVisible(false);
+        visiblePassword.setManaged(false);
+        password.managedProperty().bind(password.visibleProperty());
+        visiblePassword.managedProperty().bind(visiblePassword.visibleProperty());
+        javafx.scene.shape.SVGPath eyeIcon = new javafx.scene.shape.SVGPath();
+        eyeIcon.setContent("M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zm11-4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z");
+        eyeIcon.getStyleClass().add("password-toggle-icon");
+        Button togglePassword = new Button();
+        togglePassword.setGraphic(eyeIcon);
+        togglePassword.getStyleClass().add("password-toggle-btn");
+        togglePassword.setFocusTraversable(false);
+        togglePassword.setTooltip(new Tooltip("Show password"));
+        togglePassword.setOnAction(e -> {
+            boolean show = !visiblePassword.isVisible();
+            visiblePassword.setVisible(show);
+            password.setVisible(!show);
+            togglePassword.setTooltip(new Tooltip(show ? "Hide password" : "Show password"));
+        });
+        javafx.scene.layout.StackPane passwordStack = new javafx.scene.layout.StackPane(password, visiblePassword);
+        javafx.scene.layout.HBox.setHgrow(passwordStack, javafx.scene.layout.Priority.ALWAYS);
+        javafx.scene.layout.HBox passwordBox = new javafx.scene.layout.HBox(6, passwordStack, togglePassword);
+        passwordBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         TextField givenName = new TextField(existing == null ? "" : existing.firstName());
         TextField familyName = new TextField(existing == null ? "" : existing.lastName());
         TextField address = new TextField(existing == null ? "" : existing.email());
@@ -224,7 +250,7 @@ public class EmployeesController {
         GridPane form = ManagementDialogs.fields();
         form.getStyleClass().add("client-edit-form");
         addRows(form, List.of(employeeId, givenName, familyName, address, telephone, position, date, accountStatus));
-        if (existing == null) form.addRow(8, new Label("Initial password"), password);
+        if (existing == null) form.addRow(8, new Label("Initial password"), passwordBox);
         form.add(error, 0, 9, 2, 1);
         dialog.getDialogPane().setContent(form);
         ManagementDialogs.saveAsync(dialog, save, error, table.getScene(), navigation, () -> {
@@ -287,5 +313,27 @@ public class EmployeesController {
             return () -> dao.setStaffActive(actor, employee, activating);
         });
         dialog.showAndWait().ifPresent(updated -> reload());
+    }
+
+    private void confirmPermanentDelete(Employee employee) {
+        ButtonType apply = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
+        Dialog<Employee> dialog = ManagementDialogs.open(table.getScene().getWindow(), "Delete Employee", apply, ButtonType.CANCEL);
+        Label message = new Label("Permanently delete " + employee.fullName() + "? This cannot be undone.");
+        message.setWrapText(true);
+        message.getStyleClass().add("client-delete-message");
+        Label feedback = new Label();
+        feedback.setWrapText(true);
+        feedback.getStyleClass().add("client-form-error");
+        dialog.getDialogPane().setContent(new javafx.scene.layout.VBox(8, message, feedback));
+        ((Button) dialog.getDialogPane().lookupButton(apply)).setDefaultButton(false);
+        ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
+        ManagementDialogs.saveAsync(dialog, apply, feedback, table.getScene(), navigation, () -> {
+            var actor = navigation.currentUser();
+            return () -> {
+                dao.deleteStaff(actor, employee);
+                return employee;
+            };
+        });
+        dialog.showAndWait().ifPresent(removed -> reload());
     }
 }

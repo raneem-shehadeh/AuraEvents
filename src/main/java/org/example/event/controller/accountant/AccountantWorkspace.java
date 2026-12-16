@@ -30,6 +30,9 @@ public final class AccountantWorkspace {
     private Node dashboard;
     private AccountantViews dashboardView;
     private Integer vendorEvent;
+    private record CachedView(Node page, AccountantViews view) {}
+    private final java.util.Map<String, CachedView> views = new java.util.HashMap<>();
+    private Node profilePage;
     private AccountantViews activeFinance;
 
     public AccountantWorkspace(Scene scene, User user, Navigation navigation) {
@@ -89,27 +92,37 @@ public final class AccountantWorkspace {
         if (route.equals("dashboard")) {
             page = dashboard;
         } else if (route.equals("profile")) {
-            FXMLLoader loader = new FXMLLoader(Navigation.resource("manager/MyProfile.fxml"));
-            page = (Parent) loader.load();
-            loader.<ManagerProfileController>getController().configure(navigation, () -> {});
+            if (profilePage == null) {
+                FXMLLoader loader = new FXMLLoader(Navigation.resource("manager/MyProfile.fxml"));
+                profilePage = (Parent) loader.load();
+                loader.<ManagerProfileController>getController().configure(navigation, () -> {});
+            }
+            page = profilePage;
         } else {
-            String file = switch (route) {
-                case "budgets" -> "EventBudgets";
-                case "payments" -> "ClientPayments";
-                case "costs", "speakers" -> "VendorCostsSpeakers";
-                case "djs" -> "VendorCostsDJs";
-                case "catering" -> "VendorCostsCatering";
-                case "revenue" -> "TicketRevenue";
-                case "profit" -> "ProfitSummary";
-                default -> throw new IllegalArgumentException("Unknown Accountant page");
-            };
-            FXMLLoader loader = new FXMLLoader(Navigation.resource(PATH + file + ".fxml"));
-            BorderPane layout = loader.load();
-            page = layout.getCenter();
-            layout.setCenter(null);
-            var view = new AccountantViews(loader);
+            CachedView cached = views.get(route);
+            if (cached == null) {
+                String file = switch (route) {
+                    case "budgets" -> "EventBudgets";
+                    case "payments" -> "ClientPayments";
+                    case "costs", "speakers" -> "VendorCostsSpeakers";
+                    case "djs" -> "VendorCostsDJs";
+                    case "catering" -> "VendorCostsCatering";
+                    case "revenue" -> "TicketRevenue";
+                    case "profit" -> "ProfitSummary";
+                    default -> throw new IllegalArgumentException("Unknown Accountant page");
+                };
+                FXMLLoader loader = new FXMLLoader(Navigation.resource(PATH + file + ".fxml"));
+                BorderPane layout = loader.load();
+                Node center = layout.getCenter();
+                layout.setCenter(null);
+                var view = new AccountantViews(loader);
+                view.connect(navigation, scene, () -> activeFinance == view);
+                cached = new CachedView(center, view);
+                views.put(route, cached);
+            }
+            page = cached.page();
+            AccountantViews view = cached.view();
             activeFinance = view;
-            view.connect(navigation, scene, () -> activeFinance == view);
             switch (route) {
                 case "budgets" -> view.budgets();
                 case "payments" -> view.payments();
