@@ -14,18 +14,19 @@ import java.util.stream.Collectors;
 
 public final class ProvisionAccounts {
     private static final List<Account> OFFICIAL = List.of(
-            new Account(1234567890, "Raneem", "Shehadeh", "raneem@example.com", "2025550112", "2023-12-14", "Manager", true),
-            new Account(1234567891, "Lana", "Shouli", "lana.shouli@example.test", "2025550141", "2026-11-24", "Employee", true),
-            new Account(1234567892, "Yasmeen", "Arafat", "yasmeen.arafat@example.com", "2025550176", "2024-12-14", "Organizer", true),
-            new Account(1234567893, "Nagham", "Dwikat", "nagham.dwikat@example.com", "2025550183", "2024-12-14", "Accountant", true));
+            new Account(1234567890, "Raneem", "Shehadeh", "raneem.shehadeh@gmail.com", "2025550112", "2023-12-14", "Manager", true),
+            new Account(1234567891, "Lana", "Shouli", "lana.shouli.staff@gmail.com", "2025550141", "2026-11-24", "Employee", true),
+            new Account(1234567892, "Yasmeen", "Arafat", "yasmeen.arafat@gmail.com", "2025550176", "2024-12-14", "Organizer", true),
+            new Account(1234567893, "Nagham", "Dwikat", "nagham.dwikat@gmail.com", "2025550183", "2024-12-14", "Accountant", true));
     private static final List<Account> SEED = List.of(
-            new Account(1, "Yasmeen", "Arafat", "yasmeen.arafat@example.com", "0590000001", "2025-01-10", "Manager", true),
-            new Account(2, "Meera", "Dwikat", "meera.dwikat@example.com", "0590000002", "2025-02-11", "Organizer", true),
-            new Account(3, "Ahmad", "Khalil", "ahmad.khalil@example.com", "0590000003", "2025-03-12", "Employee", true),
-            new Account(4, "Nagham", "Dwikat", "nagham.dwikat@example.com", "0590000004", "2025-04-13", "Accountant", true),
-            new Account(5, "Mohammad", "Ali", "mohammad.ali@example.com", "0590000005", "2025-05-14", "Employee", true));
-    private static final Map<Integer, String> ARCHIVED = Map.of(1, "archived.user1@example.invalid",
-            4, "archived.user4@example.invalid");
+            new Account(1000000000, "Yasmeen", "Arafat", "yasmeen.arafat@gmail.com", "0590000001", "2025-01-10", "Manager", true),
+            new Account(1000000001, "Meera", "Dwikat", "meera.dwikat@gmail.com", "0590000002", "2025-02-11", "Organizer", true),
+            new Account(1000000002, "Ahmad", "Khalil", "ahmad.khalil@gmail.com", "0590000003", "2025-03-12", "Employee", true),
+            new Account(1000000003, "Nagham", "Dwikat", "nagham.dwikat@gmail.com", "0590000004", "2025-04-13", "Accountant", true),
+            new Account(1000000004, "Mohammad", "Ali", "mohammad.ali@gmail.com", "0590000005", "2025-05-14", "Employee", true));
+    private static final Map<Integer, String> ARCHIVED = Map.of(
+            1000000000, "archived.user1000000000@gmail.com",
+            1000000003, "archived.user1000000003@gmail.com");
 
     private ProvisionAccounts() {}
 
@@ -94,10 +95,10 @@ public final class ProvisionAccounts {
             }
             require(accounts.equals(SEED), "The user records differ from the approved five-account seed. Review IDs, profiles and email conflicts.");
             require(scalar(connection, "SELECT string_agg(event_id || ':' || organizer_id, ',' ORDER BY event_id) FROM aura_events.event")
-                    .equals("1:2,2:2,3:2,4:2,5:2"), "Historical event ownership differs from the approved seed.");
+                    .equals("1:1000000001,2:1000000001,3:1000000001,4:1000000001,5:1000000001"), "Historical event ownership differs from the approved seed.");
             require(scalar(connection, "SELECT string_agg(ticket_id || ':' || sold_by_user_id, ',' ORDER BY ticket_id) FROM aura_events.ticket")
-                    .equals("1:3,2:5,3:5,4:3,5:5"), "Historical ticket seller attribution differs from the approved seed.");
-            require(currentNext >= 6, "The user identity sequence precedes the historical seed IDs.");
+                    .equals("1:1000000002,2:1000000004,3:1000000004,4:1000000002,5:1000000004"), "Historical ticket seller attribution differs from the approved seed.");
+            require(currentNext >= 1000000005, "The user identity sequence precedes the historical seed IDs.");
             long next = Math.max(currentNext, 1234567894L);
             require(next <= Integer.MAX_VALUE, "The user identity sequence has no remaining IDs.");
             for (var seed : SEED) {

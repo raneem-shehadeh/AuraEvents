@@ -4,7 +4,7 @@ CREATE SCHEMA aura_events;
 SET LOCAL search_path TO aura_events, public;
 
 CREATE TABLE "user" (
-    user_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id integer GENERATED ALWAYS AS IDENTITY (START WITH 1000000000) PRIMARY KEY,
     first_name text NOT NULL,
     last_name text NOT NULL,
     email text NOT NULL UNIQUE,
@@ -241,18 +241,18 @@ SELECT summary.*,
 FROM summary;
 
 INSERT INTO "user" (first_name, last_name, email, phone, password_hash, hire_date, role) VALUES
-    ('Yasmeen', 'Arafat', 'yasmeen.arafat@example.com', '0590000001', 'demo-hash-1', '2025-01-10', 'Manager'),
-    ('Meera', 'Dwikat', 'meera.dwikat@example.com', '0590000002', 'demo-hash-2', '2025-02-11', 'Organizer'),
-    ('Ahmad', 'Khalil', 'ahmad.khalil@example.com', '0590000003', 'demo-hash-3', '2025-03-12', 'Employee'),
-    ('Nagham', 'Dwikat', 'nagham.dwikat@example.com', '0590000004', 'demo-hash-4', '2025-04-13', 'Accountant'),
-    ('Mohammad', 'Ali', 'mohammad.ali@example.com', '0590000005', 'demo-hash-5', '2025-05-14', 'Employee');
+    ('Yasmeen', 'Arafat', 'yasmeen.arafat@gmail.com', '0590000001', 'demo-hash-1', '2025-01-10', 'Manager'),
+    ('Meera', 'Dwikat', 'meera.dwikat@gmail.com', '0590000002', 'demo-hash-2', '2025-02-11', 'Organizer'),
+    ('Ahmad', 'Khalil', 'ahmad.khalil@gmail.com', '0590000003', 'demo-hash-3', '2025-03-12', 'Employee'),
+    ('Nagham', 'Dwikat', 'nagham.dwikat@gmail.com', '0590000004', 'demo-hash-4', '2025-04-13', 'Accountant'),
+    ('Mohammad', 'Ali', 'mohammad.ali@gmail.com', '0590000005', 'demo-hash-5', '2025-05-14', 'Employee');
 
 INSERT INTO client (client_name, contact_person, phone, email, address) VALUES
-        ('Lana Shouli', 'Lana Shouli', '0591000001', 'lana.shouli@example.com', 'Nablus'),
-    ('Green Circle', 'Fadi', '0591000002', 'greencircle@example.com', 'Ramallah'),
-    ('Campus Club', 'Hala', '0591000003', 'campusclub@example.com', 'Nablus'),
-    ('Olive Studio', 'Sami', '0591000004', 'olivestudio@example.com', 'Tulkarm'),
-    ('Horizon Group', 'Dina', '0591000005', 'horizongroup@example.com', 'Jenin');
+        ('Lana Shouli', 'Lana Shouli', '0591000001', 'lana.shouli@gmail.com', 'Nablus'),
+    ('Green Circle', 'Fadi', '0591000002', 'greencircle@gmail.com', 'Ramallah'),
+    ('Campus Club', 'Hala', '0591000003', 'campusclub@gmail.com', 'Nablus'),
+    ('Olive Studio', 'Sami', '0591000004', 'olivestudio@gmail.com', 'Tulkarm'),
+    ('Horizon Group', 'Dina', '0591000005', 'horizongroup@gmail.com', 'Jenin');
 
 INSERT INTO venue (venue_name, city, address, capacity, rental_cost) VALUES
     ('Cedar Hall', 'Nablus', 'Main Street', 150, 800),
@@ -262,11 +262,11 @@ INSERT INTO venue (venue_name, city, address, capacity, rental_cost) VALUES
     ('Horizon Hall', 'Jenin', 'Station Street', 180, 700);
 
 INSERT INTO speaker (name, specialty, phone, email, organization) VALUES
-    ('Mellisa Odeh', 'Software', '0592000001', 'mellisa.odeh@example.com', 'North Tech'),
-    ('Farah Jawabreh', 'Sustainability', '0592000002', 'farah.jawabreh@example.com', 'Green Circle'),
-    ('Mayar', 'Career Planning', '0592000003', 'mayar@example.com', 'Campus Club'),
-    ('Suha', 'Design', '0592000004', 'suha@example.com', 'Olive Studio'),
-    ('Angham', 'Entrepreneurship', '0592000005', 'angham@example.com', 'Horizon Group');
+    ('Mellisa Odeh', 'Software', '0592000001', 'mellisa.odeh@gmail.com', 'North Tech'),
+    ('Farah Jawabreh', 'Sustainability', '0592000002', 'farah.jawabreh@gmail.com', 'Green Circle'),
+    ('Mayar', 'Career Planning', '0592000003', 'mayar@gmail.com', 'Campus Club'),
+    ('Suha', 'Design', '0592000004', 'suha@gmail.com', 'Olive Studio'),
+    ('Angham', 'Entrepreneurship', '0592000005', 'angham@gmail.com', 'Horizon Group');
 
 INSERT INTO dj (full_name, stage_name, phone, music_genre, hourly_rate) VALUES
     ('Thaer Saleh', 'DJ Thaer', '0593000001', 'Pop', 160),
@@ -286,11 +286,11 @@ INSERT INTO event (
     client_id, venue_id, organizer_id, title, event_date, start_time, end_time,
     budget, agreed_venue_cost, client_paid_amount, status
 ) VALUES
-    (1, 1, 2, 'Tech Meetup', '2026-11-10', '09:00', '14:00', 2500, 750, 2500, 'Completed'),
-    (2, 2, 2, 'Green Forum', '2026-11-20', '10:00', '16:00', 3500, 950, 1700, 'Completed'),
-    (3, 3, 2, 'Career Day', '2026-12-02', '09:00', '15:00', 2800, 550, 2800, 'Confirmed'),
-    (4, 4, 2, 'Design Showcase', '2026-12-10', '17:00', '22:00', 3200, 420, 1000, 'Confirmed'),
-    (5, 5, 2, 'Founder Night', '2026-12-18', '18:00', '23:00', 4500, 650, 0, 'Planning');
+    (1, 1, 1000000001, 'Tech Meetup', '2026-11-10', '09:00', '14:00', 2500, 750, 2500, 'Completed'),
+    (2, 2, 1000000001, 'Green Forum', '2026-11-20', '10:00', '16:00', 3500, 950, 1700, 'Completed'),
+    (3, 3, 1000000001, 'Career Day', '2026-12-02', '09:00', '15:00', 2800, 550, 2800, 'Confirmed'),
+    (4, 4, 1000000001, 'Design Showcase', '2026-12-10', '17:00', '22:00', 3200, 420, 1000, 'Confirmed'),
+    (5, 5, 1000000001, 'Founder Night', '2026-12-18', '18:00', '23:00', 4500, 650, 0, 'Planning');
 
 INSERT INTO event_speaker (event_id, speaker_id, session_time, topic, agreed_fee) VALUES
     (1, 1, '10:00', 'Building a First App', 200),
@@ -319,11 +319,11 @@ INSERT INTO ticket (
     event_id, sold_by_user_id, ticket_barcode, ticket_type, price,
     buyer_name, buyer_phone, payment_method, sale_timestamp
 ) VALUES
-    (1, 3, 'AURA-0001', 'Regular', 25, 'Majd', '0594000001', 'Cash', '2026-11-08 12:30'),
-    (1, 5, 'AURA-0002', 'VIP', 60, 'Yazan Issa', '0594000002', 'POS', '2026-11-09 13:00'),
-    (2, 5, 'AURA-0003', 'Regular', 30, 'Hind Jamal', '0594000003', 'Cheque', '2026-11-18 16:30'),
-    (3, 3, 'AURA-0004', 'Student', 12, 'Noor Ahmad', '0594000004', 'Cash', '2026-11-25 11:00'),
-    (4, 5, 'AURA-0005', 'VIP', 70, 'Sara Saad', '0594000005', 'POS', '2026-11-27 15:45');
+    (1, 1000000002, 'AURA-0001', 'Regular', 25, 'Majd', '0594000001', 'Cash', '2026-11-08 12:30'),
+    (1, 1000000004, 'AURA-0002', 'VIP', 60, 'Yazan Issa', '0594000002', 'POS', '2026-11-09 13:00'),
+    (2, 1000000004, 'AURA-0003', 'Regular', 30, 'Hind Jamal', '0594000003', 'Cheque', '2026-11-18 16:30'),
+    (3, 1000000002, 'AURA-0004', 'Student', 12, 'Noor Ahmad', '0594000004', 'Cash', '2026-11-25 11:00'),
+    (4, 1000000004, 'AURA-0005', 'VIP', 70, 'Sara Saad', '0594000005', 'POS', '2026-11-27 15:45');
 
 UPDATE ticket
 SET check_in_time = '2026-11-10 09:00'
