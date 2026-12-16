@@ -843,3 +843,34 @@
     -fx-border-radius: 7;
 }
 .report-filter-choice:focused { -fx-border-color: #9b5b67; }
+
+.events-table .event-status-has-events,
+.client-fields > .event-status-has-events {
+    -fx-background-color: #e6f2e9;
+    -fx-text-fill: #2f6245;
+}
+
+.events-table .event-status-no-events,
+.client-fields > .event-status-no-events {
+    -fx-background-color: #ecebef;
+    -fx-text-fill: #5a5660;
+}
+
+.password-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: #d8c6cb;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 8;
+    -fx-cursor: hand;
+}
+.password-toggle-btn:hover {
+    -fx-background-color: #f6e4e9;
+}
+.password-toggle-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #7d3f49;
+    -fx-stroke-width: 1.6;
+    -fx-scale-x: 0.72;
+    -fx-scale-y: 0.72;
+}
