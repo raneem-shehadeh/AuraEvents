@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox minWidth="680" prefWidth="1130" spacing="16" styleClass="workspace-background,internal-page"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.event.controller.manager.ReportsController">
     <padding><Insets top="18" right="24" bottom="20" left="24"/></padding>
     <Label text="Reports" styleClass="manager-page-title"/>
-    <VBox styleClass="dashboard-card,finance-panel,internal-finance-panel">
-        <Label text="Reports are not currently configured." styleClass="management-empty" wrapText="true"/>
-    </VBox>
+    <TilePane fx:id="cards" hgap="16" vgap="16" prefColumns="3" tileAlignment="TOP_LEFT"/>
+    <Label fx:id="feedback" styleClass="client-form-error" wrapText="true"/>
 </VBox>

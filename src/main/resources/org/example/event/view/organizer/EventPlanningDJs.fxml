@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
 <?import javafx.geometry.*?>
-<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.organizer.PlanningController" styleClass="workspace-background,internal-page" minWidth="1020" prefWidth="1130" minHeight="690">
+<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.event.controller.organizer.PlanningController" styleClass="workspace-background,internal-page" minWidth="1020" prefWidth="1130" minHeight="760">
 <Label text="Event Planning" layoutX="25" layoutY="18" styleClass="manager-page-title"/>
 <Label text="Select Event:" layoutX="50" layoutY="82" styleClass="finance-field-label"/>
 <SVGPath layoutX="21" layoutY="80" content="M2 4 H22 V22 H2 Z M2 10 H22 M7 1 V7 M17 1 V7" fill="TRANSPARENT" stroke="#7D3F49" strokeWidth="2"/>
@@ -70,9 +70,11 @@
 </columns>
 
 </TableView>
-<AnchorPane layoutX="25" layoutY="608" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" prefHeight="64" styleClass="dashboard-card">
-<Label text="Vendor booking total" layoutX="22" layoutY="10" styleClass="dashboard-section-title"/>
+<AnchorPane layoutX="25" layoutY="608" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" prefHeight="128" styleClass="dashboard-card">
+<Label text="Actual event expenses" layoutX="22" layoutY="10" styleClass="dashboard-section-title"/>
 <Label fx:id="vendorTotal" text="—" AnchorPane.rightAnchor="22" layoutY="17" styleClass="internal-total"/>
+<Label fx:id="costBreakdown" layoutY="48" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="22" wrapText="true" styleClass="dashboard-caption"/>
+<Label fx:id="approvedBudget" layoutY="84" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="22" styleClass="dashboard-caption"/>
 </AnchorPane>
 <Label fx:id="feedback" layoutX="22" layoutY="353" styleClass="client-form-error"/>
 <Button fx:id="eventSettings" text="Event setup" layoutX="531" layoutY="75" styleClass="dashboard-action"/>
