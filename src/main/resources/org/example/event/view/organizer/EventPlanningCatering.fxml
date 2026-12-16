@@ -79,7 +79,6 @@
 <Label fx:id="vendorTotal" text="—" AnchorPane.rightAnchor="22" layoutY="17" styleClass="internal-total"/>
 <Label fx:id="costBreakdown" layoutY="48" AnchorPane.leftAnchor="22" AnchorPane.rightAnchor="22" wrapText="true" styleClass="dashboard-caption"/>
 <Label text="Organization Fee (₪)" layoutX="22" layoutY="85" styleClass="finance-field-label"/>
-<Label text="Temporary estimate; not saved" layoutX="215" layoutY="85" styleClass="dashboard-caption"/>
 <TextField fx:id="organizationFeeField" text="0" accessibleText="Organization Fee" AnchorPane.rightAnchor="22" layoutY="77" prefWidth="190" prefHeight="34" styleClass="dashboard-picker,internal-field"/>
 <Label text="Suggested Client Price" layoutX="22" layoutY="126" styleClass="dashboard-section-title"/>
 <Label fx:id="suggestedClientPrice" text="—" AnchorPane.rightAnchor="22" layoutY="120" styleClass="internal-total"/>
