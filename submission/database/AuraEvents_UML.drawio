@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <mxfile host="app.diagrams.net">
   <diagram name="UML - A3 Landscape" id="RvikoodE5c8T2_-5Cmhi">
     <mxGraphModel dx="2044" dy="1128" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#FFFFFF" math="0" shadow="0">
@@ -69,7 +69,7 @@
         <mxCell id="6mdImpq8FLP5A6s42GxN-23" connectable="0" parent="6mdImpq8FLP5A6s42GxN-8" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="client_paid_amount" vertex="1">
           <mxGeometry height="21" width="322" x="14" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="6mdImpq8FLP5A6s42GxN-24" connectable="0" parent="6mdImpq8FLP5A6s42GxN-8" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;fontStyle=2;" value="/ payment_status (derived)" vertex="1">
+        <mxCell id="6mdImpq8FLP5A6s42GxN-24" connectable="0" parent="6mdImpq8FLP5A6s42GxN-8" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;fontStyle=2;" value="/payment_status" vertex="1">
           <mxGeometry height="21" width="322" x="14" y="301" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-25" connectable="0" parent="6mdImpq8FLP5A6s42GxN-8" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="status" vertex="1">
@@ -226,7 +226,7 @@
           </mxCell>
         </object>
         <mxCell id="6mdImpq8FLP5A6s42GxN-68" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
-          <mxGeometry height="411" width="320" as="geometry" />
+          <mxGeometry height="432" width="320" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-69" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="rounded=0;html=0;fillColor=#8466A2;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="42" width="320" as="geometry" />
@@ -276,14 +276,14 @@
         <mxCell id="6mdImpq8FLP5A6s42GxN-84" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="activateEmployee" vertex="1">
           <mxGeometry height="21" width="292" x="14" y="317" as="geometry" />
         </mxCell>
-        <mxCell id="6mdImpq8FLP5A6s42GxN-85" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="deactivateEmployee&lt;br&gt;deleteEmployee (domain)" vertex="1">
-          <mxGeometry height="21" width="292" x="14" y="338" as="geometry" />
+        <mxCell id="6mdImpq8FLP5A6s42GxN-85" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="deactivateEmployee&#xa;deleteEmployee (domain)" vertex="1">
+          <mxGeometry height="42" width="292" x="14" y="338" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-86" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="reviewOperationalReports" vertex="1">
-          <mxGeometry height="21" width="292" x="14" y="359" as="geometry" />
+          <mxGeometry height="21" width="292" x="14" y="380" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-87" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="reviewFinancialReports" vertex="1">
-          <mxGeometry height="21" width="292" x="14" y="380" as="geometry" />
+          <mxGeometry height="21" width="292" x="14" y="401" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-70" connectable="0" parent="6mdImpq8FLP5A6s42GxN-67" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="USER (Domain-Level UML)" vertex="1">
           <mxGeometry height="42" width="296" x="12" as="geometry" />
@@ -608,7 +608,7 @@
         <mxCell id="6mdImpq8FLP5A6s42GxN-224" connectable="0" parent="6mdImpq8FLP5A6s42GxN-210" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="sale_timestamp" vertex="1">
           <mxGeometry height="21" width="322" x="14" y="259" as="geometry" />
         </mxCell>
-        <mxCell id="6mdImpq8FLP5A6s42GxN-225" connectable="0" parent="6mdImpq8FLP5A6s42GxN-210" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;fontStyle=2;" value="/ is_attended (derived)" vertex="1">
+        <mxCell id="6mdImpq8FLP5A6s42GxN-225" connectable="0" parent="6mdImpq8FLP5A6s42GxN-210" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;fontStyle=2;" value="/is_attended" vertex="1">
           <mxGeometry height="21" width="322" x="14" y="280" as="geometry" />
         </mxCell>
         <mxCell id="6mdImpq8FLP5A6s42GxN-226" connectable="0" parent="6mdImpq8FLP5A6s42GxN-210" style="shape=label;whiteSpace=nowrap;html=0;fontFamily=Arial;fontSize=16.5;fontStyle=0;fontColor=#000000;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;overflow=visible;resizable=1;" value="check_in_time" vertex="1">
@@ -670,7 +670,7 @@
         <mxCell id="aura_clean_label_267_2" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="0..*" vertex="1">
           <mxGeometry height="23" width="44" x="423" y="511" as="geometry" />
         </mxCell>
-        <mxCell id="aura_clean_label_279_0" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="organizes" vertex="1">
+        <mxCell id="aura_clean_label_279_0" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="organizes (Organizer)" vertex="1">
           <mxGeometry height="24" width="89" x="369.5" y="677" as="geometry" />
         </mxCell>
         <mxCell id="aura_clean_label_279_1" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="1..1" vertex="1">
@@ -679,7 +679,7 @@
         <mxCell id="aura_clean_label_279_2" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="0..*" vertex="1">
           <mxGeometry height="23" width="44" x="423" y="607" as="geometry" />
         </mxCell>
-        <mxCell id="aura_clean_label_278_0" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="sells" vertex="1">
+        <mxCell id="aura_clean_label_278_0" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="sells (Employee)" vertex="1">
           <mxGeometry height="24" width="54" x="383" y="921" as="geometry" />
         </mxCell>
         <mxCell id="aura_clean_label_278_1" parent="1" style="shape=label;html=0;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16.5;fontStyle=1;fontColor=#1A1A1A;align=center;verticalAlign=middle;spacing=0;fillColor=#FFFFFF;strokeColor=none;labelBackgroundColor=#FFFFFF;resizable=1;movable=1;" value="1..1" vertex="1">

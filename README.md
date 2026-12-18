@@ -1,6 +1,8 @@
 # Aura Events
 
-Aura Events is a JavaFX desktop application for event planning, staff and client management, ticket sales, attendance, and finance. Its Manager, Organizer, Employee, and Accountant workspaces use MVC and plain JDBC. PostgreSQL stores all business records and application accounts. The Manager Reports page generates filterable Event Financial and Ticket Sales & Attendance reports with preview, PDF export, and printing. All six Manager reports are available with optional filters.
+Aura Events is a JavaFX desktop application for event planning, staff and client management, ticket sales, attendance, and finance. Managers oversee operations and run six filterable reports. Organizers plan assigned events and manage vendor bookings. Employees sell and reprint QR tickets and confirm attendance. Accountants review financial results and record client payments.
+
+JavaFX 21.0.6 views and controllers use Java models and DAOs. The DAOs access PostgreSQL through JDBC 42.7.15. JasperReports 7.1.1 renders report and ticket previews, PDFs, and printable documents, and ZXing 3.5.4 generates ticket QR codes. Production code and resources are under `src/main`, database definitions and diagrams are under `submission/database`, and account and permission setup files are under `setup`.
 
 ## Prerequisites
 
@@ -17,7 +19,7 @@ createdb -h localhost -U postgres auraevents
 psql -h localhost -U postgres -d auraevents -v ON_ERROR_STOP=1 -f submission/database/AuraEvents.sql
 ```
 
-Import the full SQL into an empty database. The migration script is for upgrading an older installation. Fresh SQL creates the historical seed records. Run the separate provisioning step before signing in to Aura Events.
+Import the full SQL into an empty database. It creates the historical seed records. Run the separate provisioning step before signing in. For an existing database, follow the version-specific [database migration notes](submission/database/README.md).
 
 ## 2. Provision the four application accounts
 

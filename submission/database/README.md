@@ -13,7 +13,7 @@
 
 Import `AuraEvents.sql` into an empty database with `psql -v ON_ERROR_STOP=1`. The 11 base tables, 11 primary keys, 11 foreign keys, 13 application triggers, and three views form the approved BCNF schema. Payment status and attendance are derived by views. Use the [project setup instructions](../../README.md) to provision the four official application accounts and configure a dedicated PostgreSQL login. The full SQL supplies historical seed records. Provisioning preserves their event ownership, ticket seller attribution, and agreed prices.
 
-Use the migration scripts only for their documented schema versions after backup. The application runs against PostgreSQL through JDBC. The integrated application on main includes six JasperReports reports in the Manager Reports screen.
+Use migration scripts only on their documented starting schema. Before upgrading, take a private backup, verify that it restores, and rehearse the migration on that restored copy. Run scripts with `psql -v ON_ERROR_STOP=1`, and compare constraints, views, row counts and financial totals before upgrading the original database. Fresh imports do not need migrations.
 
 ## Phone validation migration
 
@@ -25,7 +25,7 @@ The migration updates the shared phone validation function without modifying exi
 
 Fresh installations use the updated `AuraEvents.sql` and do not require this migration.
 
-The phone validation migration was tested on a disposable PostgreSQL 18 database. All 33 tests passed, covering validation before and after migration, table constraints, and preservation of existing records.
+Historical testing of the phone migration on PostgreSQL 18 covered validation, table constraints, and record preservation.
 
 ## Email and employee ID standardization migrations
 
@@ -40,4 +40,4 @@ Known limitations: re-running `AuraEvents_Employee_ID_Migration.sql` on an alrea
 
 ## Reproducibility verification
 
-The full SQL was imported into an isolated PostgreSQL 18 cluster. Provisioning produced nine users and assigned the next generated ID of 1234567894. A deliberate email conflict rolled back the archives and partial insert. A repeat left the existing accounts and sequence intact. Historical business records and financial totals matched the original seed. All four workspaces signed in and completed representative operations through the restricted database login.
+The historical fresh-install rehearsal used PostgreSQL 18 and a restricted application login. For a fresh seed import, the five-event financial baseline is ₪11,505.00 in expenses, ₪197.00 in ticket revenue and −₪3,308.00 in net profit.
