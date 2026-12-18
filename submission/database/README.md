@@ -7,7 +7,7 @@
 | Phone validation migration for existing BCNF databases | `AuraEvents_Phone_Validation_Migration.sql` |
 | Email standardization migration (lowercase `@gmail.com` for existing demo records) | `AuraEvents_Email_Standardization_Migration.sql` |
 | Employee ID standardization migration (10-digit `user_id`s and identity sequence) | `AuraEvents_Employee_ID_Migration.sql` |
-| Editable conceptual and logical diagrams | `AuraEvents_Crows_Foot.drawio`, `AuraEvents_UML.drawio`, `Aura Schema.drawio` |
+| Editable conceptual and logical diagrams | `AuraEvents_EER.drawio`, `AuraEvents_UML.drawio`, `Aura Schema.drawio` |
 
 ## Fresh installation
 

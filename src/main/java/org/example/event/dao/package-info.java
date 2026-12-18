@@ -1,2 +1,2 @@
-/** Reserved for data access when a database is introduced. */
+/** JDBC data access for persistent application records. */
 package org.example.event.dao;
