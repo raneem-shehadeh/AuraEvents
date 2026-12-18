@@ -74,13 +74,13 @@
         <mxCell id="zkfFHV4jXpPFQw0GAbJ--25" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK client_id" vertex="1">
           <mxGeometry height="21" width="190" y="81" as="geometry" />
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-6" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK,UQ1 venue_id " vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-6" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK,UQ1 venue_id " vertex="1" tooltip="UQ1 is one composite unique constraint on (venue_id, event_date).">
           <mxGeometry height="21" width="190" y="102" as="geometry" />
         </mxCell>
         <mxCell id="6S-5_pV8jTPH_fvwoASF-8" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="FK organizer_id" vertex="1">
           <mxGeometry height="21" width="190" y="123" as="geometry" />
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-12" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="UQ1 event_date" vertex="1">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-12" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="UQ1 event_date" vertex="1" tooltip="UQ1 is one composite unique constraint on (venue_id, event_date).">
           <mxGeometry height="21" width="190" y="144" as="geometry" />
         </mxCell>
         <mxCell id="6S-5_pV8jTPH_fvwoASF-14" parent="zkfFHV4jXpPFQw0GAbJ--17" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fillColor=default;" value="start_time" vertex="1">
@@ -152,7 +152,7 @@
         <mxCell id="6S-5_pV8jTPH_fvwoASF-40" parent="6S-5_pV8jTPH_fvwoASF-30" style="text;fillColor=default;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;" value="     is_active" vertex="1">
           <mxGeometry height="18" width="160" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="6S-5_pV8jTPH_fvwoASF-42" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;entryX=0;entryY=0.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeWidth=1.5;strokeColor=#1E293B;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#FFFFFF; startSize=10;endSize=12;entryDx=0;entryDy=0;" target="6S-5_pV8jTPH_fvwoASF-19" value="organizes&amp;nbsp;">
+        <mxCell id="6S-5_pV8jTPH_fvwoASF-42" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;entryX=0;entryY=0.5;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeWidth=1.5;strokeColor=#1E293B;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#FFFFFF; startSize=10;endSize=12;entryDx=0;entryDy=0;" target="6S-5_pV8jTPH_fvwoASF-19" value="organizes (Organizer)">
           <mxGeometry relative="1" x="0.0013" as="geometry">
             <Array as="points">
               <mxPoint x="430" y="597" />

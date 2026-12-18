@@ -32,7 +32,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <object label="ticket_barcode" tooltip="Unique across all tickets." id="ianD57iSbUtlySEOy1Hx-121">
+        <object label="ticket_barcode&lt;br&gt;UQ" tooltip="Unique across all tickets." id="ianD57iSbUtlySEOy1Hx-121">
           <mxCell parent="ianD57iSbUtlySEOy1Hx-117" style="shape=partialRectangle;html=1;whiteSpace=nowrap;overflow=hidden;connectable=1;pointerEvents=1;top=0;left=0;right=0;bottom=0;fillColor=none;strokeColor=inherit;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=16;fontColor=#4B2639;" vertex="1">
             <mxGeometry height="43" width="132" x="344" as="geometry">
               <mxRectangle height="43" width="132" as="alternateBounds" />
@@ -102,7 +102,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <object label="venue_id" tooltip="References VENUE.venue_id. The pair (venue_id, event_date) is unique." id="ianD57iSbUtlySEOy1Hx-134">
+        <object label="venue_id&lt;br&gt;UQ1" tooltip="UQ1 (venue_id, event_date) is one composite UNIQUE constraint." id="ianD57iSbUtlySEOy1Hx-134">
           <mxCell parent="ianD57iSbUtlySEOy1Hx-131" style="shape=partialRectangle;html=1;whiteSpace=nowrap;overflow=hidden;connectable=1;pointerEvents=1;top=0;left=0;right=0;bottom=0;fillColor=none;strokeColor=inherit;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=16;fontColor=#4B2639;" vertex="1">
             <mxGeometry height="44" width="104" x="188" as="geometry">
               <mxRectangle height="44" width="104" as="alternateBounds" />
@@ -121,7 +121,7 @@
             <mxRectangle height="44" width="60" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <object label="event_date" tooltip="The pair (venue_id, event_date) is unique." id="ianD57iSbUtlySEOy1Hx-137">
+        <object label="event_date&lt;br&gt;UQ1" tooltip="UQ1 (venue_id, event_date) is one composite UNIQUE constraint." id="ianD57iSbUtlySEOy1Hx-137">
           <mxCell parent="ianD57iSbUtlySEOy1Hx-131" style="shape=partialRectangle;html=1;whiteSpace=nowrap;overflow=hidden;connectable=1;pointerEvents=1;top=0;left=0;right=0;bottom=0;fillColor=none;strokeColor=inherit;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=16;fontColor=#4B2639;" vertex="1">
             <mxGeometry height="44" width="108" x="480" as="geometry">
               <mxRectangle height="44" width="108" as="alternateBounds" />
@@ -269,7 +269,7 @@
             <mxRectangle height="44" width="100" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <object label="email" tooltip="Unique staff email address." id="ianD57iSbUtlySEOy1Hx-166">
+        <object label="email&lt;br&gt;UQ" tooltip="Unique staff email address." id="ianD57iSbUtlySEOy1Hx-166">
           <mxCell parent="ianD57iSbUtlySEOy1Hx-162" style="shape=partialRectangle;html=1;whiteSpace=nowrap;overflow=hidden;connectable=1;pointerEvents=1;top=0;left=0;right=0;bottom=0;fillColor=none;strokeColor=inherit;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=16;fontColor=#4B2639;" vertex="1">
             <mxGeometry height="44" width="68" x="284" as="geometry">
               <mxRectangle height="44" width="68" as="alternateBounds" />
